@@ -574,7 +574,6 @@ export default {
     'ui.trips.send': '파견',
     'ui.trips.none': '레벨 {level} 동료부터 갈 수 있어요',
 
-    'ui.heart.awakenFor': '각성 · {icon} {bound}',
     'ui.heart.deepest': '최고 층 <b>{floor} / {target}</b>',
     'ui.heart.cycle': '이번 주기 영혼 <b>{souls} / {target}</b>',
     'ui.heart.await': '각성하면 속박된 자들이 기다려요',

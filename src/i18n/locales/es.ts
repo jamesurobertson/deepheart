@@ -581,7 +581,6 @@ export default {
     'ui.trips.send': 'Enviar',
     'ui.trips.none': 'Pueden ir los compañeros de nivel {level}',
 
-    'ui.heart.awakenFor': 'Despertar por {icon} {bound}',
     'ui.heart.deepest': 'Piso más profundo <b>{floor} / {target}</b>',
     'ui.heart.cycle': 'Almas en este ciclo <b>{souls} / {target}</b>',
     'ui.heart.await': 'Los Encadenados te esperan cuando despiertes',

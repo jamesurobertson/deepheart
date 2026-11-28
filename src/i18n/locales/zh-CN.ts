@@ -569,7 +569,6 @@ export default {
     'ui.trips.send': '派遣',
     'ui.trips.none': '{level}级的同伴可以出发',
 
-    'ui.heart.awakenFor': '唤醒获得{icon} {bound}',
     'ui.heart.deepest': '最深楼层<b>{floor} / {target}</b>',
     'ui.heart.cycle': '本轮灵魂<b>{souls} / {target}</b>',
     'ui.heart.await': '唤醒之后，被缚者在此等候',

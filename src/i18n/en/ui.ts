@@ -552,7 +552,6 @@ export const UI = {
   'ui.trips.send': 'Send',
   'ui.trips.none': 'Companions at level {level} can go',
 
-  'ui.heart.awakenFor': 'Awaken for {icon} {bound}',
   'ui.heart.deepest': 'Deepest floor <b>{floor} / {target}</b>',
   'ui.heart.cycle': 'Souls this cycle <b>{souls} / {target}</b>',
   'ui.heart.await': 'The Bound await after you awaken',

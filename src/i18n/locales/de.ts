@@ -580,7 +580,6 @@ export default {
     'ui.trips.send': 'Schicken',
     'ui.trips.none': 'Gefährten ab Stufe {level} können los',
 
-    'ui.heart.awakenFor': 'Erwecken für {icon} {bound}',
     'ui.heart.deepest': 'Tiefste Ebene <b>{floor} / {target}</b>',
     'ui.heart.cycle': 'Seelen in diesem Zyklus <b>{souls} / {target}</b>',
     'ui.heart.await': 'Die Gebundenen warten nach deiner Erweckung',

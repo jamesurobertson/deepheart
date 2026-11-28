@@ -2913,8 +2913,8 @@ export class Ui {
     if (DEMO) return `<div class="ascend">${locked}</div>`;
     const pending = g.pendingSouls();
     const pay = `<div class="as-gain">${G.soul(3.6)}<b>+${fmt(pending)}</b><span>${t('ui.ascend.pay', { count: pending, percent: soulPct(pending) })}</span></div>`;
-    // (The first run shows how far there is to go; later ones, nothing until you can ascend.)
-    if (!g.descendOpen()) return g.s.descents ? '' : `<div class="ascend">${locked}</div>`;
+    // How far there is to go, while there are no souls to spend (the first run, and after an awakening).
+    if (!g.descendOpen()) return g.s.descents && g.s.souls ? '' : `<div class="ascend">${locked}</div>`;
     const go = `<button class="btn primary${g.s.descents ? '' : ' big'}" data-act="descend" ${g.canDescend() ? '' : 'disabled'}>${t('ui.ascend.go')}</button>`;
     return `<div class="ascend">${pay}<div class="as-go">${go}</div></div>`;
   }
@@ -3575,20 +3575,21 @@ export class Ui {
     const cycle = g.cycleSouls();
     let bar: string;
     if (g.canAwaken()) {
-      bar = `<button class="btn primary big" data-act="awaken">${t('ui.heart.awakenFor', { icon: boundGlyph(), bound: fmt(g.pendingBound()) })}</button>`;
+      const pay = `<div class="as-gain">${boundGlyph(3.6)}<b>+${fmt(g.pendingBound())}</b><span>${t('ui.awaken.boundSouls')}</span></div>`;
+      bar = `${pay}<div class="as-go"><button class="btn primary" data-act="awaken">${t('ui.awaken.go')}</button></div>`;
     } else if (Math.max(g.s.cycleBest, g.s.maxFloor) < TUNE.awakenFloor) {
       const best = Math.max(g.s.cycleBest, g.s.maxFloor);
-      bar = `<p>${t('ui.heart.deepest', { floor: fmt(best), target: fmt(TUNE.awakenFloor) })}</p><div class="bar heart-bar"><i style="width:${Math.min(100, (best / TUNE.awakenFloor) * 100)}%"></i></div>`;
+      bar = `<div class="as-go locked"><p>${t('ui.heart.deepest', { floor: fmt(best), target: fmt(TUNE.awakenFloor) })}</p><div class="bar heart-bar"><i style="width:${Math.min(100, (best / TUNE.awakenFloor) * 100)}%"></i></div></div>`;
     } else {
       const at = g.nextBoundAt();
-      bar = `<p>${t('ui.heart.cycle', { souls: fmt(cycle), target: fmt(at) })}</p><div class="bar heart-bar"><i style="width:${Math.min(100, (Math.log10(Math.max(1, cycle)) / Math.log10(at)) * 100)}%"></i></div>`;
+      bar = `<div class="as-go locked"><p>${t('ui.heart.cycle', { souls: fmt(cycle), target: fmt(at) })}</p><div class="bar heart-bar"><i style="width:${Math.min(100, (Math.log10(Math.max(1, cycle)) / Math.log10(at)) * 100)}%"></i></div></div>`;
     }
     // Before the first awakening the Bound wait as shadows, as the Spirits do before the first ascent.
     if (!g.s.awakens) {
       const shades = BOUND.map((b) => `<span class="bshade">${silhouette(ZONES[b.zone].boss.sprite, 56, '#0b0710')}</span>`).join('');
-      return `<div class="heart-bar-box">${bar}</div><div class="bshades">${shades}</div><p class="bshades-note">${t('ui.heart.await')}</p>`;
+      return `<div class="ascend heart-box">${bar}</div><div class="bshades">${shades}</div><p class="bshades-note">${t('ui.heart.await')}</p>`;
     }
-    return `<div class="heart-bar-box">${bar}</div>
+    return `<div class="ascend heart-box">${bar}</div>
       <div class="lc-head"><h3>${t('ui.heart.bound')}</h3></div>
       <div class="lcards">${BOUND.map((b) => this.boundCard(b)).join('')}</div>`;
   }

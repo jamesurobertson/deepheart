@@ -569,7 +569,6 @@ export default {
     'ui.trips.send': '派遣',
     'ui.trips.none': 'レベル{level}の仲間が行けます',
 
-    'ui.heart.awakenFor': '{icon} {bound}で覚醒',
     'ui.heart.deepest': '最深階 <b>{floor} / {target}</b>',
     'ui.heart.cycle': 'このサイクルの魂 <b>{souls} / {target}</b>',
     'ui.heart.await': '覚醒すると縛られし者が待っています',

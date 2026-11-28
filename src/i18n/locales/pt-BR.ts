@@ -595,7 +595,6 @@ export default {
     'ui.trips.send': 'Enviar',
     'ui.trips.none': 'Companheiros no nível {level} podem ir',
 
-    'ui.heart.awakenFor': 'Despertar por {icon} {bound}',
     'ui.heart.deepest': 'Andar mais fundo <b>{floor} / {target}</b>',
     'ui.heart.cycle': 'Almas neste ciclo <b>{souls} / {target}</b>',
     'ui.heart.await': 'Os Acorrentados esperam depois que você despertar',

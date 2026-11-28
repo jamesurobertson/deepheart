@@ -627,7 +627,6 @@ export default {
     'ui.trips.send': 'Отправить',
     'ui.trips.none': 'Идти могут соратники от уровня {level}',
 
-    'ui.heart.awakenFor': 'Пробудить за {icon} {bound}',
     'ui.heart.deepest': 'Глубочайший этаж <b>{floor} / {target}</b>',
     'ui.heart.cycle': 'Души за цикл <b>{souls} / {target}</b>',
     'ui.heart.await': 'Скованные ждут вас после пробуждения',

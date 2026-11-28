@@ -594,7 +594,6 @@ export default {
     "ui.trips.send": "Envoyer",
     "ui.trips.none": "Les compagnons de niveau {level} peuvent partir",
 
-    "ui.heart.awakenFor": "Éveiller pour {icon} {bound}",
     "ui.heart.deepest": "Étage max <b>{floor} / {target}</b>",
     "ui.heart.cycle": "Âmes de ce cycle <b>{souls} / {target}</b>",
     "ui.heart.await": "Les Liés vous attendent après l'éveil",
