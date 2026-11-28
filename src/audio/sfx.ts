@@ -250,8 +250,9 @@ export class Sfx {
     if (!this.ctx || !this.master || this._muted || document.hidden) return;
     const buf = this.buffers.get(name);
     if (!buf) return;
-    const now = this.ctx.currentTime;
-    if (now - (this.last.get(name) ?? -1) < 0.045) return; // don't stack identical sounds
+    // Page time, not the audio clock: a rebuilt context's clock starts over at 0.
+    const now = performance.now();
+    if (now - (this.last.get(name) ?? -Infinity) < 45) return; // don't stack identical sounds
     this.last.set(name, now);
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
