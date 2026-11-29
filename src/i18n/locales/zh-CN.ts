@@ -296,7 +296,6 @@ export default {
     'ui.tip.spirit.level': '英灵 · 等级{level}',
     'ui.tip.spirit.notSummoned': '英灵 · 未召唤',
     'ui.tip.spirit.atLevel': '{level}级时{what}',
-    'ui.tip.spirit.kills': '击杀−{kills}，最多−{max}',
     'ui.tip.idle.value': '{what}：{value}',
     'ui.tip.mark.count': { other: '{count}枚心印' },
     'ui.tip.mark.desc': '{name}伤害+{percent}%。',
@@ -741,7 +740,6 @@ export default {
 
     'data.value.seconds': '+{secs}秒',
     'data.legend.ronin.value': '最多×{mult}',
-    'data.bound.frost.value': { other: '击杀−{count}' },
 
     'data.trophy.googol': '一古戈尔',
     'data.trophy.power': '{n}{word}',
@@ -1007,7 +1005,6 @@ export default {
     'wiki.spirit.how.ronin': '一击打出怪物生命N倍的伤害，掉卡几率就是N倍（金卡也算），最多为1 + 等级的四分之一。横扫和离线都算；远征不算。',
     'wiki.spirit.how.hungry': '每喂它一个灵魂，全部伤害+11%，而保留的灵魂只+10%。喂掉的灵魂只有重置才能拿回。',
     'wiki.spirit.boosted': '{bound}每级让它的效果增强25%。',
-    'wiki.spirit.boosted.thinning': '{bound}让它更进一步：每级多一级，最多减少15次击杀。',
     'wiki.spirit.h.leveling': '升级{name}',
     'wiki.spirit.leveling': '召唤{name}需要你当前的{summonCost}。之后每级花费{cost}。',
     'wiki.spirit.leveling.summonCost': '召唤费用',
@@ -1064,7 +1061,7 @@ export default {
     'wiki.floors.growth.bossGold': '首领金币',
     'wiki.floors.growth.note': '未计金币加成、英灵和首领词缀。为方便比较，每行都列出首领生命。首领只出现在尾数为5或0的楼层。',
     'wiki.floors.auto': '自动开启时（默认），一层清空或首领倒下就立刻前往下一层。关闭后可以留下来刷一层：怪物不断出现，被击败的首领会在{respawn}后复活。挑战首领失败会关闭自动。你可以跳到任何已开放的楼层。',
-    'wiki.floors.sweeping': '当你的队伍强到大约一秒就能清完一整层时，就会横扫它：屏幕上的一切都会死，本层剩余金币一次付清，每次击杀都会掷一次卡牌，然后你继续前进。横扫只在自动开启时、在你尚未清空的普通楼层发生。',
+    'wiki.floors.sweeping': '当你的队伍强到大约一秒就能清完一整层时，就会横扫它：本层还需要的怪物会一起进场，然后一个接一个倒下，每0.06秒一次击杀（有冰霜巨魔时更快）。一层需要的击杀越少，就越快结束。横扫只在自动开启时、在你尚未清空的普通楼层发生。',
 
     'wiki.page.monsters': '怪物',
     'wiki.page.monsters.summary': '每个区域的怪物群、新面孔和首领。',
@@ -1527,7 +1524,7 @@ export default {
     'ability.treasure.desc': '怪物掉落金币×3。',
     'ability.treasure.name': '寻宝直觉',
     'bound.ent.what': '沙漏的效果',
-    'bound.frost.what': '减员的上限',
+    'bound.frost.what': '横扫每次击杀用时',
     'bound.golem.what': '唤魂者的效果',
     'bound.lich.what': '英灵花费',
     'bound.ogre.what': '全部伤害',

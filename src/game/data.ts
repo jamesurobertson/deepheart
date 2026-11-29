@@ -732,8 +732,8 @@ const pct25 = (lv: number) => `+${plain(lv * 25)}%`;
 export const BOUND: BoundDef[] = (DEMO ? [] : [
   { id: 'ogre', zone: 0, what: 'All damage', value: (lv) => `+${plain(lv * 100)}%` },
   { id: 'pitlord', zone: 6, what: 'Souls from champion bosses', value: (lv) => `×${plain(1 + 10 * lv * lv)}` },
-  { id: 'lich', zone: 1, what: 'Spirit costs', value: (lv) => `−${plain(Math.round((1 - 0.95 ** lv) * 100))}%`, max: 20 },
-  { id: 'frost', zone: 7, what: 'The Thinning\'s cap', value: (lv) => t('data.bound.frost.value', { count: 10 + lv }), max: 5, spirit: 'thinning' },
+  { id: 'lich', zone: 1, what: 'Spirit costs', value: (lv) => `−${plain(Math.round((1 - 0.95 ** lv) * 100))}%` },
+  { id: 'frost', zone: 7, what: 'Sweep time per kill', value: (lv) => `−${plain(Math.round((1 - 0.9 ** lv) * 100))}%` },
   { id: 'troll', zone: 2, what: 'The Wither\'s effect', value: pct25, spirit: 'wither' },
   { id: 'golem', zone: 3, what: 'The Soulcaller\'s effect', value: pct25, spirit: 'soulcaller' },
   { id: 'thing', zone: 4, what: 'The Lure\'s effect', value: pct25, spirit: 'lure' },

@@ -277,7 +277,6 @@ export const UI = {
   'ui.tip.spirit.level': 'Spirit · level {level}',
   'ui.tip.spirit.notSummoned': 'Spirit · not summoned',
   'ui.tip.spirit.atLevel': '{what} at level {level}',
-  'ui.tip.spirit.kills': '−{kills} kills, up to −{max}',
   'ui.tip.idle.value': '{what}: {value}',
   'ui.tip.mark.count': { one: '{count} Heartmark', other: '{count} Heartmarks' },
   'ui.tip.mark.desc': 'The {name} deals +{percent}% damage.',

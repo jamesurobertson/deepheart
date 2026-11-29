@@ -321,7 +321,6 @@ export default {
     "ui.tip.spirit.level": "Esprit · niveau {level}",
     "ui.tip.spirit.notSummoned": "Esprit · non invoqué",
     "ui.tip.spirit.atLevel": "{what} au niveau {level}",
-    "ui.tip.spirit.kills": "−{kills} éliminations, jusqu'à −{max}",
     "ui.tip.idle.value": "{what} : {value}",
     "ui.tip.mark.count": { one: "{count} Marque du Cœur", many: "{count} Marques du Cœur", other: "{count} Marques du Cœur" },
     "ui.tip.mark.desc": "{name} inflige +{percent} % de dégâts.",
@@ -766,7 +765,6 @@ export default {
 
     "data.value.seconds": "+{secs} s",
     "data.legend.ronin.value": "jusqu'à ×{mult}",
-    "data.bound.frost.value": { one: "−{count} élimination", many: "−{count} éliminations", other: "−{count} éliminations" },
 
     "data.trophy.googol": "un gogol",
     "data.trophy.power": "{n} {word}",
@@ -1028,7 +1026,6 @@ export default {
     "wiki.spirit.how.ronin": "Une élimination qui inflige N fois la santé d'un monstre a N fois plus de chances de lâcher sa carte (cartes dorées comprises), jusqu'à 1 + un quart de son niveau. Les étages nettoyés et l'absence comptent ; les expéditions, non.",
     "wiki.spirit.how.hungry": "Chaque âme qui lui est offerte ajoute +11 % à tous les dégâts, là où une âme gardée ajoute +10 %. Les âmes offertes ne reviennent qu'avec une réattribution.",
     "wiki.spirit.boosted": "{bound} le fait travailler 25 % plus fort à chaque niveau.",
-    "wiki.spirit.boosted.thinning": "{bound} le pousse plus loin : un niveau de plus à chaque niveau, jusqu'à 15 éliminations en moins.",
     "wiki.spirit.h.leveling": "Niveaux : {name}",
     "wiki.spirit.leveling": "Invoquer {name} coûte votre {summonCost} actuel. Ensuite, chaque niveau coûte {cost}.",
     "wiki.spirit.leveling.summonCost": "coût d'invocation",
@@ -1077,7 +1074,7 @@ export default {
     "wiki.floors.growth.bossGold": "Or des boss",
     "wiki.floors.growth.note": "Avant bonus d'or, Esprits et modificateurs de boss. La santé des boss figure sur chaque ligne pour comparaison. Les boss n'apparaissent qu'aux étages finissant par 5 ou 0.",
     "wiki.floors.auto": "Avec l'auto activé (par défaut), vous passez à l'étage suivant dès qu'un étage est terminé ou que son boss tombe. Désactivez-le pour rester farmer un étage : les monstres continuent d'arriver, et un boss vaincu revient au bout de {respawn}. Échouer contre un boss désactive l'auto. Vous pouvez sauter à n'importe quel étage déjà ouvert.",
-    "wiki.floors.sweeping": "Quand votre groupe est assez fort pour tuer un étage entier en une seconde environ, il le nettoie : tout ce qui est à l'écran meurt, le reste de l'or de l'étage est versé d'un coup, une carte est tirée pour chaque élimination, et vous passez à la suite. Le nettoyage n'a lieu qu'avec l'auto activé, sur les étages ordinaires pas encore terminés.",
+    "wiki.floors.sweeping": "Quand votre groupe est assez fort pour tuer un étage entier en une seconde environ, il le nettoie : tous les monstres qu'il reste à l'étage entrent d'un coup, puis tombent l'un après l'autre, une victime toutes les 0,06 seconde (plus vite avec le Troll des glaces). Moins un étage demande de victimes, plus il va vite. Le nettoyage n'a lieu qu'avec l'auto activé, sur les étages ordinaires que vous n'avez pas encore terminés.",
 
     "wiki.page.monsters": "Monstres",
     "wiki.page.monsters.summary": "La foule de chaque zone, les nouveaux venus et les boss.",
@@ -1506,7 +1503,7 @@ export default {
     "ability.treasure.desc": "Les monstres lâchent ×3 or.",
     "ability.treasure.name": "Flair du trésor",
     "bound.ent.what": "Effet du Sablier",
-    "bound.frost.what": "Plafond de l'Éclaircie",
+    "bound.frost.what": "Temps de nettoyage par victime",
     "bound.golem.what": "Effet de l'Appeleur d'âmes",
     "bound.lich.what": "Coût des Esprits",
     "bound.ogre.what": "Tous les dégâts",

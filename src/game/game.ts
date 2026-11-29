@@ -46,8 +46,12 @@ export const MAX_ON = 10;
 export const SPAWN_GAP = 0.12;
 /** A party that could wipe the rest of a floor within this many seconds clears it in one sweep. */
 export const SWEEP_SECONDS = 1;
-/** Seconds between swept floors, so a blitz through old floors still reads as one. */
-const SWEEP_GAP = 0.6;
+/** A swept floor: what it still needs comes in together, then falls one kill after another this far apart (closer
+ *  with the Frost Troll), so fewer kills (the Thinning) make a quicker floor. */
+export const SWEEP_WALK_IN = 0.4;
+export const SWEEP_KILL_GAP = 0.06;
+/** A hunter on an expedition clears a plain floor in this many seconds at most. */
+const TRIP_FLOOR_SECONDS = 0.6;
 /** Seconds a kill's gold lies on the floor before it flies to the bank by itself (your hero or the cursor grabs it sooner). */
 export const GOLD_WAIT = 6;
 /** Most piles of gold on the floor at once: past this the oldest is banked straight away. */
@@ -566,6 +570,8 @@ export interface Monster {
   mods: ModId[];
   /** One half of a boss that split. */
   half?: boolean;
+  /** Came in with a sweep: it pops up at its spot instead of climbing the stairs. */
+  swept?: boolean;
   /** A champion: tougher, glowing, and full of gold. */
   champ?: boolean;
 }
@@ -778,7 +784,7 @@ export class Game {
   downed = 0;
   private seq = 1;
   private spawnT = 0;
-  private sweepT = 0;
+  private sweeping: { floor: number; overkill: number; wait: number; gold: Decimal } | null = null;
   /** Rampage tier (0–2) and clicks landed during this Rampage. */
   rampageTier = 0;
   private rampageClicks = 0;
@@ -863,6 +869,14 @@ export class Game {
     if (s.autoTipSeen === undefined) s.autoTipSeen = (s.descents ?? 0) > 1;
     if (s.fallBackTipSeen === undefined) s.fallBackTipSeen = (s.descents ?? 0) > 0;
     if (s.soulBossDone === undefined) s.soulBossDone = (s.descents ?? 0) > 0 || (s.bossSouls ?? 0) > 0;
+    // The Frost Troll used to take the Thinning past level 10: the levels past it are refunded.
+    const thinning = LEGEND_BY_ID.get('thinning')!;
+    for (let lv = (s.legends?.thinning ?? 0) - 1; lv >= thinning.maxLv!; lv--) {
+      const refund = legendCost(thinning, lv);
+      s.spentSouls = Math.max(0, s.spentSouls - refund);
+      s.legendSpent = Math.max(0, s.legendSpent - refund);
+      s.legends.thinning = lv;
+    }
     // Renamed monsters (a card's id is its name): cards and kills pass to the new name. The Rotting Deep's floor-45
     // boss used to be the Bloated Ogre; the Frozen Vault's Frost Imp became the Frost Oni when the two swapped places.
     for (const [was, now] of [['bloated-ogre', 'sludge-walker'], ['bone-archer', 'skeleton-archer'], ['hooded-bones', 'santa-skeleton'], ['frost-imp', 'frost-oni'], ['tomb-raider', 'masked-looter']]) {
@@ -1383,11 +1397,11 @@ export class Game {
     return this.s.bestFloor >= CHAMP_FLOOR || this.s.descents > 0 || this.s.awakens > 0;
   }
 
-  private spawn() {
+  private spawn(arrive = 0.7, swept = false) {
     const def = pickMonster(this.s.floor);
     const champ = this.championsOn() && Math.random() < CHAMP_CHANCE;
     const hp = floorHp(this.s.floor).times(def.hp * TRASH * (champ ? CHAMP_HP : 1));
-    const m: Monster = { id: this.seq++, def, hp, max: hp, boss: false, arrive: 0.7, mods: [], champ, ...this.spot(false) };
+    const m: Monster = { id: this.seq++, def, hp, max: hp, boss: false, arrive, mods: [], champ, swept, ...this.spot(false) };
     this.monsters.push(m);
     this.events.push({ t: 'spawn', id: m.id });
   }
@@ -1623,6 +1637,7 @@ export class Game {
     const pays = !(m.boss && ((m.mods.includes('split') && !m.half) || halvesLeft));
     const gold = pays ? this.monsterGold(m).times(m.half ? 3 : 1) : new Decimal(0);
     if (pays) this.dropGold(gold, m);
+    if (this.sweeping?.floor === this.s.floor) this.sweeping.gold = this.sweeping.gold.plus(gold);
     this.s.kills++;
     this.killAcc++;
     if (m.champ && !m.half) this.s.champions++;
@@ -1674,7 +1689,10 @@ export class Game {
       this.s.floorKills++;
       if (this.s.floorKills >= this.killsNeeded()) {
         this.unlockNext();
-        if (this.s.auto && this.s.floor + 1 <= this.s.maxFloor) this.enterFloor(this.s.floor + 1, false, true);
+        const swept = this.sweeping?.floor === this.s.floor;
+        if (swept) this.events.push({ t: 'sweep', floor: this.s.floor, gold: this.sweeping!.gold });
+        // (A sweep announces itself, so it doesn't count as a 'cleared' floor change.)
+        if (this.s.auto && this.s.floor + 1 <= this.s.maxFloor) this.enterFloor(this.s.floor + 1, false, !swept);
       }
     }
   }
@@ -1696,7 +1714,7 @@ export class Game {
     const auto = s.auto;
     this.downed = 0;
     s.auto = true;
-    if (!this.bossFloor()) this.sweep();
+    if (!this.bossFloor()) this.clearRest();
     else {
       if (!this.monsters.some((m) => m.boss)) this.spawnBoss();
       // (A splitting boss takes a few: each half has to die too.)
@@ -1718,15 +1736,48 @@ export class Game {
     return this.applyOffline(seconds);
   }
 
-  /** Clear the floor in one go: monsters on the field die as usual, the rest are paid out as if they had. */
-  private sweep() {
+  /** How many times over the party could clear what's left of this floor in SWEEP_SECONDS (the Ronin's card luck). */
+  private sweepOverkill() {
+    const toughest = Math.max(...bandFor(this.s.floor).map((d) => d.hp));
+    return this.dps().times(SWEEP_SECONDS).div(floorHp(this.s.floor).times(TRASH * toughest * Math.max(1, this.floorLeft()))).toNumber();
+  }
+
+  /** Seconds between a sweep's kills. */
+  sweepKillGap() {
+    return SWEEP_KILL_GAP * 0.9 ** this.boundLv('frost');
+  }
+
+  /** A floor the party outclasses: what it still needs comes in at once, then falls in a quick chain as it arrives. */
+  private sweepStep(dt: number) {
+    const s = this.s;
+    let sweep = this.sweeping;
+    if (sweep && (sweep.floor !== s.floor || !s.auto)) sweep = this.sweeping = null;
+    if (!sweep) {
+      if (!this.canSweep()) return;
+      const overkill = this.sweepOverkill();
+      for (let k = this.monsters.length; k < this.floorLeft(); k++) this.spawn(SWEEP_WALK_IN, true);
+      sweep = this.sweeping = { floor: s.floor, overkill, wait: SWEEP_WALK_IN, gold: new Decimal(0) };
+    }
+    sweep.wait -= dt;
+    while (sweep.wait <= 0 && this.sweeping === sweep && s.floor === sweep.floor) {
+      const next = this.focus();
+      if (!next) {
+        sweep.wait = 0;
+        break;
+      }
+      // (The number shown is the whole hit, as with any one-shot.)
+      this.dpsShown.set(next.id, next.max.times(Math.max(1, sweep.overkill)));
+      this.kill(next, 'dps', sweep.overkill);
+      sweep.wait += this.sweepKillGap();
+    }
+  }
+
+  /** Testing only: clear the floor in one go, the monsters on the field killed and the rest paid out as if they had. */
+  private clearRest() {
     const s = this.s;
     const floor = s.floor;
-    this.sweepT = SWEEP_GAP;
-    // A sweep is overkill by how many times over the party could clear what's left in SWEEP_SECONDS.
-    const left0 = Math.max(1, this.floorLeft());
-    const toughest = Math.max(...bandFor(floor).map((d) => d.hp));
-    const overkill = this.dps().times(SWEEP_SECONDS).div(floorHp(floor).times(TRASH * toughest * left0)).toNumber();
+    this.sweeping = null;
+    const overkill = this.sweepOverkill();
     for (const m of [...this.monsters]) {
       if (s.floor !== floor) return;
       this.kill(m, 'dps', overkill);
@@ -1761,7 +1812,8 @@ export class Game {
    *  your hero, what it's attacking). The blow lands HIT_DELAY later, and what the target doesn't need goes on down
    *  the line, so the party deals exactly its damage per second, in visible hits. */
   private companionsFight(dt: number) {
-    const focus = this.focus();
+    // (During a sweep the chain does the killing.)
+    const focus = this.sweeping ? undefined : this.focus();
     const dps = this.dps();
     if (focus && dps.gt(0)) {
       // The tally dwarfs what the party deals now (its damage fell: a respec, a buff gone): count from here, or the
@@ -2239,10 +2291,8 @@ export class Game {
     return lv ? Math.max(1, Math.ceil(price * 0.95 ** lv)) : price;
   }
 
-  /** A Spirit's highest level (the Thinning goes further with the Frost Troll). */
   legendMax(id: LegendId) {
-    const max = LEGEND_BY_ID.get(id)!.maxLv;
-    return max === undefined ? Infinity : max + (id === 'thinning' ? this.boundLv('frost') : 0);
+    return LEGEND_BY_ID.get(id)!.maxLv ?? Infinity;
   }
 
   rerollPrice() {
@@ -2366,7 +2416,7 @@ export class Game {
 
   /** Kills a normal floor needs. */
   killsNeeded() {
-    return FLOOR_KILLS - Math.min(10 + this.boundLv('frost'), this.legendLv('thinning'));
+    return FLOOR_KILLS - Math.min(this.legendMax('thinning'), this.legendLv('thinning'));
   }
 
   /** No attack by hand for IDLE_AFTER seconds. */
@@ -2620,7 +2670,7 @@ export class Game {
   /** Kills a second a hunter with this damage makes on a floor: as fast as it kills, up to the sweep limit (bosses
    *  come one at a time). */
   tripRate(floor: number, dps: Decimal) {
-    const cap = isBossFloor(floor) ? TRIP_BOSS_RATE : FLOOR_KILLS / SWEEP_GAP;
+    const cap = isBossFloor(floor) ? TRIP_BOSS_RATE : FLOOR_KILLS / TRIP_FLOOR_SECONDS;
     return Math.min(cap, dps.div(this.huntHp(floor)).toNumber());
   }
 
@@ -2628,7 +2678,7 @@ export class Game {
   tripFloor(i: number) {
     const dps = this.compDps(i);
     let floor = this.s.bestFloor;
-    while (floor > 1 && (isBossFloor(floor) || this.tripRate(floor, dps) < FLOOR_KILLS / SWEEP_GAP - 0.01)) floor--;
+    while (floor > 1 && (isBossFloor(floor) || this.tripRate(floor, dps) < FLOOR_KILLS / TRIP_FLOOR_SECONDS - 0.01)) floor--;
     return floor;
   }
 
@@ -3108,7 +3158,7 @@ export class Game {
     // Keep the field full of monsters (bosses come alone; the vault has only its chests).
     if (vault) {
       // (Nothing spawns in the vault.)
-    } else if (!this.bossFloor()) {
+    } else if (!this.bossFloor() && !this.sweeping) {
       this.spawnT -= dt;
       // No more monsters than the floor still needs, so it ends on its last one (farming with auto off: no limit).
       const cap = s.auto && s.floorKills < this.killsNeeded() ? Math.min(MAX_ON, this.floorLeft()) : MAX_ON;
@@ -3118,8 +3168,8 @@ export class Game {
       }
     } else if (this.monsters.length === 0 && (this.spawnT -= dt) <= 0) this.spawnBoss();
 
-    this.sweepT -= dt;
-    if (!vault && this.sweepT <= 0 && this.canSweep()) this.sweep();
+    if (vault) this.sweeping = null;
+    else this.sweepStep(dt);
 
     for (const m of this.monsters) m.arrive -= dt;
     this.companionsFight(dt);

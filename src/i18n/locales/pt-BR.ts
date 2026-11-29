@@ -322,7 +322,6 @@ export default {
     'ui.tip.spirit.level': 'Espírito · nível {level}',
     'ui.tip.spirit.notSummoned': 'Espírito · não invocado',
     'ui.tip.spirit.atLevel': '{what} no nível {level}',
-    'ui.tip.spirit.kills': '−{kills} abates, até −{max}',
     'ui.tip.idle.value': '{what}: {value}',
     'ui.tip.mark.count': { one: '{count} Marca do Coração', many: '{count} Marcas do Coração', other: '{count} Marcas do Coração' },
     'ui.tip.mark.desc': '{name} causa +{percent}% de dano.',
@@ -767,7 +766,6 @@ export default {
 
     'data.value.seconds': '+{secs}s',
     'data.legend.ronin.value': 'até ×{mult}',
-    'data.bound.frost.value': { one: '−{count} abate', many: '−{count} abates', other: '−{count} abates' },
 
     'data.trophy.googol': 'um googol',
     'data.trophy.power': '{n} {word}',
@@ -1037,7 +1035,6 @@ export default {
     'wiki.spirit.how.ronin': 'Um abate que causa N vezes a vida de um monstro tem N vezes a chance de soltar a carta dele (cartas douradas também), até 1 + um quarto do nível. Andares varridos e o tempo fora contam; expedições, não.',
     'wiki.spirit.how.hungry': 'Cada alma dada a ela soma +11% a todo o dano, enquanto uma alma guardada soma +10%. Almas dadas só voltam ao redistribuir.',
     'wiki.spirit.boosted': '{bound} faz o efeito render 25% a mais a cada nível.',
-    'wiki.spirit.boosted.thinning': '{bound} leva o efeito mais longe: um nível a mais por nível, até 15 abates a menos.',
     'wiki.spirit.h.leveling': 'Subir de nível: {name}',
     'wiki.spirit.leveling': 'Invocar {name} custa o seu {summonCost} atual. Depois disso, cada nível custa {cost}.',
     'wiki.spirit.leveling.summonCost': 'custo de invocação',
@@ -1102,7 +1099,7 @@ export default {
     'wiki.floors.growth.bossGold': 'Ouro do chefe',
     'wiki.floors.growth.note': 'Antes dos bônus de ouro, Espíritos e modificadores de chefe. A vida do chefe aparece em todas as linhas para comparação. Chefes só aparecem em andares terminados em 5 ou 0.',
     'wiki.floors.auto': 'Com o auto ligado (o padrão), você vai para o próximo andar assim que um for limpo ou o chefe cair. Desligue para ficar e farmar um andar: os monstros continuam vindo, e um chefe derrotado volta depois de {respawn}. Perder para um chefe desliga o auto. Você pode pular para qualquer andar que já abriu.',
-    'wiki.floors.sweeping': 'Quando o seu grupo é forte o bastante para matar um andar inteiro em cerca de um segundo, ele o varre: tudo na tela morre, o resto do ouro do andar é pago de uma vez, uma carta é sorteada para cada abate e você segue em frente. A varredura só acontece com o auto ligado, em andares comuns que você ainda não limpou.',
+    'wiki.floors.sweeping': 'Quando o seu grupo é forte o bastante para matar um andar inteiro em cerca de um segundo, ele o varre: todos os monstros que ainda faltam no andar entram de uma vez e caem um depois do outro, um abate a cada 0,06 segundo (mais rápido com o Troll Gélido). Quanto menos abates um andar exige, mais rápido ele vai. A varrida só acontece com o automático ligado, em andares comuns que você ainda não concluiu.',
 
     'wiki.page.monsters': 'Monstros',
     'wiki.page.monsters.summary': 'A multidão, os recém-chegados e os chefes de cada zona.',
@@ -1599,7 +1596,7 @@ export default {
     'ability.treasure.desc': 'Monstros soltam ×3 de ouro.',
     'ability.treasure.name': 'Faro para Tesouros',
     'bound.ent.what': 'Efeito da Ampulheta',
-    'bound.frost.what': 'Limite do Desbaste',
+    'bound.frost.what': 'Tempo de varrida por abate',
     'bound.golem.what': 'Efeito do Chamador de Almas',
     'bound.lich.what': 'Custo dos Espíritos',
     'bound.ogre.what': 'Todo o dano',

@@ -296,7 +296,6 @@ export default {
     'ui.tip.spirit.level': '英霊 · レベル{level}',
     'ui.tip.spirit.notSummoned': '英霊 · 未召喚',
     'ui.tip.spirit.atLevel': 'レベル{level}で{what}',
-    'ui.tip.spirit.kills': '撃破数−{kills}、最大−{max}',
     'ui.tip.idle.value': '{what}：{value}',
     'ui.tip.mark.count': { other: '刻印{count}個' },
     'ui.tip.mark.desc': '{name}のダメージ+{percent}%。',
@@ -741,7 +740,6 @@ export default {
 
     'data.value.seconds': '+{secs}秒',
     'data.legend.ronin.value': '最大×{mult}',
-    'data.bound.frost.value': { other: '撃破数−{count}' },
 
     'data.trophy.googol': '1グーゴル',
     'data.trophy.power': '{n}{word}',
@@ -1003,7 +1001,6 @@ export default {
     'wiki.spirit.how.ronin': 'モンスターの体力のN倍のダメージで倒すと、カード（金カードも）が落ちる確率がN倍になります。上限は1 + レベルの4分の1。一掃した階と留守の間も対象、遠征は対象外です。',
     'wiki.spirit.how.hungry': '食べさせた魂1つにつき全ダメージ+11%（残した魂は+10%）。食べさせた魂は振り直しでしか戻りません。',
     'wiki.spirit.boosted': '{bound}はレベルごとに効果を25%強めます。',
-    'wiki.spirit.boosted.thinning': '{bound}は効果をさらに伸ばします：レベルごとに1レベル分追加、最大で撃破数−15まで。',
     'wiki.spirit.h.leveling': '{name}のレベルアップ',
     'wiki.spirit.leveling': '{name}の召喚には現在の{summonCost}がかかります。その後、各レベルのコストは{cost}です。',
     'wiki.spirit.leveling.summonCost': '召喚コスト',
@@ -1052,7 +1049,7 @@ export default {
     'wiki.floors.growth.bossGold': 'ボスのゴールド',
     'wiki.floors.growth.note': 'ゴールドボーナス、英霊、ボスの特性を除いた値です。ボスの体力は比較用に全行に表示しています。ボスが出るのは末尾が5か0の階だけです。',
     'wiki.floors.auto': 'オートがオン（初期設定）だと、階をクリアするかボスを倒すとすぐ次の階へ進みます。オフにするとその階に留まって稼げます：モンスターは出続け、倒したボスは{respawn}後に復活します。ボスに負けるとオートはオフになります。開放済みの階ならどこへでも移動できます。',
-    'wiki.floors.sweeping': 'パーティーが1階分を約1秒で倒せるほど強くなると、その階を一掃します：画面上の敵はすべて倒れ、残りのゴールドがまとめて支払われ、撃破ごとにカード判定があり、次の階へ進みます。一掃が起きるのはオートがオンのとき、まだクリアしていない普通の階だけです。',
+    'wiki.floors.sweeping': 'パーティーが1階分を約1秒で倒せるほど強くなると、その階を一掃します：その階に残っている敵が一度に現れ、0.06秒ごとに1体ずつ倒れていきます（氷のトロールで速くなります）。必要な撃破数が少ないほど早く終わります。一掃が起きるのはオートがオンのとき、まだクリアしていない普通の階だけです。',
 
     'wiki.page.monsters': 'モンスター',
     'wiki.page.monsters.summary': '各エリアのモンスター、新顔、ボス。',
@@ -1481,7 +1478,7 @@ export default {
     'ability.treasure.desc': 'モンスターが落とすゴールド×3。',
     'ability.treasure.name': 'お宝センサー',
     'bound.ent.what': '砂時計の効果',
-    'bound.frost.what': '間引きの上限',
+    'bound.frost.what': '一掃の撃破間隔',
     'bound.golem.what': '魂呼びの効果',
     'bound.lich.what': '英霊のコスト',
     'bound.ogre.what': '全ダメージ',

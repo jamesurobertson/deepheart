@@ -308,7 +308,6 @@ export default {
     'ui.tip.spirit.level': 'Espíritu · nivel {level}',
     'ui.tip.spirit.notSummoned': 'Espíritu · sin invocar',
     'ui.tip.spirit.atLevel': '{what} en el nivel {level}',
-    'ui.tip.spirit.kills': '−{kills} bajas, hasta −{max}',
     'ui.tip.idle.value': '{what}: {value}',
     'ui.tip.mark.count': { one: '{count} Marca del Corazón', many: '{count} Marcas del Corazón', other: '{count} Marcas del Corazón' },
     'ui.tip.mark.desc': '{name}: +{percent} % de daño.',
@@ -753,7 +752,6 @@ export default {
 
     'data.value.seconds': '+{secs} s',
     'data.legend.ronin.value': 'hasta ×{mult}',
-    'data.bound.frost.value': { one: '−{count} baja', many: '−{count} bajas', other: '−{count} bajas' },
 
     'data.trophy.googol': 'un gúgol',
     'data.trophy.power': '{n} {word}',
@@ -1023,7 +1021,6 @@ export default {
     'wiki.spirit.how.ronin': 'Una baja que hace N veces la salud de un monstruo tiene N veces la probabilidad de soltar su carta (también las doradas), hasta 1 + un cuarto de su nivel. Cuentan los pisos barridos y el tiempo fuera; las expediciones no.',
     'wiki.spirit.how.hungry': 'Cada alma que le das suma +11 % a todo el daño, mientras que un alma guardada suma +10 %. Las almas que se come solo vuelven al redistribuir.',
     'wiki.spirit.boosted': '{bound} hace que funcione un 25 % mejor por nivel.',
-    'wiki.spirit.boosted.thinning': '{bound} hace que llegue más lejos: un nivel más por cada uno, hasta 15 bajas menos.',
     'wiki.spirit.h.leveling': 'Subir de nivel: {name}',
     'wiki.spirit.leveling': '{name}: la invocación cuesta tu {summonCost} actual. Después, cada nivel cuesta {cost}.',
     'wiki.spirit.leveling.summonCost': 'precio de invocación',
@@ -1088,7 +1085,7 @@ export default {
     'wiki.floors.growth.bossGold': 'Oro del jefe',
     'wiki.floors.growth.note': 'Antes de bonificaciones de oro, Espíritus y modificadores de jefe. La salud del jefe aparece en todas las filas para comparar. Los jefes solo aparecen en los pisos que acaban en 5 o en 0.',
     'wiki.floors.auto': 'Con auto activado (por defecto), pasas al siguiente piso en cuanto superas uno o cae su jefe. Desactívalo para quedarte a farmear un piso: los monstruos siguen llegando, y un jefe vencido vuelve tras {respawn}. Perder contra un jefe desactiva auto. Puedes saltar a cualquier piso que hayas abierto.',
-    'wiki.floors.sweeping': 'Cuando tu grupo es lo bastante fuerte como para matar un piso entero en un segundo o así, lo barre: todo lo que hay en pantalla muere, el resto del oro del piso se paga de golpe, se tira una carta por cada baja y pasas al siguiente. Solo se barre con auto activado, en pisos normales que no hayas superado.',
+    'wiki.floors.sweeping': 'Cuando tu grupo es lo bastante fuerte como para matar un piso entero en un segundo o así, lo barre: todos los monstruos que le faltan al piso entran a la vez y caen uno tras otro, una baja cada 0,06 segundos (más rápido con el Trol de escarcha). Cuantas menos bajas necesita un piso, antes termina. El barrido solo ocurre con el automático activado, en pisos normales que aún no has superado.',
 
     'wiki.page.monsters': 'Monstruos',
     'wiki.page.monsters.summary': 'La fauna, los recién llegados y los jefes de cada zona.',
@@ -1585,7 +1582,7 @@ export default {
     'ability.treasure.desc': 'Los monstruos sueltan ×3 de oro.',
     'ability.treasure.name': 'Olfato para el tesoro',
     'bound.ent.what': 'Efecto del Reloj de Arena',
-    'bound.frost.what': 'Tope de la Poda',
+    'bound.frost.what': 'Tiempo de barrido por baja',
     'bound.golem.what': 'Efecto del Convocador de Almas',
     'bound.lich.what': 'Precio de los Espíritus',
     'bound.ogre.what': 'Todo el daño',

@@ -2570,8 +2570,7 @@ export class Ui {
           const v = d.id === 'wither' ? `−${Math.round(Math.min(0.9, 0.5 * share * boost) * 100)}%`
             : d.id === 'soulcaller' ? `${Math.round((0.25 + 0.75 * Math.min(1, share * boost)) * 100)}%`
             : d.id === 'hourglass' ? `+${t('ui.seconds', { seconds: decimal(30 * share * boost, 1) })}`
-            : d.id === 'lure' ? `+${Math.round(200 * share * boost)}%`
-            : t('ui.tip.spirit.kills', { kills: Math.min(10 + L, shown), max: 10 + L });
+            : `+${Math.round(200 * share * boost)}%`;
           return `<tr${L === blv ? ' class="on"' : ''}><td>${esc(boundName(b))} ${L}</td><td>${v}</td></tr>`;
         }).join('');
         return `<div class="tt-h">${charFit(d.sprite, 30)}<b>${esc(d.name)}</b><span class="tt-own">${lv ? t('ui.tip.spirit.level', { level: lv }) : t('ui.tip.spirit.notSummoned')}</span></div>
@@ -2991,7 +2990,7 @@ export class Ui {
     const cost = g.legendLevelCost(d.id);
     const next = g.legendMaxed(d.id)
       ? `<span class="lc-max" data-tip="legend:${d.id}">${t('ui.lcard.max')}</span>`
-      : `<span>${t('ui.lcard.next', { value: esc(d.value(lv + 1)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= cost ? '' : 'disabled'}>${t('ui.lcard.levelUp', { price: soulPrice(cost) })}</button></span>`;
+      : `<span>${t('ui.lcard.next', { value: esc(d.value(lv + 1)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= cost ? '' : 'disabled'}>${t('ui.lcard.levelUp', { price: `${G.soul(1.5)} ${fmt(cost)}` })}</button></span>`;
     return `<div class="lcard" data-card="${d.id}">
       <div class="lc-fig"><span class="spirit">${WISPS}</span><span class="ped-fig">${charFit(d.sprite, 88, 96)}</span><span class="ped-stone"></span></div>
       <div class="lc-nm"><b>${esc(d.name)}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${lv}</span></span></div>
@@ -3602,7 +3601,7 @@ export class Ui {
     const cost = g.boundPrice(b.id);
     const next = g.boundMaxed(b.id)
       ? `<span class="lc-max" data-tip="bound:${b.id}">${t('ui.lcard.max')}</span>`
-      : `${lv ? `<span>${t('ui.lcard.next', { value: esc(b.value(lv + 1)) })}</span>` : ''}<span class="lc-up" data-tip="bound:${b.id}" data-bound="${b.id}"><button class="btn bound" ${g.boundFree() >= cost ? '' : 'disabled'}>${t('ui.lcard.levelUp', { price: boundPrice(cost) })}</button></span>`;
+      : `${lv ? `<span>${t('ui.lcard.next', { value: esc(b.value(lv + 1)) })}</span>` : ''}<span class="lc-up" data-tip="bound:${b.id}" data-bound="${b.id}"><button class="btn bound" ${g.boundFree() >= cost ? '' : 'disabled'}>${t('ui.lcard.levelUp', { price: `${boundGlyph(1.5)} ${fmt(cost)}` })}</button></span>`;
     return `<div class="lcard bcard${lv ? '' : ' unbought'}" data-card="${b.id}">
       <div class="lc-fig"><span class="bsparks">${WISPS}</span><span class="ped-fig">${bossFig(b, 80, 96)}</span><span class="ped-stone"></span></div>
       <div class="lc-nm"><b>${esc(boundName(b))}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${lv}</span></span></div>

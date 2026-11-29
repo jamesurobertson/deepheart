@@ -251,7 +251,6 @@ export const WIKI = {
   'wiki.spirit.how.hungry': 'Each soul fed to it adds +11% to all damage, where a kept soul adds +10%. Fed souls only come back with a respec.',
   /** {bound}: a Bound's name, linked. */
   'wiki.spirit.boosted': '{bound} makes it work 25% harder each level.',
-  'wiki.spirit.boosted.thinning': '{bound} makes it go further: one more level each, up to 15 kills off.',
   'wiki.spirit.h.leveling': 'Leveling {name}',
   /** {cost}: a level price, as in wiki.spirit.cost.*. */
   'wiki.spirit.leveling': 'Summoning {name} costs your current {summonCost}. After that, each level costs {cost}.',
@@ -317,7 +316,7 @@ export const WIKI = {
   'wiki.floors.growth.note': 'Before gold bonuses, Spirits and boss modifiers. Boss health is shown on every row for comparison. Bosses only appear on floors ending in 5 or 0.',
   /** {respawn}: a time such as "2.5s". */
   'wiki.floors.auto': 'With auto on (the default) you move to the next floor as soon as one is cleared or its boss falls. Turn it off to stay and farm a floor: monsters keep coming, and a beaten boss comes back after {respawn}. Failing a boss turns auto off. You can jump to any floor you\'ve opened.',
-  'wiki.floors.sweeping': 'When your party is strong enough to kill a whole floor in about a second, it sweeps it: everything on screen dies, the rest of the floor\'s gold is paid at once, a card is rolled for every kill, and you move on. Sweeping only happens with auto on, on ordinary floors you haven\'t cleared.',
+  'wiki.floors.sweeping': 'When your party is strong enough to kill a whole floor in about a second, it sweeps it: every monster the floor still needs comes in at once, and they fall one after another, a kill every 0.06 seconds (faster with the Frost Troll). The fewer kills a floor needs, the quicker it goes. Sweeping only happens with auto on, on ordinary floors you haven\'t cleared.',
 
   // Monsters
   'wiki.page.monsters': 'Monsters',

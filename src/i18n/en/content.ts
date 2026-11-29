@@ -17,7 +17,7 @@ export const CONTENT = {
   "ability.treasure.desc": "Monsters drop ×3 gold.",
   "ability.treasure.name": "Treasure Sense",
   "bound.ent.what": "The Hourglass's effect",
-  "bound.frost.what": "The Thinning's cap",
+  "bound.frost.what": "Sweep time per kill",
   "bound.golem.what": "The Soulcaller's effect",
   "bound.lich.what": "Spirit costs",
   "bound.ogre.what": "All damage",

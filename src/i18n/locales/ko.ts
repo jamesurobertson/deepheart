@@ -299,7 +299,6 @@ export default {
     'ui.tip.spirit.level': '영령 · 레벨 {level}',
     'ui.tip.spirit.notSummoned': '영령 · 소환 안 됨',
     'ui.tip.spirit.atLevel': '레벨 {level}: {what}',
-    'ui.tip.spirit.kills': '처치 −{kills}, 최대 −{max}',
     'ui.tip.idle.value': '{what}: {value}',
     'ui.tip.mark.count': { other: '각인 {count}' },
     'ui.tip.mark.desc': '{name}: 피해 +{percent}%.',
@@ -747,7 +746,6 @@ export default {
 
     'data.value.seconds': '+{secs}초',
     'data.legend.ronin.value': '최대 ×{mult}',
-    'data.bound.frost.value': { other: '처치 −{count}' },
 
     'data.trophy.googol': '구골',
     'data.trophy.power': '{n}{word}',
@@ -1013,7 +1011,6 @@ export default {
     'wiki.spirit.how.ronin': '몬스터 체력의 N배 피해로 처치하면 카드(황금 카드 포함)가 나올 확률이 N배가 돼요. 최대 1 + 레벨의 4분의 1. 싹쓸이한 층과 자리 비움은 포함, 원정은 제외예요.',
     'wiki.spirit.how.hungry': '먹인 영혼 하나마다 모든 피해 +11%. 보관한 영혼은 +10%예요. 먹인 영혼은 초기화해야만 돌아와요.',
     'wiki.spirit.boosted': '{bound}: 레벨마다 효과 25% 강화.',
-    'wiki.spirit.boosted.thinning': '{bound}: 레벨마다 한 레벨 더, 최대 처치 −15까지.',
     'wiki.spirit.h.leveling': '{name} 레벨 업',
     'wiki.spirit.leveling': '{name} 소환에는 현재의 {summonCost}만큼 들어요. 그 뒤로 레벨마다 비용: {cost}.',
     'wiki.spirit.leveling.summonCost': '소환 비용',
@@ -1070,7 +1067,7 @@ export default {
     'wiki.floors.growth.bossGold': '보스 골드',
     'wiki.floors.growth.note': '골드 보너스, 영령, 보스 특성 적용 전. 비교를 위해 보스 체력은 모든 행에 표시해요. 보스는 끝자리가 5나 0인 층에만 나와요.',
     'wiki.floors.auto': '자동이 켜져 있으면(기본값) 층을 클리어하거나 보스를 쓰러뜨리는 즉시 다음 층으로 이동해요. 끄면 한 층에 머물며 파밍해요: 몬스터는 계속 나오고, 쓰러뜨린 보스는 {respawn} 후에 다시 나와요. 보스에게 지면 자동이 꺼져요. 열린 층이라면 어디든 이동할 수 있어요.',
-    'wiki.floors.sweeping': '파티가 한 층을 1초 남짓에 전멸시킬 만큼 강하면 싹쓸이해요: 화면의 모든 몬스터가 죽고, 그 층의 남은 골드를 한 번에 받고, 처치마다 카드 판정을 하고, 다음으로 넘어가요. 싹쓸이는 자동이 켜져 있을 때, 클리어하지 않은 일반 층에서만 일어나요.',
+    'wiki.floors.sweeping': '파티가 한 층을 1초 남짓에 전멸시킬 만큼 강하면 싹쓸이해요: 그 층에 남은 몬스터가 한꺼번에 들어오고, 0.06초마다 하나씩 쓰러져요(서리 트롤이 있으면 더 빨라요). 층에 필요한 처치 수가 적을수록 빨리 끝나요. 싹쓸이는 자동이 켜져 있을 때, 클리어하지 않은 일반 층에서만 일어나요.',
 
     'wiki.page.monsters': '몬스터',
     'wiki.page.monsters.summary': '구역마다의 무리, 새 얼굴, 보스.',
@@ -1533,7 +1530,7 @@ export default {
     'ability.treasure.desc': '몬스터가 떨구는 골드 ×3.',
     'ability.treasure.name': '보물 감지',
     'bound.ent.what': '모래시계의 효과',
-    'bound.frost.what': '솎아내기의 상한',
+    'bound.frost.what': '싹쓸이 처치 간격',
     'bound.golem.what': '영혼 소환사의 효과',
     'bound.lich.what': '영령 비용',
     'bound.ogre.what': '모든 피해',

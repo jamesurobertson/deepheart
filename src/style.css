@@ -861,7 +861,8 @@ body.compact .m-top { top: -8px; margin: -8px -8px 0 -12px; padding: 8px 8px 0 1
 .lc-val { font: 400 32px/1 'Jersey 10'; color: var(--green); text-shadow: 0 0 14px rgba(125, 219, 106, 0.35); }
 .lc-what { font-size: 13px; color: var(--dim); }
 .lc-next { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; padding-top: 8px; border-top: 2px solid #3b2b2e; font-size: 13px; color: var(--text); }
-.lc-next .lc-up { margin-left: auto; }
+.lc-next .lc-up { flex-basis: 100%; }
+.lc-up .btn { width: 100%; justify-content: center; white-space: nowrap; }
 /* A greyed-out Level up still shows its tooltip: the hover goes to the wrapper. */
 .lc-up .btn:disabled { pointer-events: none; }
 .lc-max { color: var(--gold); }
@@ -1582,8 +1583,6 @@ body.card-up .keep-labels { visibility: hidden; }
 
 /* The Bound, as cards like the Spirits', in the Heart's red. */
 .bcard { grid-template-columns: 80px minmax(0, 1fr); }
-/* ("bound souls" is longer than "souls": a step smaller, so a price up to 99 fits the card.) */
-.bcard .lc-up .btn { font-size: 14px; padding: 0 6px; gap: 4px; }
 .bcard::before { background: radial-gradient(ellipse at 18% 70%, rgba(255, 90, 126, 0.16), transparent 55%); }
 .bcard .ped-stone { background: radial-gradient(ellipse at 50% 35%, #8a5560 0 30%, #5e3640 31% 62%, #301c22 63%); }
 .bcard.unbought .ped-fig { opacity: 0.86; filter: grayscale(1) sepia(1) hue-rotate(308deg) saturate(2.6) brightness(1.15) drop-shadow(0 0 3px rgba(255, 90, 126, 0.9)); }
@@ -1836,9 +1835,6 @@ body.soon-page #stage, body.soon-page #ui { display: none; }
 /* Korean breaks between words, as it's written; Chinese and Japanese keep closing punctuation off a line's start. */
 :lang(ko) { word-break: keep-all; }
 :lang(zh), :lang(ja) { line-break: strict; }
-/* A Spirit's or a Bound's Level up wraps inside its card instead of running past it. */
-.lc-up { max-width: 100%; }
-.lc-up .btn { max-width: 100%; flex-wrap: wrap; height: auto; padding-block: 4px; text-align: center; }
 /* A long Spirit or Bound name wraps beside its level instead of pushing the level out of the card. */
 .lc-nm b { min-width: 0; overflow-wrap: anywhere; }
 /* A card's name in a small box: a long word hyphenates or breaks, and a third line grows the box rather than being cut off. */

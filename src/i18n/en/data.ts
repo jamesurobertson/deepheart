@@ -22,7 +22,6 @@ export const DATA = {
 
   'data.value.seconds': '+{secs}s',
   'data.legend.ronin.value': 'up to ×{mult}',
-  'data.bound.frost.value': { one: '−{count} kill', other: '−{count} kills' },
 
   'data.trophy.googol': 'a googol',
   'data.trophy.power': '{n} {word}',

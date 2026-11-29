@@ -307,7 +307,6 @@ export default {
     'ui.tip.spirit.level': 'Geist · Stufe {level}',
     'ui.tip.spirit.notSummoned': 'Geist · nicht beschworen',
     'ui.tip.spirit.atLevel': '{what} auf Stufe {level}',
-    'ui.tip.spirit.kills': '−{kills} Kills, bis zu −{max}',
     'ui.tip.idle.value': '{what}: {value}',
     'ui.tip.mark.count': { one: '{count} Herzmal', other: '{count} Herzmale' },
     'ui.tip.mark.desc': '{name} verursacht +{percent} % Schaden.',
@@ -752,7 +751,6 @@ export default {
 
     'data.value.seconds': '+{secs} s',
     'data.legend.ronin.value': 'bis zu ×{mult}',
-    'data.bound.frost.value': { one: '−{count} Kill', other: '−{count} Kills' },
 
     'data.trophy.googol': 'ein Googol',
     'data.trophy.power': '{n} {word}',
@@ -1020,7 +1018,6 @@ export default {
     'wiki.spirit.how.ronin': 'Ein Kill, der das N-Fache der Lebenspunkte eines Monsters verursacht, hat die N-fache Chance auf seine Karte (auch Goldkarten), bis zu 1 + ein Viertel seiner Stufe. Weggefegte Ebenen und Abwesenheit zählen, Expeditionen nicht.',
     'wiki.spirit.how.hungry': 'Jede ihr verfütterte Seele gibt +11 % auf allen Schaden, während eine behaltene Seele +10 % gibt. Verfütterte Seelen kommen nur durch Neuverteilen zurück.',
     'wiki.spirit.boosted': '{bound} lässt ihn pro Stufe 25 % stärker wirken.',
-    'wiki.spirit.boosted.thinning': '{bound} lässt ihn weiter gehen: je Stufe eine Stufe mehr, bis zu 15 Kills weniger.',
     'wiki.spirit.h.leveling': 'Aufwerten: {name}',
     'wiki.spirit.leveling': '{name} kostet beim Beschwören deine aktuellen {summonCost}. Danach kostet jede Stufe {cost}.',
     'wiki.spirit.leveling.summonCost': 'Beschwörungskosten',
@@ -1081,7 +1078,7 @@ export default {
     'wiki.floors.growth.bossGold': 'Bossgold',
     'wiki.floors.growth.note': 'Vor Goldboni, Geistern und Boss-Modifikatoren. Boss-LP stehen zum Vergleich in jeder Zeile. Bosse erscheinen nur auf Ebenen mit einer 5 oder 0 am Ende.',
     'wiki.floors.auto': 'Mit Auto an (Standard) gehst du zur nächsten Ebene, sobald eine geschafft ist oder ihr Boss fällt. Schalte es aus, um auf einer Ebene zu bleiben und zu farmen: Monster kommen weiter, und ein besiegter Boss kehrt nach {respawn} zurück. Scheiterst du an einem Boss, schaltet sich Auto aus. Du kannst zu jeder geöffneten Ebene springen.',
-    'wiki.floors.sweeping': 'Wenn deine Gruppe stark genug ist, eine ganze Ebene in etwa einer Sekunde zu erledigen, fegt sie sie weg: Alles auf dem Bildschirm stirbt, das restliche Gold der Ebene wird sofort ausgezahlt, für jeden Kill wird eine Karte gewürfelt, und es geht weiter. Fegen gibt es nur mit Auto an, auf gewöhnlichen Ebenen, die du noch nicht geschafft hast.',
+    'wiki.floors.sweeping': 'Wenn deine Gruppe stark genug ist, eine ganze Ebene in etwa einer Sekunde zu erledigen, fegt sie sie weg: Jedes Monster, das die Ebene noch braucht, kommt auf einmal herein, und sie fallen nacheinander, alle 0,06 Sekunden ein Kill (schneller mit dem Frosttroll). Je weniger Kills eine Ebene braucht, desto schneller geht es. Fegen gibt es nur mit Auto an, auf gewöhnlichen Ebenen, die du noch nicht geschafft hast.',
 
     'wiki.page.monsters': 'Monster',
     'wiki.page.monsters.summary': 'Die Meute jeder Zone, Neuankömmlinge und Bosse.',
@@ -1561,7 +1558,7 @@ export default {
     'ability.treasure.desc': 'Monster lassen ×3 Gold fallen.',
     'ability.treasure.name': 'Schatzgespür',
     'bound.ent.what': 'Wirkung der Sanduhr',
-    'bound.frost.what': 'Obergrenze der Ausdünnung',
+    'bound.frost.what': 'Fegzeit pro Kill',
     'bound.golem.what': 'Wirkung des Seelenrufers',
     'bound.lich.what': 'Geisterkosten',
     'bound.ogre.what': 'Aller Schaden',

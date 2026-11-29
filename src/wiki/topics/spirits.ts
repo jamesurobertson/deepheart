@@ -8,7 +8,7 @@ import type { Page } from '../pages.ts';
 const KIND = { power: 'wiki.spirit.kind.power', utility: 'wiki.spirit.kind.utility', sink: 'wiki.spirit.kind.sink' } as const;
 
 /** The Bound that make a Spirit work harder. */
-const BOOSTED_BY: Record<string, string> = { wither: 'troll', soulcaller: 'golem', lure: 'thing', hourglass: 'ent', thinning: 'frost' };
+const BOOSTED_BY: Record<string, string> = { wither: 'troll', soulcaller: 'golem', lure: 'thing', hourglass: 'ent' };
 
 /** Where each Spirit's bonus applies, and the rule behind its number. */
 const HOW = {
@@ -75,7 +75,7 @@ function levelTables(d: LegendDef) {
 
 const boosted = (d: LegendDef) => {
   const bound = link('awakening', boundName(BOUND.find((b) => b.id === BOOSTED_BY[d.id])!), 'the-bound');
-  return d.id === 'thinning' ? t('wiki.spirit.boosted.thinning', { bound }) : t('wiki.spirit.boosted', { bound });
+  return t('wiki.spirit.boosted', { bound });
 };
 
 function spiritPage(d: LegendDef): Page {

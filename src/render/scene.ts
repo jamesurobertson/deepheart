@@ -1724,10 +1724,10 @@ export class Scene {
     const inner = new THREE.Group();
     inner.add(sprite.mesh);
     body.add(inner, blobShadow(m.boss ? 2.2 : 0.9));
-    // Halves of a split boss climb out where it fell, and some things burst up through the floor where they'll
-    // fight; everything else climbs up out of the stairwell.
+    // Halves of a split boss climb out where it fell, some things burst up through the floor where they'll fight, and a
+    // sweep's pack pops up all at once; everything else climbs up out of the stairwell.
     const emerge = m.def.move === 'emerge';
-    if (m.half || emerge) body.position.set(m.x * this.squeeze, 0, m.z * this.deep);
+    if (m.half || emerge || m.swept) body.position.set(m.x * this.squeeze, 0, m.z * this.deep);
     else body.position.set(STAIRS_SPAWN_X, 0, STAIRS_LANES[0] + Math.random() * (STAIRS_LANES[1] - STAIRS_LANES[0]));
     body.scale.setScalar(0.01);
     this.scene.add(body);
