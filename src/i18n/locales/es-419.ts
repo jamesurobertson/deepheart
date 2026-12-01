@@ -56,8 +56,6 @@ export default {
     'ui.trophies.bonus': '+{percent}% de daño',
     'ui.marks.help': 'La primera vez que superas cada décimo piso a partir del {floor}, un compañero al azar de tu grupo recibe una Marca del Corazón: +{percent}% de daño cada una, hasta que despiertes. Cede una a alguien al azar o trae una de otro al compañero que elijas.',
     'ui.cards.setDone': 'Set +{percent}% de daño',
-    'ui.stats.cleaveNote': '10% base',
-    'ui.stats.cleaveNoteUpg': '10% base, {mult} por mejoras',
     'ui.records.clutches': 'Victorias por un pelo',
     'ui.toast.trophy': 'Trofeo: <b>{name}</b><small>{desc} +1% de daño</small>',
     'ui.reveal.collectPad': 'Presiona {button} para recoger',

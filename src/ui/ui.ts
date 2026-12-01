@@ -2,7 +2,7 @@ import { morph } from './morph.ts';
 import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, legendCost, legendShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
 import Decimal from 'break_infinity.js';
 import { duration, fmt, setNotation } from '../game/format.ts';
-import { AWAKEN_ON, AWAKEN_TEASE, GOLD_SET_BONUS, RAMPAGE_TIERS, SET_BONUS, DAN_GIVES, VICTOR_GIVES, DESCEND_FLOOR, EXPEDITION_LEVEL, MARK_MOVE, MARK_REROLL, TRIP_HOURS, TUNE, buffName, giftVia, isBossFloor, type BankedBy, type Buff, type Game, type GameEvent, type OfflineSummary } from '../game/game.ts';
+import { AWAKEN_ON, AWAKEN_TEASE, GOLD_SET_BONUS, SET_BONUS, DAN_GIVES, VICTOR_GIVES, DESCEND_FLOOR, EXPEDITION_LEVEL, MARK_MOVE, MARK_REROLL, TRIP_HOURS, TUNE, buffName, giftVia, isBossFloor, type BankedBy, type Buff, type Game, type GameEvent, type OfflineSummary } from '../game/game.ts';
 import { zoneBackdrop, type Drop, type Scene } from '../render/scene.ts';
 import { KeepView, type KeepStation } from './keep.ts';
 import { CARD_FRAME } from '../render/cards.ts';
@@ -269,6 +269,15 @@ function bossFig(b: BoundDef, height: number, maxW: number) {
   const k = Math.min(height / f.h, maxW / f.w);
   return `<img class="px" src="${url}" width="${Math.round(f.w * k)}" height="${Math.round(f.h * k)}" alt="">`;
 }
+
+type StatId = 'party' | 'attack' | 'crit' | 'gold' | 'bosses' | 'souls';
+
+/** Each multiplier keeps its color on every stat it shows up in. */
+const STAT_COLORS = {
+  souls: '#9b6cf2', sets: '#5fa8ff', trophies: '#f2c14e', ogre: '#7ddb6a', party: '#e88b3a', sleeper: '#4fd1c5',
+  unbroken: '#c9a8ff', rampage: '#ec5a4f', buffs: '#ff6fa8', fist: '#ff9a5c', breaker: '#d9d2c2', goldUpg: '#e8c07a',
+  hoard: '#ffd56a', patient: '#9ad0ff', boss: '#d0524a',
+};
 
 /**
  * All the DOM: counters, floor tracker, shop, numbers, health bars, toasts and panels.
@@ -1137,6 +1146,10 @@ export class Ui {
       case 'respecGo':
         this.game.respecLegends();
         this.backModal();
+        break;
+      case 'statPick':
+        this.statPick = el.dataset.stat as StatId;
+        this.renderModal(true);
         break;
       case 'awaken': this.renderAwakenConfirm(); break;
       case 'keep': this.toggleKeep(); break;
@@ -3055,6 +3068,7 @@ export class Ui {
 
   /** The Legend picked on the summon pedestals. */
   private legendPick: LegendId | null = null;
+  private statPick: StatId = 'party';
 
   private troTabs(on: 'trophies' | 'cards') {
     const tab = (id: string, label: string) => `<button class="tab ${on === id ? 'on' : ''}" data-open="${id}">${label}</button>`;
@@ -3426,137 +3440,122 @@ export class Ui {
     return `<section class="bd wide bd-ascents"><table><thead><tr><th>${t('ui.ascents.ascent')}</th><td>${t('ui.ascents.time')}</td><td>${t('ui.ascents.deepest')}</td><td>${t('ui.ascents.souls')}</td></tr></thead>${now}${rows}</table></section>`;
   }
 
-  /** Where every number comes from: what it starts as, then what multiplies it, biggest first, each with a bar for its
-   *  share of the whole (on a log scale, so ×100 is twice ×10). Multipliers at ×1 gather in one faint line. */
+  /** Each headline number as a tile; the picked one opens below as what it starts from and what changes it, biggest
+   *  first, with a bar of the multipliers' shares (on a log scale, so ×100 counts twice ×10). */
   private bonusHtml(): string {
     const g = this.game;
     const b = g.breakdown();
     const p = b.parts;
     const x = (v: number | Decimal) => (new Decimal(v).gte(1000) ? `×${fmt(v)}` : `×${decimal(new Decimal(v).toNumber(), 2)}`);
     const pc = (v: number) => percent(v, 1, 0);
-    const per = (count: number, rate: number) => `${fmt(count)} × ${pc(rate)}`;
-    type Row = { label: string; value: string; note?: string; bar?: number };
-    type Mult = { label: string; mult: number | Decimal; note?: string; how?: string };
-    type Group = { title?: string; rows: Row[] };
-    const tip = (note?: string) => (note ? ` data-tip="note:${esc(note)}"` : '');
-    /** The live multipliers, biggest first with their bars; the ones at ×1 come back apart, for the faint line. */
-    const multiplied = (mults: Mult[]): { group: Group; idle: Mult[] } => {
-      const live = mults.filter((m) => !new Decimal(m.mult).eq(1)).sort((m1, m2) => new Decimal(m2.mult).cmp(m1.mult));
-      const logTotal = live.reduce((sum, m) => sum + Math.max(0, new Decimal(m.mult).log10()), 0);
-      const rows = live.map((m) => ({ label: m.label, value: x(m.mult), note: m.note, bar: logTotal > 0 ? Math.max(0, new Decimal(m.mult).log10()) / logTotal : 0 }));
-      return { group: { title: t('ui.stats.timesBy'), rows }, idle: mults.filter((m) => new Decimal(m.mult).eq(1)) };
-    };
-    const tr = (r: Row) => `<tr${tip(r.note)}><th>${r.label}</th><td class="st-bar">${r.bar !== undefined ? `<i style="width:${(r.bar * 100).toFixed(1)}%"></i>` : ''}</td><td>${r.value}</td></tr>`;
-    const card = (title: string, big: string, unit: string, groups: Group[], idle: Mult[] = [], cls = '') => {
-      const body = groups.filter((group) => group.rows.length).map((group) => `${group.title ? `<tr class="st-h"><th colspan="3">${group.title}</th></tr>` : ''}${group.rows.map(tr).join('')}`).join('');
-      const off = idle.length ? `<p class="st-off">${t('ui.stats.notActive', { list: idle.map((m) => `<span${tip(m.how)}>${m.label}</span>`).join(' · ') })}</p>` : '';
-      return `<section class="st${cls}"><header><h3>${title}</h3><b>${big}${unit ? `<small>${unit}</small>` : ''}</b></header><table>${body}</table>${off}</section>`;
-    };
+    const seconds = (s: number) => t('ui.seconds', { seconds: s });
+    type Row = { label: string; value: string; detail?: string; color?: string; weight?: number };
+    type Block = { title?: string; rows: Row[]; total?: string };
+    type Stat = { id: StatId; label: string; value: string; unit?: string; blocks: Block[] };
+    type Mult = { key: keyof typeof STAT_COLORS; label: string; mult: number | Decimal; detail?: string };
+    /** Multipliers that do something, biggest first, each in its own color. */
+    const times = (mults: Mult[]): Row[] => mults
+      .filter((m) => !new Decimal(m.mult).eq(1))
+      .sort((m1, m2) => new Decimal(m2.mult).cmp(m1.mult))
+      .map((m) => ({ label: m.label, value: x(m.mult), detail: m.detail, color: STAT_COLORS[m.key], weight: Math.max(0, new Decimal(m.mult).log10()) }));
     const spiritName = (id: LegendId) => LEGEND_BY_ID.get(id)!.name;
-    /** A Spirit's multiplier: unowned, how to get one; owned but idle now (the Sleeper while you play), what it boosts. */
-    const spirit = (id: LegendId, mult: number): Mult => ({ label: spiritName(id), mult, note: t('ui.tip.level', { level: g.legendLv(id) }), how: g.legendLv(id) ? LEGEND_BY_ID.get(id)!.what : t('ui.stats.aSpirit') });
-    const buffNames = (k: 'dps' | 'click' | 'gold', skip = '') => g.s.buffs.filter((u) => u[k] > 1 && u.id !== skip).map((u) => `${buffName(u)} ×${u[k]}`).join(', ');
+    const spirit = (key: Mult['key'] & LegendId, mult: number): Mult => ({ key, label: spiritName(key), mult, detail: t('ui.tip.level', { level: g.legendLv(key) }) });
+    const buffNames = (k: 'dps' | 'click' | 'gold', skip = '') => g.s.buffs.filter((u) => u[k] > 1 && u.id !== skip).map((u) => buffName(u)).join(', ');
 
-    // Everything that multiplies all damage, the party's and your attacks' alike.
-    const hungry = g.legendLv('hungry');
     const allDamage: Mult[] = [
-      ...(DEMO ? [] : [{
-        label: t('ui.stats.souls'), mult: p.souls, how: t('ui.stats.soulsHow'),
-        note: [`${t('ui.stats.keptSouls')} ${per(g.soulsFree(), TUNE.soulPower)}`, ...(hungry ? [`${spiritName('hungry')} ${per(hungry, 0.11)}`] : [])].join(' + '),
-      }]),
-      { label: t('ui.stats.sets'), mult: p.cards, how: t('ui.stats.setsHow'), note: `${t('ui.stats.sets')} ${per(g.setsDone(false), SET_BONUS)} + ${t('ui.stats.goldSets')} ${per(g.setsDone(true), GOLD_SET_BONUS)}` },
-      { label: t('ui.stats.trophies'), mult: p.trophies, note: per(g.s.trophies.length, 0.01) },
-      ...(DEMO || !g.s.awakens ? [] : [{ label: boundName(BOUND.find((bound) => bound.id === 'ogre')!), mult: p.ogre, how: t('ui.stats.ogreHow'), note: per(g.boundLv('ogre'), TUNE.ogre) }]),
+      ...(DEMO ? [] : [{ key: 'souls' as const, label: t('ui.stats.souls'), mult: p.souls, detail: t('ui.stats.keptCount', { souls: fmt(g.soulsFree()) }) }]),
+      { key: 'sets', label: t('ui.stats.sets'), mult: p.cards, detail: [fmt(g.setsDone(false)), ...(g.setsDone(true) ? [t('ui.stats.goldCount', { gold: g.setsDone(true) })] : [])].join(' · ') },
+      { key: 'trophies', label: t('ui.stats.trophies'), mult: p.trophies, detail: fmt(g.s.trophies.length) },
+      ...(DEMO || !g.s.awakens ? [] : [{ key: 'ogre' as const, label: boundName(BOUND.find((bound) => bound.id === 'ogre')!), mult: p.ogre, detail: t('ui.tip.level', { level: g.boundLv('ogre') }) }]),
     ];
+    const rampageMult = g.s.buffs.find((u) => u.id === 'fever')?.dps ?? 1;
+    const companions = b.baseComp.reduce((sum, v) => sum.plus(v), new Decimal(0));
+    const party: Stat = { id: 'party', label: t('ui.stats.partyDamage'), value: fmt(g.dps()), unit: t('ui.stats.perSec'), blocks: [{ rows: [
+      { label: t('ui.stats.companions'), value: fmt(companions) },
+      ...times([
+        ...allDamage,
+        { key: 'party', label: t('ui.stats.partyUpgrades'), mult: p.party },
+        ...(DEMO ? [] : [spirit('sleeper', g.sleeperMult()), spirit('unbroken', g.unbrokenMult())]),
+        { key: 'rampage', label: t('game.buff.fever'), mult: rampageMult },
+        { key: 'buffs', label: t('ui.stats.buffs'), mult: b.buffDps / rampageMult, detail: buffNames('dps', 'fever') },
+      ]),
+    ], total: fmt(g.dps()) }] };
 
-    const rampage = g.s.buffs.find((u) => u.id === 'fever');
-    const rampageMult = rampage?.dps ?? 1;
-    const partyMults = multiplied([
-      ...allDamage,
-      { label: t('ui.stats.partyUpgrades'), mult: p.party, how: t('ui.stats.partyUpgradesHow') },
-      ...(DEMO ? [] : [spirit('sleeper', g.sleeperMult()), spirit('unbroken', g.unbrokenMult())]),
-      { label: t('game.buff.fever'), mult: rampageMult, how: g.rampageUnlocked() ? `${x(g.feverMult(0))}–${x(g.feverMult(RAMPAGE_TIERS.length - 1))}` : this.unlockedBy('rampage') },
-      { label: t('ui.stats.buffs'), mult: b.buffDps / rampageMult, note: buffNames('dps', 'fever'), how: t('game.buff.bloodlust') },
-    ]);
-    const baseSum = b.baseComp.reduce((sum, v) => sum.plus(v), new Decimal(0));
-    const party = card(t('ui.stats.partyDamage'), fmt(g.dps()), t('ui.stats.perSec'), [
-      { rows: [{ label: t('ui.stats.companions'), value: fmt(baseSum), note: DEMO ? t('ui.stats.companionsNoteDemo') : t('ui.stats.companionsNote') }] },
-      partyMults.group,
-    ], partyMults.idle, ' wide');
-
-    // An attack is its own damage plus a share of the party's, then its own multipliers.
-    const own = b.all.times(p.blades);
-    const shareBase = p.clickDps - p.clickDpsUpg;
-    const attackMults = multiplied([
-      ...(DEMO ? [] : [spirit('fist', 1 + 0.1 * g.legendLv('fist')), spirit('unbroken', g.unbrokenMult())]),
-      { label: t('ui.stats.buffs'), mult: b.buffClick, note: buffNames('click'), how: t('game.buff.heartstorm') },
-    ]);
-    const attack = card(t('ui.stats.attackDamage'), fmt(g.clickDamage()), t('ui.stats.perAttack'), [
-      { rows: [
-        { label: t('ui.stats.ownDamage'), value: fmt(own), note: `${t('ui.stats.allDamage')} ${x(b.all)} · ${t('ui.stats.attackUpgrades')} ${x(p.blades)}` },
-        { label: t('ui.stats.share'), value: `+${fmt(g.baseDps().times(p.clickDps))}`, note: `${pc(shareBase)}${p.clickDpsUpg ? ` + ${t('ui.stats.compUpgrades')} ${pc(p.clickDpsUpg)}` : ''}` },
-      ] },
-      attackMults.group,
-    ], attackMults.idle);
+    const attack: Stat = { id: 'attack', label: t('ui.stats.attackDamage'), value: fmt(g.clickDamage()), unit: t('ui.stats.perAttack'), blocks: [{ rows: [
+      { label: t('ui.stats.ownDamage'), value: fmt(b.all.times(p.blades)) },
+      { label: t('ui.stats.share'), value: `+${fmt(g.baseDps().times(p.clickDps))}`, detail: pc(p.clickDps) },
+      ...times([
+        ...(DEMO ? [] : [spirit('fist', 1 + 0.1 * g.legendLv('fist')), spirit('unbroken', g.unbrokenMult())]),
+        { key: 'buffs', label: t('ui.stats.buffs'), mult: b.buffClick, detail: buffNames('click') },
+      ]),
+    ], total: fmt(g.clickDamage()) }] };
 
     const critOn = g.abilityUnlocked('crit');
-    const needle = Math.max(0, b.crit - p.critBase - p.critUpg);
-    const critBuffs = Math.max(0, g.critChance() - Math.min(1, b.crit));
-    const breaker = 1 + 0.15 * g.legendLv('breaker');
-    const critMultBuffs = g.critMult() / b.critMult;
-    const cleaveNote = g.cleave() ? (p.cleaveUpg > 1 ? t('ui.stats.cleaveNoteUpg', { mult: x(p.cleaveUpg) }) : t('ui.stats.cleaveNote')) : g.abilityUnlocked('cleave') ? t('ui.stats.cleaveSkill') : this.unlockedBy('cleave');
-    const crit = critOn
-      ? card(t('ui.stats.crits'), pc(g.critChance()), t('ui.stats.chance'), [
-        { title: t('ui.stats.critChance'), rows: [
-          { label: t('ui.stats.base'), value: pc(p.critBase) },
-          ...(p.critUpg ? [{ label: t('ui.stats.compUpgrades'), value: `+${pc(p.critUpg)}` }] : []),
-          ...(needle ? [{ label: spiritName('needle'), value: `+${pc(needle)}` }] : []),
-          ...(critBuffs ? [{ label: t('ui.stats.buffs'), value: `+${pc(critBuffs)}` }] : []),
-        ] },
-        { title: `${t('ui.stats.critDamage')} ${x(g.critMult())}`, rows: [
-          { label: t('ui.stats.base'), value: x(p.critMultBase) },
-          ...(p.critMultUpg ? [{ label: t('ui.stats.compUpgrades'), value: `+${decimal(p.critMultUpg, 2)}` }] : []),
-          ...(breaker > 1 ? [{ label: spiritName('breaker'), value: x(breaker) }] : []),
-          ...(critMultBuffs > 1 ? [{ label: t('ui.stats.buffs'), value: x(critMultBuffs) }] : []),
-        ] },
-        { rows: g.cleave() ? [{ label: t('ui.stats.cleave'), value: pc(g.cleave()), note: cleaveNote }] : [] },
-      ], g.cleave() ? [] : [{ label: t('ui.stats.cleave'), mult: 1, how: cleaveNote }])
-      : card(t('ui.stats.crits'), '—', '', [], [{ label: t('ui.stats.crits'), mult: 1, how: this.unlockedBy('crit') }]);
+    // What is left after base and upgrades, less float dust (an unowned Needle came out as +0%).
+    const needle = g.legendLv('needle') ? Math.max(0, b.crit - p.critBase - p.critUpg) : 0;
+    const critBuffs = g.critChance() - Math.min(1, b.crit) > 0.0005 ? g.critChance() - Math.min(1, b.crit) : 0;
+    const crit: Stat = { id: 'crit', label: t('ui.stats.crits'), value: critOn ? pc(g.critChance()) : '—', unit: critOn ? x(g.critMult()) : '', blocks: critOn ? [
+      { title: t('ui.stats.critChance'), total: pc(g.critChance()), rows: [
+        { label: t('ui.stats.base'), value: pc(p.critBase) },
+        ...(p.critUpg ? [{ label: t('ui.stats.compUpgrades'), value: `+${pc(p.critUpg)}` }] : []),
+        ...(needle ? [{ label: spiritName('needle'), value: `+${pc(needle)}`, detail: t('ui.tip.level', { level: g.legendLv('needle') }) }] : []),
+        ...(critBuffs ? [{ label: t('ui.stats.buffs'), value: `+${pc(critBuffs)}` }] : []),
+      ] },
+      { title: t('ui.stats.critDamage'), total: x(g.critMult()), rows: [
+        { label: t('ui.stats.base'), value: x(p.critMultBase) },
+        ...(p.critMultUpg ? [{ label: t('ui.stats.compUpgrades'), value: `+${decimal(p.critMultUpg, 2)}` }] : []),
+        ...times([
+          ...(DEMO ? [] : [spirit('breaker', 1 + 0.15 * g.legendLv('breaker'))]),
+          { key: 'buffs', label: t('ui.stats.buffs'), mult: g.critMult() / b.critMult },
+        ]),
+      ] },
+      ...(g.cleave() ? [{ rows: [{ label: t('ui.stats.cleave'), value: pc(g.cleave()) }] }] : []),
+    ] : [{ rows: [{ label: this.unlockedBy('crit'), value: '' }] }] };
+
+    const gold: Stat = { id: 'gold', label: t('ui.stats.gold'), value: x(g.goldMult()), blocks: [{ total: x(g.goldMult()), rows: times([
+      { key: 'goldUpg', label: t('ui.stats.compUpgrades'), mult: p.goldUpg },
+      ...(DEMO ? [] : [spirit('hoard', 1 + 0.05 * g.legendLv('hoard')), spirit('patient', g.idle() ? 1 + 0.5 * g.legendLv('patient') : 1)]),
+      { key: 'buffs', label: t('ui.stats.buffs'), mult: b.buffGold, detail: buffNames('gold') },
+    ]) }] };
 
     const baseTime = 30;
     const hourglass = Math.round(g.bossTimeBonus());
     const wither = 1 - g.witherMult();
-    const bossMults = multiplied([{ label: t('ui.stats.bossDamage'), mult: p.boss, how: t('ui.stats.bossDamageHow') }]);
-    const boss = card(t('ui.stats.bosses'), t('ui.seconds', { seconds: baseTime + hourglass }), t('ui.stats.timer'), [
+    const bosses: Stat = { id: 'bosses', label: t('ui.stats.bosses'), value: seconds(baseTime + hourglass), blocks: [
+      { title: t('ui.stats.timer'), total: seconds(baseTime + hourglass), rows: [
+        { label: t('ui.stats.base'), value: seconds(baseTime) },
+        ...(hourglass ? [{ label: spiritName('hourglass'), value: `+${seconds(hourglass)}`, detail: t('ui.tip.level', { level: g.legendLv('hourglass') }) }] : []),
+      ] },
       { rows: [
-        ...(wither > 0 ? [{ label: LEGEND_BY_ID.get('wither')!.what, value: `−${pc(wither)}`, note: spiritName('wither') }] : []),
-        { label: t('ui.stats.armored'), value: pc(g.armor()), note: t('ui.stats.armoredNote') },
-        { label: t('ui.stats.regen'), value: t('ui.perSecond', { rate: pc(g.regen()) }), note: t('ui.stats.regenNote') },
-        { label: t('ui.stats.modStrength'), value: pc(g.modBite()), note: t('ui.stats.modStrengthNote') },
+        ...times([{ key: 'boss', label: t('ui.stats.bossDamage'), mult: p.boss }]),
+        ...(wither > 0 ? [{ label: t('ui.stats.bossHealth'), value: `−${pc(wither)}`, detail: spiritName('wither') }] : []),
+        { label: t('ui.stats.armored'), value: pc(g.armor()) },
+        { label: t('ui.stats.regen'), value: t('ui.perSecond', { rate: pc(g.regen()) }) },
+        { label: t('ui.stats.modStrength'), value: pc(g.modBite()) },
       ] },
-      { title: t('ui.stats.timer'), rows: [
-        { label: t('ui.stats.base'), value: t('ui.seconds', { seconds: baseTime }) },
-        ...(hourglass ? [{ label: spiritName('hourglass'), value: `+${t('ui.seconds', { seconds: hourglass })}` }] : []),
-      ] },
-      bossMults.group,
-    ], bossMults.idle);
+    ] };
 
-    const goldMults = multiplied([
-      { label: t('ui.stats.compUpgrades'), mult: p.goldUpg, how: t('ui.stats.goldUpgradesHow') },
-      ...(DEMO ? [] : [spirit('hoard', 1 + 0.05 * g.legendLv('hoard')), spirit('patient', g.idle() ? 1 + 0.5 * g.legendLv('patient') : 1)]),
-      { label: t('ui.stats.buffs'), mult: b.buffGold, note: buffNames('gold'), how: t('game.buff.horde') },
-    ]);
-    const goldT = card(t('ui.stats.gold'), x(g.goldMult()), '', [goldMults.group], goldMults.idle);
-
-    const souls = DEMO ? '' : card(t('ui.stats.souls'), fmt(g.s.souls), '', [{ rows: [
+    const souls: Stat = { id: 'souls', label: t('ui.stats.souls'), value: fmt(g.s.souls), blocks: [{ rows: [
       { label: t('ui.stats.unspent'), value: fmt(g.soulsFree()) },
-      { label: t('ui.stats.ascentPays'), value: fmt(g.pendingSouls()), note: t('ui.stats.ascentPaysNote', { levels: fmt(Math.floor(g.runLevels() / TUNE.levelsPerSoul)), bosses: fmt(g.s.bossSouls) }) },
+      { label: t('ui.stats.ascentPays'), value: `+${fmt(g.pendingSouls())}` },
       ...(g.s.awakens ? [
-        { label: t('ui.stats.champSouls'), value: x(g.champSoulMult(g.s.maxFloor)), note: t('ui.stats.onFloor', { floor: fmt(g.s.maxFloor) }) },
-        { label: t('ui.stats.boundSouls'), value: fmt(g.s.boundEarned), note: t('ui.stats.awakenings', { count: g.s.awakens }) },
+        { label: t('ui.stats.champSouls'), value: x(g.champSoulMult(g.s.maxFloor)) },
+        { label: t('ui.stats.boundSouls'), value: fmt(g.s.boundEarned) },
       ] : []),
-    ] }]);
-    return `<div class="st-grid">${party}${attack}${crit}${boss}${goldT}${souls}</div>`;
+    ] }] };
+
+    const stats = [party, attack, crit, gold, bosses, ...(DEMO ? [] : [souls])];
+    const picked = stats.find((stat) => stat.id === this.statPick) ?? party;
+    const tile = (stat: Stat) => `<button class="sx-tile${stat === picked ? ' on' : ''}" data-act="statPick" data-stat="${stat.id}">
+      <span>${stat.label}</span><b>${stat.value}${stat.unit ? `<small>${stat.unit}</small>` : ''}</b></button>`;
+    const shares = (rows: Row[]) => {
+      const weighted = rows.filter((row) => row.weight);
+      const sum = weighted.reduce((total, row) => total + row.weight!, 0);
+      return weighted.length > 1 ? `<div class="sx-bar">${weighted.map((row) => `<i style="flex-grow:${(row.weight! / sum).toFixed(4)};--c:${row.color}"></i>`).join('')}</div>` : '';
+    };
+    const row = (r: Row) => `<li><i class="sx-dot"${r.color ? ` style="--c:${r.color}"` : ''}></i><span>${r.label}${r.detail ? `<small>${r.detail}</small>` : ''}</span><b>${r.value}</b></li>`;
+    const block = (bl: Block) => `<section>${bl.title ? `<h4>${bl.title}</h4>` : ''}${shares(bl.rows)}<ul>${bl.rows.map(row).join('')}${bl.total && bl.rows.length > 1 ? `<li class="sx-total"><i></i><span></span><b>${bl.total}</b></li>` : ''}</ul></section>`;
+    return `<div class="sx-tiles">${stats.map(tile).join('')}</div><div class="sx-view">${picked.blocks.map(block).join('')}</div>`;
   }
 
   private partyHtml(): string {
@@ -3637,7 +3636,7 @@ export class Ui {
       bar = `<div class="as-go locked"><p>${t('ui.heart.deepest', { floor: fmt(best), target: fmt(TUNE.awakenFloor) })}</p><div class="bar heart-bar"><i style="width:${Math.min(100, (best / TUNE.awakenFloor) * 100)}%"></i></div></div>`;
     } else {
       const at = g.nextBoundAt();
-      bar = `<div class="as-go locked"><p>${t('ui.heart.cycle', { souls: fmt(cycle), target: fmt(at) })}</p><div class="bar heart-bar"><i style="width:${Math.min(100, (Math.log10(Math.max(1, cycle)) / Math.log10(at)) * 100)}%"></i></div></div>`;
+      bar = `<div class="as-go locked"><dl class="heart-rows"><dt>${t('ui.heart.thisCycle')}</dt><dd>${fmt(cycle)}</dd><dt>${t('ui.heart.nextBound')}</dt><dd>${fmt(at)}</dd></dl></div>`;
     }
     // Before the first awakening the Bound wait as shadows, as the Spirits do before the first ascent.
     if (!g.s.awakens) {
