@@ -69,6 +69,10 @@ const HEART_DOOR_SHUT = new Set([0, 1].flatMap((x) => [0, 1].map((y) => `${HEART
 const LADDER: [number, number] = [27, 27];
 /** The Heart stands on its plinth here; the Bound around the room once you've awakened. */
 const HEART: [number, number] = [7, 4];
+/** Screen pixels kept clear round a baked sprite for its glow (the widest is a flashing Spirit's 8px). */
+const GLOW_ROOM = 10;
+/** A flash's brightness in tenths, so each step is baked once rather than every frame being new. */
+const flashStep = (flash: number) => Math.round(flash * 10) / 10;
 /** Where each Bound stands: the four that make a Spirit's effect stronger on the Heart's right, the rest on its left. */
 const BOUND_AT: Record<BoundId, [number, number]> = {
   ogre: [2, 7], lich: [4, 7], pitlord: [2, 10], frost: [4, 10],
@@ -647,6 +651,29 @@ export class KeepView {
     return c;
   }
 
+  /** A sprite frame drawn through a canvas filter once and kept, `scale` screen pixels to a sprite pixel (so a glow keeps
+   *  its size on screen) and padded for the glow. A filtered draw each frame costs a layer the size of the whole canvas:
+   *  a dozen of them held a retina Keep near 20 fps. */
+  private filtered = new WeakMap<object, Map<string, { canvas: HTMLCanvasElement; pad: number }>>();
+  private bake(img: CanvasImageSource, r: Rect, filter: string, scale: number) {
+    let byFrame = this.filtered.get(img);
+    if (!byFrame) this.filtered.set(img, (byFrame = new Map()));
+    const key = `${r.x},${r.y},${r.w},${r.h},${scale},${filter}`;
+    let baked = byFrame.get(key);
+    if (baked) return baked;
+    const pad = Math.ceil(GLOW_ROOM / scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil((r.w + pad * 2) * scale);
+    canvas.height = Math.ceil((r.h + pad * 2) * scale);
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.filter = filter;
+    ctx.drawImage(img, r.x, r.y, r.w, r.h, pad * scale, pad * scale, r.w * scale, r.h * scale);
+    baked = { canvas, pad };
+    byFrame.set(key, baked);
+    return baked;
+  }
+
   /** A sprite frame as a flat shape in one color (for the hover outline), drawn once and kept. */
   private flats = new WeakMap<object, Map<string, HTMLCanvasElement>>();
   /** The way down, seen from above: steps of the Keep's own floor, each a shade darker than the last, a shadow where
@@ -731,15 +758,21 @@ export class KeepView {
       return frames[frame % frames.length];
     };
     const tile = (r: Rect | null, x: number, y: number) => r && g.drawImage(img, r.x, r.y, r.w, r.h, x * 16, y * 16, r.w, r.h);
-    const stand = (src: CanvasImageSource, r: Rect, x: number, feet: number, left = false) => {
+    /** Draws a sprite frame at (x, y) in sprite pixels, through `filter` if given (baked, see bake), `scale` times as big. */
+    const blit = (src: CanvasImageSource, r: Rect, x: number, y: number, filter = '', scale = 1) => {
+      if (!filter) return g.drawImage(src, r.x, r.y, r.w, r.h, x, y, r.w, r.h);
+      const { canvas, pad } = this.bake(src, r, filter, dpr * this.zoom * scale);
+      g.drawImage(canvas, 0, 0, canvas.width, canvas.height, x - pad, y - pad, r.w + pad * 2, r.h + pad * 2);
+    };
+    const stand = (src: CanvasImageSource, r: Rect, x: number, feet: number, left = false, filter = '') => {
       const px = Math.round(x * 16 - r.w / 2), py = Math.round(feet * 16 - r.h);
       if (left) {
         g.save();
         g.translate(px + r.w, py);
         g.scale(-1, 1);
-        g.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+        blit(src, r, 0, 0, filter);
         g.restore();
-      } else g.drawImage(src, r.x, r.y, r.w, r.h, px, py, r.w, r.h);
+      } else blit(src, r, px, py, filter);
     };
     // Someone on the stairs: a step down (and a shade darker), ring and all, the opening's near edge hiding the feet.
     const onStep = (x: number, feet: number, draw: () => void) => {
@@ -755,13 +788,13 @@ export class KeepView {
       g.restore();
     };
     // The one thing under the pointer gets a one-pixel outline, so you can see what a click will use.
-    const standLit = (id: KeepStation, src: CanvasImageSource, r: Rect, x: number, feet: number, left = false) => {
+    const standLit = (id: KeepStation, src: CanvasImageSource, r: Rect, x: number, feet: number, left = false, filter = '') => {
       if (this.hover === id && !this.held) {
         const shape = this.flat(src, r, '#fff4d6');
         const box = { x: 0, y: 0, w: r.w, h: r.h } as Rect;
-        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) stand(shape, box, x + dx / 16, feet + dy / 16, left);
+        for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) stand(shape, box, x + dx / 16, feet + dy / 16, left, filter);
       }
-      stand(src, r, x, feet, left);
+      stand(src, r, x, feet, left, filter);
     };
     const tick = Math.floor(this.time * 6);
     const worn = (x: number, y: number) => {
@@ -823,13 +856,12 @@ export class KeepView {
         g.scale(scale, scale * sy);
         if (lit.amt < 1) {
           g.globalAlpha = 0.86 * (1 - lit.amt) * (fx?.alpha ?? 1);
-          g.filter = `grayscale(1) sepia(1) hue-rotate(215deg) saturate(2.6) brightness(${1.15 + (fx?.flash ?? 0) * 1.8}) drop-shadow(0 0 3px rgba(179, 140, 255, 0.9))`;
-          g.drawImage(ghost.img, gr.x, gr.y, gr.w, gr.h, 0, 0, gr.w, gr.h);
+          blit(ghost.img, gr, 0, 0, `grayscale(1) sepia(1) hue-rotate(215deg) saturate(2.6) brightness(${1.15 + flashStep(fx?.flash ?? 0) * 1.8}) drop-shadow(0 0 3px rgba(179, 140, 255, 0.9))`, scale);
         }
         if (lit.amt > 0) {
           g.globalAlpha = lit.amt;
-          g.filter = `brightness(${1 + lit.flash * 1.6}) drop-shadow(0 0 ${2 + lit.flash * 6}px rgba(255, 240, 255, ${0.4 + lit.flash * 0.6}))`;
-          g.drawImage(src.img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+          const flash = flashStep(lit.flash);
+          blit(src.img, r, 0, 0, `brightness(${1 + flash * 1.6}) drop-shadow(0 0 ${2 + flash * 6}px rgba(255, 240, 255, ${0.4 + flash * 0.6}))`, scale);
         }
         g.restore();
       } });
@@ -905,20 +937,16 @@ export class KeepView {
     const awake = this.game.s.awakens > 0;
     standing.push({ y: HEART[1] + 1, draw: () => {
       const column = atlas.rect('column');
-      g.filter = 'sepia(1) hue-rotate(-50deg) saturate(2.4) brightness(0.8)';
-      stand(img, column, HEART[0] + 0.5, HEART[1] + 1);
-      g.filter = 'none';
+      stand(img, column, HEART[0] + 0.5, HEART[1] + 1, false, 'sepia(1) hue-rotate(-50deg) saturate(2.4) brightness(0.8)');
       const heart = atlas.rect('ui_heart_full');
       const beat = ready || awake ? 1 + 0.12 * Math.max(0, Math.sin(this.time * (ready ? 6 : 3))) ** 8 : 1;
       const size = 2 * beat;
       g.save();
       g.translate((HEART[0] + 0.5) * 16, (HEART[1] - 1.1) * 16 + Math.sin(this.time * 1.4) * 1.5);
       g.scale(size, size);
-      if (!ready && !awake) g.filter = 'grayscale(0.85) brightness(0.55)';
-      else g.filter = `drop-shadow(0 0 ${ready ? 3 : 1.5}px rgba(255, 90, 126, 0.9))`;
-      g.drawImage(img, heart.x, heart.y, heart.w, heart.h, -heart.w / 2, -heart.h / 2, heart.w, heart.h);
+      const look = !ready && !awake ? 'grayscale(0.85) brightness(0.55)' : `drop-shadow(0 0 ${ready ? 3 : 1.5}px rgba(255, 90, 126, 0.9))`;
+      blit(img, heart, -heart.w / 2, -heart.h / 2, look, 2);
       g.restore();
-      g.filter = 'none';
     } });
     // The Bound, with red sparks rising round them: in the Heart's red until you buy a level, as Spirits on offer are
     // in soul purple, then as themselves in their own colors.
@@ -931,15 +959,12 @@ export class KeepView {
       const unbought = this.game.boundLv(b.id) === 0;
       standing.push({ y: at[1] + 1, draw: () => {
         shadow(at[0] + 0.5, at[1] + 1, 7);
-        if (unbought) {
-          g.save();
-          g.globalAlpha = 0.86;
-          g.filter = 'grayscale(1) sepia(1) hue-rotate(308deg) saturate(2.6) brightness(1.15) drop-shadow(0 0 3px rgba(255, 90, 126, 0.9))';
-        }
+        const look = unbought ? 'grayscale(1) sepia(1) hue-rotate(308deg) saturate(2.6) brightness(1.15) drop-shadow(0 0 3px rgba(255, 90, 126, 0.9))' : '';
+        if (unbought) g.globalAlpha = 0.86;
         const tinted = boss.tint !== undefined ? this.tinted(src.img, r, boss.tint) : null;
-        if (tinted) standLit(`bound:${b.id}`, tinted, { x: 0, y: 0, w: r.w, h: r.h } as Rect, at[0] + 0.5, at[1] + 1, at[0] > HEART[0]);
-        else standLit(`bound:${b.id}`, src.img, r, at[0] + 0.5, at[1] + 1, at[0] > HEART[0]);
-        if (unbought) g.restore();
+        if (tinted) standLit(`bound:${b.id}`, tinted, { x: 0, y: 0, w: r.w, h: r.h } as Rect, at[0] + 0.5, at[1] + 1, at[0] > HEART[0], look);
+        else standLit(`bound:${b.id}`, src.img, r, at[0] + 0.5, at[1] + 1, at[0] > HEART[0], look);
+        g.globalAlpha = 1;
         for (let w = 0; w < 6; w++) {
           const phase = (this.time * 0.3 + w / 6 + k * 0.21) % 1;
           g.fillStyle = w % 3 === 0 ? '#ffb3c4' : '#ff5a7e';
