@@ -1745,6 +1745,8 @@ export default {
     "news.demon": "Le démon demande sans cesse à renégocier le contrat.",
     "news.doctor": "Le Médecin de peste prend des notes sur les monstres. Et sur vous.",
     "news.echoes": "Ici, les échos arrivent avec quelques secondes de retard.",
+    "news.koko": "Koko se promène dans le Bastion. Elle aime rester près de Victor.",
+    "news.kokoPets": "Koko a pris l'habitude de t'attendre.",
     "news.goblin": "On a vu un gobelin détaler.",
     "news.heart": "Le cœur, tout en bas, vous attend.",
     "news.hollow": "Le Chevalier lanterne n'a jamais dit un mot. Son sourire s'est élargi aujourd'hui.",

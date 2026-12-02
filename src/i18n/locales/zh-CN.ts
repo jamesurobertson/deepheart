@@ -1766,6 +1766,8 @@ export default {
     'news.demon': '恶魔一直嚷着要重新谈合同。',
     'news.doctor': '瘟疫医生一直在给怪物做记录。也在给你做。',
     'news.echoes': '这下面的回声总要晚几秒才到。',
+    'news.koko': '可可在据点里四处溜达，最爱待在维克多身边。',
+    'news.kokoPets': '可可开始等你了。',
     'news.goblin': '有人看见一只哥布林跑掉了。',
     'news.heart': '下方的心脏在等你。',
     'news.hollow': '南瓜灯骑士从没开过口。不过他今天笑得更开了。',

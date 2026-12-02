@@ -1838,6 +1838,8 @@ export default {
     'news.demon': 'O demônio vive pedindo para renegociar o contrato.',
     'news.doctor': 'O Médico da Peste vive tomando notas sobre os monstros. E sobre você.',
     'news.echoes': 'Os ecos aqui embaixo chegam alguns segundos atrasados.',
+    'news.koko': 'Koko passeia pela Fortaleza. Ela gosta de ficar perto do Victor.',
+    'news.kokoPets': 'Koko começou a te esperar.',
     'news.goblin': 'Um goblin foi visto fugindo.',
     'news.heart': 'O coração lá embaixo está esperando por você.',
     'news.hollow': 'O Cavaleiro Lanterna nunca disse uma palavra. Hoje o sorriso dele estava maior.',

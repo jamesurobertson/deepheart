@@ -1800,6 +1800,8 @@ export default {
     'news.demon': 'Der Dämon will den Vertrag ständig nachverhandeln.',
     'news.doctor': 'Der Pestdoktor macht sich ständig Notizen über die Monster. Und über dich.',
     'news.echoes': 'Die Echos hier unten kommen ein paar Sekunden zu spät.',
+    'news.koko': 'Koko streift durch die Burg. Am liebsten bleibt sie in Victors Nähe.',
+    'news.kokoPets': 'Koko wartet jetzt auf dich.',
     'news.goblin': 'Ein Goblin wurde beim Weglaufen gesehen.',
     'news.heart': 'Das Herz da unten wartet auf dich.',
     'news.hollow': 'Der Laternenritter hat noch kein Wort gesagt. Heute hat er breiter gegrinst.',

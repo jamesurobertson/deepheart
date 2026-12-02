@@ -173,7 +173,7 @@
 :root:not(:has(#wiki)) .lc-what { font-family: 'DH CJK 9231', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .lc-next { font-family: 'DH CJK 9231', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .gen-cost .marks { font-family: 'DH CJK 8000', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .stats .sub dd { font-family: 'DH CJK 6667', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .stats .rec-sub dd { font-family: 'DH CJK 6667', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .stats dd { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .opt { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .opt-v i { font-family: 'DH CJK 8571', var(--f-text), monospace; }

@@ -1032,7 +1032,8 @@ export interface News {
   /** Stable id for its text. */
   id: string;
   text: string;
-  when?: (s: { floor: number; owned: number[]; depth: number; raids: number; kills: number; awakens: number }) => boolean;
+  /** keep: the Keep is open; pets: times you've petted Koko. */
+  when?: (s: { floor: number; owned: number[]; depth: number; raids: number; kills: number; awakens: number; keep: boolean; pets: number }) => boolean;
   /** Only now and then in the running. */
   rare?: boolean;
 }
@@ -1055,6 +1056,10 @@ export const NEWS: News[] = ([
     { id: 'necro', text: 'The Necromancer apologizes to each monster before it dies.', when: (s) => s.owned[compIndex('necro')] > 0 },
     { id: 'ogre', text: 'The Tamed Oni has adopted a slug. Nobody has told him we kill those.', when: (s) => s.owned[compIndex('ogre')] > 0 },
     { id: 'demon', text: 'The demon keeps asking to renegotiate the contract.', when: (s) => s.owned[compIndex('demon')] > 0 },
+  ] satisfies News[]),
+  ...(DEMO ? [] : [
+    { id: 'koko', text: 'Koko roams the Keep. She likes to stay near Victor.', when: (s) => s.keep },
+    { id: 'kokoPets', text: 'Koko has started waiting for you.', when: (s) => s.pets >= 25 },
   ] satisfies News[]),
   { id: 'goblin', text: 'A goblin was seen running off.', when: (s) => s.raids > 0 },
   { id: 'union', text: 'The goblins have started a union. It meets at the bottom of the dungeon.', when: (s) => s.raids > 10 },

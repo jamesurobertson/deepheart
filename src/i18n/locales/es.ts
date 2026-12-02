@@ -1824,6 +1824,8 @@ export default {
     'news.demon': 'El demonio no para de pedir que se renegocie el contrato.',
     'news.doctor': 'El Médico de la peste no para de tomar notas sobre los monstruos. Y sobre ti.',
     'news.echoes': 'Los ecos de aquí abajo llegan con unos segundos de retraso.',
+    'news.koko': 'Koko deambula por el Torreón. Le gusta quedarse cerca de Victor.',
+    'news.kokoPets': 'Koko ha empezado a esperarte.',
     'news.goblin': 'Se ha visto a un goblin huyendo.',
     'news.heart': 'El corazón de abajo te está esperando.',
     'news.hollow': 'El Caballero linterna no ha dicho ni una palabra. Hoy sonreía más.',

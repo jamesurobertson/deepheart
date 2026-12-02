@@ -286,6 +286,8 @@ export const CONTENT = {
   "news.heart": "The heart below is waiting for you.",
   "news.hollow": "The Lantern Knight has not spoken once. He did grin wider today.",
   "news.hunter": "The Lizard Hunter claims she can hear the dungeon breathing.",
+  "news.koko": "Koko roams the Keep. She likes to stay near Victor.",
+  "news.kokoPets": "Koko has started waiting for you.",
   "news.metaphor": "Reminder: the dungeon is not a metaphor. Probably.",
   "news.necro": "The Necromancer apologizes to each monster before it dies.",
   "news.numbers": "The floor numbers stopped meaning anything a while ago.",

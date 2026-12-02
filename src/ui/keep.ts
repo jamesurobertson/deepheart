@@ -1151,11 +1151,18 @@ export class KeepView {
       const r = src.frames[(tick + i) % src.frames.length];
       standing.push({ y: at.y, draw: () => onStep(at.x, at.y, () => {
         if (hero) {
+          // (Only on floor: right up against a wall, the ring would lie across its bricks.)
+          g.save();
+          g.beginPath();
+          const [cx, cy] = [Math.floor(at.x), Math.floor(at.y)];
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (this.cells[cy + dy]?.[cx + dx] === '.') g.rect((cx + dx) * 16, (cy + dy) * 16, 16, 16);
+          g.clip();
           g.strokeStyle = 'rgba(255, 224, 138, 0.9)';
           g.lineWidth = 1;
           g.beginPath();
           g.ellipse(at.x * 16, at.y * 16 - 0.5, 7, 3, 0, 0, Math.PI * 2);
           g.stroke();
+          g.restore();
         } else shadow(at.x, at.y, 5);
         stand(src.img, r, at.x, at.y, hero && !at.running ? this.hero.left : at.left);
       }) });

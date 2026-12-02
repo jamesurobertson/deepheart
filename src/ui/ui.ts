@@ -2823,7 +2823,7 @@ export class Ui {
 
   private nextNews() {
     const g = this.game;
-    const s = { floor: g.s.maxFloor, owned: g.s.owned, depth: g.s.descents, raids: g.s.raids, kills: g.s.kills, awakens: g.s.awakens };
+    const s = { floor: g.s.maxFloor, owned: g.s.owned, depth: g.s.descents, raids: g.s.raids, kills: g.s.kills, awakens: g.s.awakens, keep: g.legendsOpen(), pets: g.s.pets };
     const pool = NEWS.map((n, i) => [n, i] as const).filter(([n, i]) => i !== this.newsIdx && (!n.when || n.when(s)) && (!n.rare || Math.random() < RARE_NEWS));
     const specific = pool.filter(([n]) => n.when);
     const from = specific.length && Math.random() < 0.75 ? specific : pool;
