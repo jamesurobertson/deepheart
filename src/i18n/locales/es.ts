@@ -430,8 +430,8 @@ export default {
     'ui.cards.gold': 'Dorada',
     'ui.cards.more': 'Más cartas esperan más abajo.',
     'ui.cards.goblins': 'Goblins del tesoro',
-    'ui.cards.prev': 'Carta anterior',
-    'ui.cards.next': 'Carta siguiente',
+    'ui.cards.prev': 'Color anterior',
+    'ui.cards.next': 'Color siguiente',
 
     'ui.settings.title': 'Opciones',
     'ui.settings.tab.sound': 'Sonido',
@@ -1470,7 +1470,7 @@ export default {
     'wiki.trips.h.finds': 'Qué encuentra un cazador',
     'wiki.trips.h.home': 'La vuelta a casa',
     'wiki.trips.opening': 'Las expediciones se abren la primera vez que un compañero llega al nivel {level}. Se envían desde la escalera de la entrada del Torreón.',
-    'wiki.trips.sending': 'Puede ir cualquier compañero de nivel {level} o más en este descenso, tantos a la vez como quieras. Elige cualquier piso al que hayas llegado. Mientras está fuera, un cazador deja tu grupo: su daño y sus mejoras se van con él, y no se le puede subir de nivel. Su habilidad se queda.',
+    'wiki.trips.sending': 'Puede ir cualquier compañero de nivel {level} o más en este descenso, tantos a la vez como quieras. Elige cualquier piso al que hayas llegado. Mientras está fuera, un cazador deja tu grupo: su propio daño se va con él, y no se le puede subir de nivel. Sus mejoras y su habilidad se quedan.',
     'wiki.trips.sending.companion': 'Compañero',
     'wiki.trips.sending.takes': 'Se lleva',
     'wiki.trips.finds': {

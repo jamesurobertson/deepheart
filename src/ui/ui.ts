@@ -3392,9 +3392,14 @@ export class Ui {
   /** What the close-up last showed: a tick redraws it only when it changed. */
   private popKey = '';
 
-  /** The cards you have in the panel's view, in its order: the ones ◀ ▶ step through. */
-  private popOrder() {
-    return [...this.el.modal.querySelectorAll<HTMLElement>('.mc-cell:has(.mcard.got)')].map((cell) => cell.dataset.tip!.slice(5));
+  /** The colors of the close-up's card you've found (plain or gold, as the panel shows), in order: the ones ◀ ▶ step
+   *  through, and the one on show. */
+  private popLaps() {
+    const g = this.game;
+    const id = this.popCard!;
+    const reach = Math.min(lapOf(g.s.bestFloor), CORRUPTION.length - 1);
+    const laps = CARD_BY_ID.get(id)!.laps.filter((lap) => lap <= reach && g.cardFound(id, lap, this.cardGold));
+    return { laps, at: laps.indexOf(Math.min(this.cardLap, reach)) };
   }
 
   /** A card you have, out of the panel and big, against the place it's found. */
@@ -3444,12 +3449,13 @@ export class Ui {
     cell.scrollIntoView({ block: 'nearest' });
   }
 
-  /** The next card you have (`step` ±1). */
+  /** The card's next color you've found (`step` ±1): the panel behind turns to it too. */
   private stepPop(step: number) {
-    const order = this.popOrder();
-    const id = order[order.indexOf(this.popCard!) + step];
-    if (!id) return;
-    this.popCard = id;
+    const { laps, at } = this.popLaps();
+    const lap = laps[at + step];
+    if (lap === undefined) return;
+    this.cardLap = lap;
+    this.renderModal(true);
     this.renderPop();
     this.hooks.sound('card', { vol: 0.3, rate: 1.15, jitter: 0.1 });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3465,8 +3471,7 @@ export class Ui {
     const g = this.game;
     const info = this.cardInfo(id);
     const { card, view, goldView, count } = info;
-    const order = this.popOrder();
-    const at = order.indexOf(id);
+    const { laps, at } = this.popLaps();
     // Goblins turn up anywhere: theirs is the zone you're in.
     const room = zoneBackdrop(atlas, card.zone < 0 ? zoneOf(g.s.floor) : card.zone + view * ZONES.length);
     const face = cardFace(card, 'got', goldView, document.body.classList.contains('compact') ? 64 : 128, view);
@@ -3479,7 +3484,7 @@ export class Ui {
       <ul class="cp-where">${info.places.map((place) => `<li>${placeLine(place)}</li>`).join('')}</ul>${notes}
       <p class="cp-tally">${t(info.tally.key, { n: `<b>${fmt(info.tally.n)}</b>` })}</p>${info.first ? `<p class="cp-found">${info.first}</p>` : ''}`;
     const style = `--room:url(${room.url});--torch:${room.torch};--fog:${room.fog};--fc:${goldView ? CARD_FRAME.gold : CARD_FRAME[card.kind]}`;
-    const key = face + text + style + at + order.length;
+    const key = face + text + style + at + laps.length;
     if (key === this.popKey) return;
     this.popKey = key;
     pop.classList.toggle('gold', goldView);
@@ -3487,7 +3492,7 @@ export class Ui {
     morph(pop.querySelector<HTMLElement>('.cp-card')!, face);
     morph(pop.querySelector<HTMLElement>('.cp-info')!, text);
     pop.querySelector<HTMLElement>('.cp-turn.prev')!.hidden = at <= 0;
-    pop.querySelector<HTMLElement>('.cp-turn.next')!.hidden = at < 0 || at >= order.length - 1;
+    pop.querySelector<HTMLElement>('.cp-turn.next')!.hidden = at < 0 || at >= laps.length - 1;
   }
 
   /** Options' pages (the cursor's only for a mouse: a controller has none). */

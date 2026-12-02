@@ -4,7 +4,7 @@ import { t } from '../i18n/index.ts';
 import Decimal from 'break_infinity.js';
 import {
   CARD_BY_ID, COST_GROWTH, AWAKEN_FLOOR, CLUTCH_SECONDS, COMPS, BOUND, BOUND_BY_ID, boundCost, TROPHIES, UPGRADES, UPG_BY_ID, bandFor, bossFor, featuredFor, modsFor, pickMonster,
-  CARDS, CORRUPTION, ZONES, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade, isTraitId,
+  CARDS, CORRUPTION, ZONES, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade,
   LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
   type AbilityId, type LegendId, type BoundId,
   type Attack, type Effect, type ModId, type MonsterDef, type RaidReward, type Req, type TrophyReq, type UpgDef,
@@ -1069,9 +1069,8 @@ export class Game {
 
   private effects(): Effect[] {
     const out: Effect[] = [];
+    // (An away companion's upgrades stay: what it takes is its own damage, left out where the party's is added up.)
     for (const id of this.s.upgrades) {
-      // An away companion's traits go with it.
-      if (isTraitId(id) && this.away(Number(/^m(\d+)_/.exec(id)![1]))) continue;
       const u = UPG_BY_ID.get(id);
       if (u) out.push(u.effect);
       if (u?.bonus) out.push(u.bonus);
@@ -2671,7 +2670,7 @@ export class Game {
     return this.s.tripsOpen && this.s.owned[i] >= EXPEDITION_LEVEL && !this.s.expeditions.some((e) => e.comp === i);
   }
 
-  /** Send a companion to hunt a floor you've reached; it leaves the party (and takes its traits) until it's back. */
+  /** Send a companion to hunt a floor you've reached; it leaves the party (and takes its own damage) until it's back. */
   sendTrip(i: number, floor: number) {
     if (DEMO) return false;
     floor = Math.floor(floor);

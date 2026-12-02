@@ -429,8 +429,8 @@ export default {
     'ui.cards.gold': 'Gold',
     'ui.cards.more': 'Tiefer unten warten weitere Karten.',
     'ui.cards.goblins': 'Schatzgoblins',
-    'ui.cards.prev': 'Vorherige Karte',
-    'ui.cards.next': 'Nächste Karte',
+    'ui.cards.prev': 'Vorherige Farbe',
+    'ui.cards.next': 'Nächste Farbe',
 
     'ui.settings.title': 'Optionen',
     'ui.settings.tab.sound': 'Ton',
@@ -1448,7 +1448,7 @@ export default {
     'wiki.trips.h.finds': 'Was ein Jäger findet',
     'wiki.trips.h.home': 'Heimkehr',
     'wiki.trips.opening': 'Expeditionen öffnen sich, wenn zum ersten Mal ein Gefährte Stufe {level} erreicht. Von der Leiter im Eingang der Burg schickst du sie los.',
-    'wiki.trips.sending': 'Jeder Gefährte ab Stufe {level} in diesem Durchlauf kann gehen, so viele gleichzeitig, wie du willst. Wähle eine beliebige erreichte Ebene. Solange er unterwegs ist, verlässt ein Jäger deine Gruppe: Sein Schaden und seine Upgrades gehen mit, und er kann nicht aufgewertet werden. Seine Fähigkeit bleibt.',
+    'wiki.trips.sending': 'Jeder Gefährte ab Stufe {level} in diesem Durchlauf kann gehen, so viele gleichzeitig, wie du willst. Wähle eine beliebige erreichte Ebene. Solange er unterwegs ist, verlässt ein Jäger deine Gruppe: Sein eigener Schaden geht mit, und er kann nicht aufgewertet werden. Seine Upgrades und seine Fähigkeit bleiben.',
     'wiki.trips.sending.companion': 'Gefährte',
     'wiki.trips.sending.takes': 'Dauer',
     'wiki.trips.finds': {

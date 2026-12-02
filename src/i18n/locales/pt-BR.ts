@@ -444,8 +444,8 @@ export default {
     'ui.cards.gold': 'Dourada',
     'ui.cards.more': 'Mais cartas esperam lá embaixo.',
     'ui.cards.goblins': 'Goblins do tesouro',
-    'ui.cards.prev': 'Carta anterior',
-    'ui.cards.next': 'Próxima carta',
+    'ui.cards.prev': 'Cor anterior',
+    'ui.cards.next': 'Próxima cor',
 
     'ui.settings.title': 'Opções',
     'ui.settings.tab.sound': 'Som',
@@ -1484,7 +1484,7 @@ export default {
     'wiki.trips.h.finds': 'O que um caçador encontra',
     'wiki.trips.h.home': 'Voltando para casa',
     'wiki.trips.opening': 'As expedições se abrem na primeira vez que algum companheiro chega ao nível {level}. A escada na entrada da Fortaleza é onde você os envia.',
-    'wiki.trips.sending': 'Qualquer companheiro de nível {level} ou mais nesta descida pode ir, quantos você quiser ao mesmo tempo. Escolha qualquer andar que você já alcançou. Enquanto está fora, um caçador sai do seu grupo: o dano e as melhorias dele vão junto, e ele não pode subir de nível. A habilidade dele fica.',
+    'wiki.trips.sending': 'Qualquer companheiro de nível {level} ou mais nesta descida pode ir, quantos você quiser ao mesmo tempo. Escolha qualquer andar que você já alcançou. Enquanto está fora, um caçador sai do seu grupo: o próprio dano dele vai junto, e ele não pode subir de nível. As melhorias e a habilidade dele ficam.',
     'wiki.trips.sending.companion': 'Companheiro',
     'wiki.trips.sending.takes': 'Leva',
     'wiki.trips.finds': {

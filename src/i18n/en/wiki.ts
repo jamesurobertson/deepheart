@@ -743,7 +743,7 @@ export const WIKI = {
   'wiki.trips.h.finds': 'What a hunter finds',
   'wiki.trips.h.home': 'Coming home',
   'wiki.trips.opening': 'Expeditions open the first time any companion reaches level {level}. The ladder in the Keep\'s entrance is where you send them.',
-  'wiki.trips.sending': 'Any companion at level {level} or more in this run can go, as many at once as you like. Pick any floor you\'ve reached this run. While it\'s away a hunter leaves your party: its damage and its upgrades go with it, and it can\'t be leveled. Its skill stays.',
+  'wiki.trips.sending': 'Any companion at level {level} or more in this run can go, as many at once as you like. Pick any floor you\'ve reached this run. While it\'s away a hunter leaves your party: its own damage goes with it, and it can\'t be leveled. Its upgrades and skill stay.',
   'wiki.trips.sending.companion': 'Companion',
   'wiki.trips.sending.takes': 'Takes',
   'wiki.trips.finds': {

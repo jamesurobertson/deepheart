@@ -418,8 +418,8 @@ export default {
     'ui.cards.gold': '金卡',
     'ui.cards.more': '更多卡牌在更深处等着你。',
     'ui.cards.goblins': '宝藏哥布林',
-    'ui.cards.prev': '上一张卡牌',
-    'ui.cards.next': '下一张卡牌',
+    'ui.cards.prev': '上一种颜色',
+    'ui.cards.next': '下一种颜色',
 
     'ui.settings.title': '选项',
     'ui.settings.tab.sound': '声音',
@@ -1416,7 +1416,7 @@ export default {
     'wiki.trips.h.finds': '猎手能找到什么',
     'wiki.trips.h.home': '回家',
     'wiki.trips.opening': '任意同伴首次达到{level}级时远征开放。在据点入口的梯子处派遣他们。',
-    'wiki.trips.sending': '本局中任何{level}级及以上的同伴都可以出发，同时派多少都行。可以选任何你抵达过的楼层。猎手在外期间会离开你的队伍：它的伤害和强化随它而去，也无法升级。它的技能保留。',
+    'wiki.trips.sending': '本局中任何{level}级及以上的同伴都可以出发，同时派多少都行。可以选任何你抵达过的楼层。猎手在外期间会离开你的队伍：它自身的伤害随它而去，也无法升级。它的强化和技能保留。',
     'wiki.trips.sending.companion': '同伴',
     'wiki.trips.sending.takes': '耗时',
     'wiki.trips.finds': {

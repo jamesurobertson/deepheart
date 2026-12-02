@@ -422,8 +422,8 @@ export default {
     'ui.cards.gold': '황금',
     'ui.cards.more': '더 깊은 곳에 카드가 더 있어요.',
     'ui.cards.goblins': '보물 고블린',
-    'ui.cards.prev': '이전 카드',
-    'ui.cards.next': '다음 카드',
+    'ui.cards.prev': '이전 색',
+    'ui.cards.next': '다음 색',
 
     'ui.settings.title': '설정',
     'ui.settings.tab.sound': '사운드',
@@ -1421,7 +1421,7 @@ export default {
     'wiki.trips.h.finds': '사냥꾼이 찾는 것',
     'wiki.trips.h.home': '귀환',
     'wiki.trips.opening': '원정은 동료 하나가 처음 레벨 {level}에 닿으면 열려요. 거점 입구의 사다리에서 보내요.',
-    'wiki.trips.sending': '이번 회차에 레벨 {level} 이상인 동료라면 누구든, 원하는 만큼 동시에 갈 수 있어요. 도달한 층 중 아무 데나 고르세요. 원정 중인 사냥꾼은 파티를 떠나요: 피해와 강화도 함께 빠지고, 레벨도 올릴 수 없어요. 스킬은 남아요.',
+    'wiki.trips.sending': '이번 회차에 레벨 {level} 이상인 동료라면 누구든, 원하는 만큼 동시에 갈 수 있어요. 도달한 층 중 아무 데나 고르세요. 원정 중인 사냥꾼은 파티를 떠나요: 자신의 피해는 빠지고, 레벨도 올릴 수 없어요. 강화와 스킬은 남아요.',
     'wiki.trips.sending.companion': '동료',
     'wiki.trips.sending.takes': '조건',
     'wiki.trips.finds': {
