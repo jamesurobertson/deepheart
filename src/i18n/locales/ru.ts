@@ -586,6 +586,7 @@ export default {
     'ui.trips.kills': { one: '{n} убийство', few: '{n} убийства', many: '{n} убийств', other: '{n} убийства' },
     'ui.trips.cards': { one: '{n} карта', few: '{n} карты', many: '{n} карт', other: '{n} карты' },
     'ui.trips.callHome': 'Отозвать',
+    'ui.trips.callAllHome': 'Вернуть всех',
     'ui.trips.floor': 'Этаж',
     'ui.trips.send': 'Отправить',
     'ui.trips.chosen': 'Выбрано',

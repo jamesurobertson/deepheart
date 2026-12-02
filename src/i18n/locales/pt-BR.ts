@@ -554,6 +554,7 @@ export default {
     'ui.trips.kills': { one: '{n} abate', many: '{n} abates', other: '{n} abates' },
     'ui.trips.cards': { one: '{n} carta', many: '{n} cartas', other: '{n} cartas' },
     'ui.trips.callHome': 'Chamar de volta',
+    'ui.trips.callAllHome': 'Chamar todos de volta',
     'ui.trips.floor': 'Andar',
     'ui.trips.send': 'Enviar',
     'ui.trips.chosen': 'Escolhidos',

@@ -539,6 +539,7 @@ export default {
     'ui.trips.kills': { one: '{n} Kill', other: '{n} Kills' },
     'ui.trips.cards': { one: '{n} Karte', other: '{n} Karten' },
     'ui.trips.callHome': 'Zurückrufen',
+    'ui.trips.callAllHome': 'Alle zurückrufen',
     'ui.trips.floor': 'Ebene',
     'ui.trips.send': 'Schicken',
     'ui.trips.chosen': 'Ausgewählt',

@@ -532,6 +532,7 @@ export default {
     'ui.trips.kills': { other: '처치 {n}' },
     'ui.trips.cards': { other: '카드 {n}장' },
     'ui.trips.callHome': '귀환',
+    'ui.trips.callAllHome': '전원 귀환',
     'ui.trips.floor': '층',
     'ui.trips.send': '파견',
     'ui.trips.chosen': '선택',

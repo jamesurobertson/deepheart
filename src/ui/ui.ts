@@ -830,6 +830,7 @@ export class Ui {
     addEventListener('blur', () => this.keys.clear());
 
     r.addEventListener('click', (e) => {
+      this.shiftClick = e.shiftKey;
       if (this.pressed) {
         // That was a long-press to read the tooltip, not a purchase.
         this.pressed = false;
@@ -1242,7 +1243,12 @@ export class Ui {
       }
       case 'tripChoose': {
         const i = Number(el.closest<HTMLElement>('[data-hunter]')!.dataset.hunter);
-        if (!this.tripChosen.delete(i)) this.tripChosen.add(i);
+        // Shift-click picks everyone waiting from the last one clicked to this one, as in a file list.
+        if (this.shiftClick && this.tripAnchor !== null) {
+          const [from, to] = [Math.min(this.tripAnchor, i), Math.max(this.tripAnchor, i)];
+          for (let k = from; k <= to; k++) if (this.game.canSend(k)) this.tripChosen.add(k);
+        } else if (!this.tripChosen.delete(i)) this.tripChosen.add(i);
+        this.tripAnchor = i;
         this.renderModal(true);
         break;
       }
@@ -1256,6 +1262,7 @@ export class Ui {
         if (sent) {
           this.tripChosen.clear();
           this.tripAllPick = null;
+          this.tripAnchor = null;
           this.hooks.sound('descend', { vol: 0.4 });
           this.renderModal();
         } else this.deny(el);
@@ -1268,6 +1275,13 @@ export class Ui {
       case 'tripHome': {
         const i = Number(el.closest<HTMLElement>('[data-hunter]')!.dataset.hunter);
         if (this.game.callHome(i)) this.renderModal();
+        break;
+      }
+      case 'tripHomeAll': {
+        let called = 0;
+        for (const e of [...this.game.s.expeditions]) if (this.game.callHome(e.comp)) called++;
+        if (called) this.renderModal();
+        else this.deny(el);
         break;
       }
     }
@@ -3714,6 +3728,10 @@ export class Ui {
   /** Companions ticked to go together, and the floor picked for them (until sent; otherwise the lowest of their
    *  suggestions). */
   private tripChosen = new Set<number>();
+  /** The last companion clicked in that list, where a shift-click's range starts. */
+  private tripAnchor: number | null = null;
+  /** Whether the click being handled had Shift held. */
+  private shiftClick = false;
   private tripAllPick: number | null = null;
 
   /** The ticked companions who could still be sent. */
@@ -3749,7 +3767,8 @@ export class Ui {
     const all = chosen.length ? `<div class="trip trip-all"><span class="trip-mid"><b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)}</small></b></span>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-all" min="1" max="${g.s.maxFloor}" value="${Math.min(g.s.maxFloor, this.tripAllPick ?? this.tripAllFloor())}" data-trip="all"></label>
         <button class="btn small primary" data-act="tripChosen">${t('ui.trips.send')}</button></div>` : '';
-    return `<div class="trips">${rows || `<p class="muted">${t('ui.trips.none', { level: EXPEDITION_LEVEL })}</p>`}${all}</div>`;
+    const homeAll = g.s.expeditions.length > 1 ? `<div class="trips-home-all"><button class="btn small" data-act="tripHomeAll">${t('ui.trips.callAllHome')}</button></div>` : '';
+    return `<div class="trips">${homeAll}${rows || `<p class="muted">${t('ui.trips.none', { level: EXPEDITION_LEVEL })}</p>`}${all}</div>`;
   }
 
   private heartHtml(): string {
