@@ -145,7 +145,6 @@ export default {
     'ui.toast.newCompanion': '새 동료 고용 가능: <b>{name}</b>',
     'ui.toast.goblinEscaped': '보물 고블린이 도망쳤어요…',
     'ui.toast.vaultHaul': '금고를 나왔어요. 전리품: <b>골드 +{gold}</b>',
-    'ui.toast.hunterHere': '<b>{name}</b> 합류 · {floor}층에서 함께 싸워요',
     'ui.toast.tripsOpen': '<b>원정</b> 개방: 거점의 사다리',
     'ui.toast.setStart': '카드 세트: <b>{floor}층</b> · 골드 +{gold}',
     'ui.toast.autoHireOpen': '<b>자동 레벨</b> 개방: 파티 위의 토글',
@@ -535,6 +534,7 @@ export default {
     'ui.trips.callHome': '귀환',
     'ui.trips.floor': '층',
     'ui.trips.send': '파견',
+    'ui.trips.chosen': '선택',
     'ui.trips.none': '레벨 {level} 동료부터 갈 수 있어요',
 
     'ui.heart.deepest': '최고 층 <b>{floor} / {target}</b>',
@@ -667,6 +667,7 @@ export default {
     'keep.station.koko': '코코',
     'keep.station.heart': '심장',
     'keep.station.trips': '원정',
+    'keep.station.shrine': '모든 영령 소환 완료',
     'keep.verb.down': '내려가기',
     'keep.verb.trade': '교환',
     'keep.verb.pet': '쓰다듬기',

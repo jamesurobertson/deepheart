@@ -170,7 +170,6 @@ export default {
     'ui.toast.newCompanion': 'Novo companheiro para contratar: <b>{name}</b>',
     'ui.toast.goblinEscaped': 'O goblin do tesouro fugiu…',
     'ui.toast.vaultHaul': 'Você sai do cofre. Saque: <b>+{gold} de ouro</b>',
-    'ui.toast.hunterHere': '<b>{name}</b> luta com você no andar {floor}',
     'ui.toast.tripsOpen': '<b>Expedições</b> liberadas: a escada na Fortaleza',
     'ui.toast.setStart': 'Conjuntos de cartas: <b>andar {floor}</b> · +{gold} de ouro',
     'ui.toast.autoHireOpen': '<b>Níveis Automáticos</b> liberados: o botão acima do seu grupo',
@@ -557,6 +556,7 @@ export default {
     'ui.trips.callHome': 'Chamar de volta',
     'ui.trips.floor': 'Andar',
     'ui.trips.send': 'Enviar',
+    'ui.trips.chosen': 'Escolhidos',
     'ui.trips.none': 'Companheiros no nível {level} podem ir',
 
     'ui.heart.deepest': 'Andar mais fundo <b>{floor} / {target}</b>',
@@ -688,6 +688,7 @@ export default {
     'keep.station.koko': 'Koko',
     'keep.station.heart': 'O Coração',
     'keep.station.trips': 'Expedições',
+    'keep.station.shrine': 'Todos os Espíritos invocados',
     'keep.verb.down': 'Descer',
     'keep.verb.trade': 'Trocar',
     'keep.verb.pet': 'Fazer carinho',

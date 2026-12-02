@@ -144,7 +144,6 @@ export default {
     'ui.toast.newCompanion': '新しい仲間を雇えます：<b>{name}</b>',
     'ui.toast.goblinEscaped': 'トレジャーゴブリンに逃げられた……',
     'ui.toast.vaultHaul': '宝物庫を出た。戦利品：<b>ゴールド+{gold}</b>',
-    'ui.toast.hunterHere': '<b>{name}</b>が{floor}階で共に戦います',
     'ui.toast.tripsOpen': '<b>遠征</b>が解放：拠点のはしごから',
     'ui.toast.setStart': 'カードセット：<b>{floor}階</b> · ゴールド+{gold}',
     'ui.toast.autoHireOpen': '<b>オートレベル</b>が解放：パーティーの上のスイッチ',
@@ -531,6 +530,7 @@ export default {
     'ui.trips.callHome': '呼び戻す',
     'ui.trips.floor': '階',
     'ui.trips.send': '派遣',
+    'ui.trips.chosen': '選択中',
     'ui.trips.none': 'レベル{level}の仲間が行けます',
 
     'ui.heart.deepest': '最深階 <b>{floor} / {target}</b>',
@@ -662,6 +662,7 @@ export default {
     'keep.station.koko': 'ココ',
     'keep.station.heart': '心臓',
     'keep.station.trips': '遠征',
+    'keep.station.shrine': '英霊はすべて召喚済み',
     'keep.verb.down': '降りる',
     'keep.verb.trade': '交換',
     'keep.verb.pet': 'なでる',

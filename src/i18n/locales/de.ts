@@ -155,7 +155,6 @@ export default {
     'ui.toast.newCompanion': 'Neuer Gefährte zum Anheuern: <b>{name}</b>',
     'ui.toast.goblinEscaped': 'Der Schatzgoblin ist entkommen…',
     'ui.toast.vaultHaul': 'Du verlässt den Tresor. Beute: <b>+{gold} Gold</b>',
-    'ui.toast.hunterHere': '<b>{name}</b> kämpft mit dir auf Ebene {floor}',
     'ui.toast.tripsOpen': '<b>Expeditionen</b> sind offen: die Leiter in der Burg',
     'ui.toast.setStart': 'Kartensets: <b>Ebene {floor}</b> · +{gold} Gold',
     'ui.toast.autoHireOpen': '<b>Auto-Stufen</b> ist offen: der Schalter über deiner Gruppe',
@@ -542,6 +541,7 @@ export default {
     'ui.trips.callHome': 'Zurückrufen',
     'ui.trips.floor': 'Ebene',
     'ui.trips.send': 'Schicken',
+    'ui.trips.chosen': 'Ausgewählt',
     'ui.trips.none': 'Gefährten ab Stufe {level} können los',
 
     'ui.heart.deepest': 'Tiefste Ebene <b>{floor} / {target}</b>',
@@ -673,6 +673,7 @@ export default {
     'keep.station.koko': 'Koko',
     'keep.station.heart': 'Das Herz',
     'keep.station.trips': 'Expeditionen',
+    'keep.station.shrine': 'Alle Geister beschworen',
     'keep.verb.down': 'Hinabsteigen',
     'keep.verb.trade': 'Tauschen',
     'keep.verb.pet': 'Streicheln',

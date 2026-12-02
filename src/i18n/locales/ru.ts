@@ -167,7 +167,6 @@ export default {
     'ui.toast.newCompanion': 'Можно нанять нового соратника: <b>{name}</b>',
     'ui.toast.goblinEscaped': 'Гоблин-сокровищник сбежал…',
     'ui.toast.vaultHaul': 'Вы покидаете сокровищницу. Улов: <b>+{gold} золота</b>',
-    'ui.toast.hunterHere': '<b>{name}</b> сражается вместе с вами на этаже {floor}',
     'ui.toast.tripsOpen': '<b>Вылазки</b> открыты: лестница в Крепости',
     'ui.toast.setStart': 'Наборы карт: <b>этаж {floor}</b> · +{gold} золота',
     'ui.toast.autoHireOpen': '<b>Автоуровни</b> открыты: переключатель над отрядом',
@@ -589,6 +588,7 @@ export default {
     'ui.trips.callHome': 'Отозвать',
     'ui.trips.floor': 'Этаж',
     'ui.trips.send': 'Отправить',
+    'ui.trips.chosen': 'Выбрано',
     'ui.trips.none': 'Идти могут соратники от уровня {level}',
 
     'ui.heart.deepest': 'Глубочайший этаж <b>{floor} / {target}</b>',
@@ -735,6 +735,7 @@ export default {
     'keep.station.koko': 'Коко',
     'keep.station.heart': 'Сердце',
     'keep.station.trips': 'Вылазки',
+    'keep.station.shrine': 'Все Духи призваны',
     'keep.verb.down': 'Спуститься',
     'keep.verb.trade': 'Обменять',
     'keep.verb.pet': 'Погладить',

@@ -169,7 +169,6 @@ export default {
     "ui.toast.newCompanion": "Nouveau compagnon à recruter : <b>{name}</b>",
     "ui.toast.goblinEscaped": "Le gobelin aux trésors s'est enfui…",
     "ui.toast.vaultHaul": "Vous quittez le caveau. Butin : <b>+{gold} or</b>",
-    "ui.toast.hunterHere": "<b>{name}</b> combat avec vous à l'étage {floor}",
     "ui.toast.tripsOpen": "<b>Expéditions</b> ouvertes : l'échelle du Bastion",
     "ui.toast.setStart": "Séries de cartes : <b>étage {floor}</b> · +{gold} or",
     "ui.toast.autoHireOpen": "<b>Niveaux auto</b> disponibles : l'interrupteur au-dessus du groupe",
@@ -556,6 +555,7 @@ export default {
     "ui.trips.callHome": "Rappeler",
     "ui.trips.floor": "Étage",
     "ui.trips.send": "Envoyer",
+    "ui.trips.chosen": "Choisis",
     "ui.trips.none": "Les compagnons de niveau {level} peuvent partir",
 
     "ui.heart.deepest": "Étage max <b>{floor} / {target}</b>",
@@ -687,6 +687,7 @@ export default {
     "keep.station.koko": "Koko",
     "keep.station.heart": "Le Cœur",
     "keep.station.trips": "Expéditions",
+    "keep.station.shrine": "Tous les Esprits invoqués",
     "keep.verb.down": "Descendre",
     "keep.verb.trade": "Échanger",
     "keep.verb.pet": "Caresser",

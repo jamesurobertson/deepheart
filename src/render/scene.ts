@@ -983,6 +983,9 @@ export class Scene {
   // ---------- party ----------
 
   /** Show one fighter per companion you've hired. */
+  /** Who was out hunting (and who was here on their floor) last frame. */
+  private huntersKey = '';
+
   syncParty(game: Game, instant = false) {
     for (let i = 0; i < COMPS.length; i++) {
       const has = this.party.find((p) => p.comp === i);
@@ -3384,6 +3387,12 @@ export class Scene {
     this.time += dt;
     // (Picked up by the next room built: a new run's rooms are new, the one you're standing in stays.)
     this.roomSeed = roomSeedOf(game);
+    // Who's out hunting changed (sent, called home, back, or met on their floor): the party on screen follows.
+    const huntersKey = game.s.expeditions.map((e) => `${e.comp}${e.pausedAt === undefined ? '' : 'here'}`).join(',');
+    if (huntersKey !== this.huntersKey) {
+      this.huntersKey = huntersKey;
+      this.syncParty(game, true);
+    }
     this.lastDt = dt;
     const fever = game.s.buffs.some((b) => b.id === 'fever');
     this.fever += ((fever ? 1 : 0) - this.fever) * Math.min(1, dt * 4);

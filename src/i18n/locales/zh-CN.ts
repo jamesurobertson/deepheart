@@ -144,7 +144,6 @@ export default {
     'ui.toast.newCompanion': '新同伴可雇佣：<b>{name}</b>',
     'ui.toast.goblinEscaped': '宝藏哥布林跑掉了……',
     'ui.toast.vaultHaul': '你离开了宝库。收获：<b>+{gold}金币</b>',
-    'ui.toast.hunterHere': '<b>{name}</b>在第{floor}层与你并肩作战',
     'ui.toast.tripsOpen': '<b>远征</b>已开放：据点里的梯子',
     'ui.toast.setStart': '卡牌套组：<b>第{floor}层</b> · +{gold}金币',
     'ui.toast.autoHireOpen': '<b>自动升级</b>已开放：队伍上方的开关',
@@ -531,6 +530,7 @@ export default {
     'ui.trips.callHome': '召回',
     'ui.trips.floor': '楼层',
     'ui.trips.send': '派遣',
+    'ui.trips.chosen': '已选',
     'ui.trips.none': '{level}级的同伴可以出发',
 
     'ui.heart.deepest': '最深楼层<b>{floor} / {target}</b>',
@@ -662,6 +662,7 @@ export default {
     'keep.station.koko': '可可',
     'keep.station.heart': '心脏',
     'keep.station.trips': '远征',
+    'keep.station.shrine': '英灵已全部召唤',
     'keep.verb.down': '深入',
     'keep.verb.trade': '交易',
     'keep.verb.pet': '摸摸',

@@ -123,7 +123,6 @@ export const UI = {
   'ui.toast.newCompanion': 'New companion for hire: <b>{name}</b>',
   'ui.toast.goblinEscaped': 'The treasure goblin got away…',
   'ui.toast.vaultHaul': 'You leave the vault. Haul: <b>+{gold} gold</b>',
-  'ui.toast.hunterHere': '<b>{name}</b> fights with you on floor {floor}',
   'ui.toast.tripsOpen': '<b>Expeditions</b> are open: the ladder in the Keep',
   'ui.toast.setStart': 'Card sets: <b>floor {floor}</b> · +{gold} gold',
   'ui.toast.autoHireOpen': '<b>Auto levels</b> is open: the toggle above your party',
@@ -513,6 +512,7 @@ export const UI = {
   'ui.trips.callHome': 'Call home',
   'ui.trips.floor': 'Floor',
   'ui.trips.send': 'Send',
+  'ui.trips.chosen': 'Chosen',
   'ui.trips.none': 'Companions at level {level} can go',
 
   'ui.heart.deepest': 'Deepest floor <b>{floor} / {target}</b>',

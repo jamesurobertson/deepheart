@@ -1640,6 +1640,11 @@ body.card-up .keep-labels { visibility: hidden; }
 .trip-floor { display: flex; align-items: center; gap: 6px; font: 400 17px/1 'Jersey 10'; color: var(--dim); }
 .trip-floor input { width: 64px; padding: 4px 6px; font: 400 18px/1 'Jersey 10'; color: var(--text); background: rgba(0, 0, 0, 0.35); border: 2px solid #5a4030; font-variant-numeric: tabular-nums; }
 .trip.away { opacity: 0.85; }
+.trip-all { grid-template-columns: 1fr auto auto; position: sticky; bottom: 0; z-index: 1; border-image-source: var(--f-gold); box-shadow: 0 -10px 20px rgba(0, 0, 0, 0.6); }
+.trip-idle { cursor: pointer; }
+.trip-idle:hover { filter: brightness(1.1); }
+.trip-idle.chosen { outline: 3px solid var(--gold); outline-offset: -3px; }
+.trip-idle.chosen :is(.trip-floor, .btn) { visibility: hidden; }
 /* Each value in its own column, so a count gaining a digit doesn't push the rest along. */
 .trip-mid > .trip-stats { display: grid; grid-template-columns: 5.4em 7.6em 5.2em auto; white-space: nowrap; }
 .trip-stats span + span::before { content: '· '; color: var(--faint); }

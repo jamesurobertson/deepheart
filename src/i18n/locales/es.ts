@@ -156,7 +156,6 @@ export default {
     'ui.toast.newCompanion': 'Nuevo compañero para contratar: <b>{name}</b>',
     'ui.toast.goblinEscaped': 'El goblin del tesoro escapó…',
     'ui.toast.vaultHaul': 'Sales de la cámara. Botín: <b>+{gold} de oro</b>',
-    'ui.toast.hunterHere': '<b>{name}</b> lucha contigo en el piso {floor}',
     'ui.toast.tripsOpen': '<b>Expediciones</b> disponibles: la escalera del Torreón',
     'ui.toast.setStart': 'Sets de cartas: <b>piso {floor}</b> · +{gold} de oro',
     'ui.toast.autoHireOpen': 'Ya tienes <b>Niveles automáticos</b>: el interruptor sobre tu grupo',
@@ -543,6 +542,7 @@ export default {
     'ui.trips.callHome': 'Hacer volver',
     'ui.trips.floor': 'Piso',
     'ui.trips.send': 'Enviar',
+    'ui.trips.chosen': 'Elegidos',
     'ui.trips.none': 'Pueden ir los compañeros de nivel {level}',
 
     'ui.heart.deepest': 'Piso más profundo <b>{floor} / {target}</b>',
@@ -674,6 +674,7 @@ export default {
     'keep.station.koko': 'Koko',
     'keep.station.heart': 'El Corazón',
     'keep.station.trips': 'Expediciones',
+    'keep.station.shrine': 'Todos los Espíritus invocados',
     'keep.verb.down': 'Bajar',
     'keep.verb.trade': 'Intercambiar',
     'keep.verb.pet': 'Acariciar',

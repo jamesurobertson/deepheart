@@ -6,6 +6,7 @@ export const KEEP = {
   'keep.station.koko': 'Koko',
   'keep.station.heart': 'The Heart',
   'keep.station.trips': 'Expeditions',
+  'keep.station.shrine': 'All Spirits summoned',
   'keep.verb.down': 'Go down',
   'keep.verb.trade': 'Trade',
   'keep.verb.pet': 'Pet',

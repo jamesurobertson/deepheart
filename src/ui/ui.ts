@@ -754,8 +754,12 @@ export class Ui {
       if ((e.target as HTMLElement).closest('input, textarea')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (near === 'koko') this.keepView!.petHeld = true;
       this.station(near);
     }, true);
+    addEventListener('keyup', (e) => {
+      if (this.keepView && ['Space', 'Enter', 'KeyE'].includes(e.code)) this.keepView.petHeld = false;
+    });
     addEventListener('keydown', (e) => {
       this.inputAt = performance.now();
       if (e.key === 'Tab' && this.modal) this.tabInModal(e);
@@ -990,7 +994,8 @@ export class Ui {
         return;
       }
       const act = t.closest<HTMLElement>('[data-act]');
-      if (act) this.action(act.dataset.act!, act);
+      // (A floor box and its label inside a clickable row aren't the row.)
+      if (act && !t.closest('input, label')) this.action(act.dataset.act!, act);
     });
     this.el.modalWrap.addEventListener('pointerdown', (e) => {
       if (e.target === this.el.modalWrap || (e.target as HTMLElement).matches('.cardpop')) this.backModal();
@@ -1000,8 +1005,12 @@ export class Ui {
       const t = e.target as HTMLInputElement;
       if (t.dataset.trip) {
         const floor = Math.floor(Number(t.value));
-        if (floor >= 1 && floor <= this.game.s.maxFloor) {
-          this.tripPick[Number(t.dataset.trip)] = floor;
+        // Past this run's deepest floor goes to the deepest (and the box says so).
+        if (floor >= 1) {
+          const deepest = this.game.s.maxFloor;
+          if (floor > deepest) t.value = String(deepest);
+          if (t.dataset.trip === 'all') this.tripAllPick = Math.min(floor, deepest);
+          else this.tripPick[Number(t.dataset.trip)] = Math.min(floor, deepest);
           this.renderModal(true);
         }
         return;
@@ -1227,6 +1236,27 @@ export class Ui {
         if (this.game.sendTrip(i, this.tripPick[i] ?? this.game.tripFloor(i))) {
           this.hooks.sound('descend', { vol: 0.4 });
           this.rowCache[i] = '';
+          this.renderModal();
+        } else this.deny(el);
+        break;
+      }
+      case 'tripChoose': {
+        const i = Number(el.closest<HTMLElement>('[data-hunter]')!.dataset.hunter);
+        if (!this.tripChosen.delete(i)) this.tripChosen.add(i);
+        this.renderModal(true);
+        break;
+      }
+      case 'tripChosen': {
+        const floor = this.tripAllPick ?? this.tripAllFloor();
+        let sent = 0;
+        for (const i of this.chosenHunters()) if (this.game.sendTrip(i, floor)) {
+          this.rowCache[i] = '';
+          sent++;
+        }
+        if (sent) {
+          this.tripChosen.clear();
+          this.tripAllPick = null;
+          this.hooks.sound('descend', { vol: 0.4 });
           this.renderModal();
         } else this.deny(el);
         break;
@@ -1476,7 +1506,6 @@ export class Ui {
       }
       case 'hunterHere':
         this.rowCache[ev.comp] = '';
-        if (ev.on) this.toast(t('ui.toast.hunterHere', { name: esc(COMPS[ev.comp].name), floor: fmt(g.s.floor) }), COMPS[ev.comp].sprite);
         break;
       case 'tripsOpen': this.toast(t('ui.toast.tripsOpen'), COMPS[ev.comp].sprite, 'trophy'); break;
       case 'setStart': this.toast(t('ui.toast.setStart', { floor: fmt(ev.floor), gold: fmt(ev.gold) }), 'imp', 'trophy'); break;
@@ -3682,6 +3711,19 @@ export class Ui {
 
   /** The floor picked for each companion in the Expeditions panel (until sent; otherwise its suggestion). */
   private tripPick: Record<number, number> = {};
+  /** Companions ticked to go together, and the floor picked for them (until sent; otherwise the lowest of their
+   *  suggestions). */
+  private tripChosen = new Set<number>();
+  private tripAllPick: number | null = null;
+
+  /** The ticked companions who could still be sent. */
+  private chosenHunters() {
+    return [...this.tripChosen].filter((i) => this.game.canSend(i)).sort((a, b) => a - b);
+  }
+
+  private tripAllFloor() {
+    return Math.min(this.game.s.maxFloor, ...this.chosenHunters().map((i) => this.tripPick[i] ?? this.game.tripFloor(i)));
+  }
 
   private tripsHtml(): string {
     if (DEMO) return '';
@@ -3697,12 +3739,17 @@ export class Ui {
       }
       if (g.s.owned[i] < EXPEDITION_LEVEL) return '';
       const floor = Math.min(g.s.maxFloor, this.tripPick[i] ?? g.tripFloor(i));
-      return `<div class="trip" data-hunter="${i}"><span class="trip-ico">${charFit(c.sprite, 34)}</span>
+      const chosen = this.tripChosen.has(i);
+      return `<div class="trip trip-idle${chosen ? ' chosen' : ''}" data-hunter="${i}" data-act="tripChoose" role="button" aria-pressed="${chosen}"><span class="trip-ico">${charFit(c.sprite, 34)}</span>
         <span class="trip-mid"><b>${esc(c.name)} <small>${t('ui.party.lv', { level: g.s.owned[i] })}</small></b></span>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-${i}" min="1" max="${g.s.maxFloor}" value="${floor}" data-trip="${i}"></label>
         <button class="btn small primary" data-act="tripGo">${t('ui.trips.send')}</button></div>`;
     }).join('');
-    return `<div class="trips">${rows || `<p class="muted">${t('ui.trips.none', { level: EXPEDITION_LEVEL })}</p>`}</div>`;
+    const chosen = this.chosenHunters();
+    const all = chosen.length ? `<div class="trip trip-all"><span class="trip-mid"><b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)}</small></b></span>
+        <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-all" min="1" max="${g.s.maxFloor}" value="${Math.min(g.s.maxFloor, this.tripAllPick ?? this.tripAllFloor())}" data-trip="all"></label>
+        <button class="btn small primary" data-act="tripChosen">${t('ui.trips.send')}</button></div>` : '';
+    return `<div class="trips">${rows || `<p class="muted">${t('ui.trips.none', { level: EXPEDITION_LEVEL })}</p>`}${all}</div>`;
   }
 
   private heartHtml(): string {
@@ -4275,6 +4322,7 @@ export class Ui {
       this.openModal('trips');
     }
     else if (id === 'heart') this.openModal('heart');
+    else if (id === 'shrine') this.openModal('abyss');
     else if (id.startsWith('bound:')) {
       this.boundFocus = id.slice(6) as BoundId;
       this.openModal('bound');

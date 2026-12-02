@@ -14,7 +14,7 @@ import { t, type UiKey } from '../i18n/index.ts';
 
 /** A place to use: the stairs, a trader, the expedition ladder, the Heart, a Spirit on offer in the shrine
  *  (`offer:<id>`), one of yours in the Great Hall (`legend:<id>`) or one of the Bound (`bound:<id>`). */
-export type KeepStation = 'stairs' | 'dan' | 'victor' | 'trips' | 'heart' | 'koko' | `offer:${LegendId}` | `legend:${LegendId}` | `bound:${BoundId}`;
+export type KeepStation = 'stairs' | 'dan' | 'victor' | 'trips' | 'heart' | 'koko' | 'shrine' | `offer:${LegendId}` | `legend:${LegendId}` | `bound:${BoundId}`;
 
 /** Floor rectangles (x, y, w, h) for the rooms and the halls between them; the walls grow around them. The first room
  *  is the Heart's. */
@@ -86,6 +86,8 @@ const KOKO_HEART = ['xx.xx', 'xxxxx', '.xxx.', '..x..'];
 /** Seconds a pet lasts (her tail swishing), and how long the little heart floats up for. */
 const PET_TIME = 2.5;
 const HEART_TIME = 1.6;
+/** Seconds between pets while the key or button is held on Koko. */
+const PET_REPEAT = 0.25;
 /** What each station is, where it's used from (cells you stand on), where its label floats, and (spirits, which you
  *  can walk through) the cells of its body that a click picks it by. */
 type Station = { id: KeepStation; label: string; cells: [number, number][]; tag: [number, number]; body?: [number, number][] };
@@ -332,7 +334,14 @@ export class KeepView {
     this.keyed = false;
     const [tx, ty] = this.cellAt(e);
     const station = this.stationAt(tx, ty);
-    if (station) return this.useOrWalk(station);
+    if (station) {
+      // Held on Koko, the petting goes on until you let go.
+      if (station === 'koko') {
+        this.petHeld = true;
+        this.canvas.setPointerCapture(e.pointerId);
+      }
+      return this.useOrWalk(station);
+    }
     this.goal = null;
     this.path = this.route(Math.floor(this.hero.x), Math.floor(this.hero.y), tx, ty);
     this.held = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, at: performance.now(), following: false };
@@ -357,9 +366,15 @@ export class KeepView {
   private onRelease = () => {
     if (this.held?.following) this.path = [];
     this.held = null;
+    this.petHeld = false;
   };
 
+  /** A key or button held on Koko: she's petted again every PET_REPEAT while you're beside her. */
+  petHeld = false;
+  private nextPet = 0;
+
   pet() {
+    this.nextPet = this.time + PET_REPEAT;
     this.game.petKoko();
     this.pettedUntil = this.time + PET_TIME;
     // Pet her again and again and the hearts stack up, each from a little to one side.
@@ -476,6 +491,7 @@ export class KeepView {
         then();
       }
     }
+    if (this.petHeld && this.near === 'koko' && this.time >= this.nextPet) this.pet();
     let vx = keys.x, vy = keys.y;
     // A press held a moment becomes following, like a drag.
     if (this.held && !this.held.following && performance.now() - this.held.at > HOLD_AFTER) this.held.following = true;
@@ -542,7 +558,13 @@ export class KeepView {
     const bound = this.bound().map(({ b, at }) => ({ ...figure(`bound:${b.id}`, boundName(b), at, 2), tag: [at[0], at[1] + 1.3] as [number, number] }));
     const reachable = this.game.s.awakens ? STATIONS : STATIONS.filter((st) => st.id !== 'heart');
     const fixed = [...reachable, ...(this.game.tripsOpen() ? [TRIPS] : [])].map((st): Station => ({ ...st, label: t(st.label) }));
-    return [...fixed, ...offer, ...mine, ...bound];
+    // Every Spirit summoned: a stone in the middle of the shrine, for the Spirits window.
+    const plaque = this.allSummoned() ? [figure('shrine', t('keep.station.shrine'), SPIRITS[1], 1)] : [];
+    return [...fixed, ...offer, ...plaque, ...mine, ...bound];
+  }
+
+  private allSummoned() {
+    return this.game.legendsOwned() >= LEGENDS.length;
   }
 
   /** Your followers in line behind the hero. The line keeps its order (in the save, between visits): a new hero steps
@@ -593,7 +615,7 @@ export class KeepView {
       // Names show when you point at them or stand there. The expedition ladder the first time you see it: named, with
       // what it's for, until you've used it.
       const tip = st.id === 'trips' && !this.game.s.ladderSeen ? t('keep.trips.tip') : undefined;
-      const shown = !!tip || (st.id === 'heart' && this.game.canAwaken()) || this.near === st.id || this.hover === st.id;
+      const shown = !!tip || this.near === st.id || this.hover === st.id;
       return { id: st.id, label: st.label, verb: this.verb(st.id), x: r.left + r.width / 2 + (tx + 0.5 - this.cam.x) * s, y: r.top + r.height / 2 + (ty - this.cam.y) * s, below, shown, tip };
     });
   }
@@ -948,6 +970,29 @@ export class KeepView {
         const fx = rise < 1 ? { dy: (1 - overshoot(rise)) * 1.6, alpha: Math.min(1, rise / 0.6), sy: 0.2 + 0.8 * overshoot(rise), flash: Math.max(0, 1 - rise * 1.6) } : undefined;
         spirit(LEGEND_BY_ID.get(id)!.sprite, SPIRITS[k], k, 2, `offer:${id}`, fx);
       });
+    }
+    // With every Spirit summoned, a stone stands where they were offered.
+    if (this.allSummoned()) {
+      const [x, y] = SPIRITS[1];
+      standing.push({ y: y + 1, draw: () => {
+        shadow(x + 0.5, y + 1, 9);
+        const left = Math.round((x + 0.5) * 16 - 10);
+        const top = Math.round((y + 1) * 16 - 16);
+        if (this.hover === 'shrine' && !this.held) {
+          g.fillStyle = '#fff4d6';
+          g.fillRect(left - 1, top - 1, 22, 18);
+        }
+        g.fillStyle = '#1a1216';
+        g.fillRect(left, top, 20, 16);
+        g.fillStyle = '#5a4a5e';
+        g.fillRect(left + 1, top + 1, 18, 14);
+        g.fillStyle = '#7a6a80';
+        g.fillRect(left + 1, top + 1, 18, 2);
+        g.fillStyle = '#c9a6ff';
+        g.globalAlpha = 0.65 + 0.25 * Math.sin(this.time * 2);
+        for (const [dx, dy, w] of [[4, 5, 12], [3, 8, 14], [5, 11, 10]]) g.fillRect(left + dx, top + dy, w, 1);
+        g.globalAlpha = 1;
+      } });
     }
     // Wisps rising across the shrine.
     standing.push({ y: SHRINE[1] + 1.5, draw: () => {
