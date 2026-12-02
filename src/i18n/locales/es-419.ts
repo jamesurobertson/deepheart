@@ -85,7 +85,7 @@ export default {
     'wiki.basics.first': { one: 'Cada piso necesita {count} baja. Cada quinto piso es un jefe con 30 segundos de tiempo; si te vence, retrocedes un piso para farmear. Haz clic o mantén presionado para atacar, y atrapa a los goblins del tesoro cuando pasen corriendo.', many: 'Cada piso necesita {count} bajas. Cada quinto piso es un jefe con 30 segundos de tiempo; si te vence, retrocedes un piso para farmear. Haz clic o mantén presionado para atacar, y atrapa a los goblins del tesoro cuando pasen corriendo.', other: 'Cada piso necesita {count} bajas. Cada quinto piso es un jefe con 30 segundos de tiempo; si te vence, retrocedes un piso para farmear. Haz clic o mantén presionado para atacar, y atrapa a los goblins del tesoro cuando pasen corriendo.' },
     'wiki.basics.after': 'Puedes ascender desde el piso {floor}. Ascender empieza un descenso nuevo con almas: cada alma que guardas es +10% de daño, o puedes gastarlas en {spirits}. Los jefes más profundos pueden ser campeones que sueltan más almas, y los jefes de zona pasado el piso 100 reparten {heartmarks}.',
     'wiki.settings.numbers.does': 'Cortos (1.23M) o científicos (1.23e15)',
-    'wiki.numbers.lede': 'Los números grandes se acortan con un sufijo. Pasado el último, cambian a notación científica (1.23e99).',
+    'wiki.numbers.lede': 'Los números grandes se acortan con un sufijo. Pasado el último, siguen con aa, ab, ac, etc.',
     'wiki.spirit.cap.wither': '−50%',
     'wiki.spirit.cap.restless': '−75%',
     'wiki.spirit.cap.soulcaller': '100%',

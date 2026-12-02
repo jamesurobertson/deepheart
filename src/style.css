@@ -486,7 +486,7 @@ body.ui-hidden .abilities { right: 0; }
 }
 .badge .glyph { color: #cdb6ff; }
 /* Worth descending now: gold edge and a glow, still light-on-dark so it stays readable. */
-.badge.hot { background: #3a2160; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--gold), 0 0 12px rgba(179, 140, 255, 0.8); animation: hintbob 0.8s ease-in-out infinite; }
+.badge.hot { background: #3a2160; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--gold), 0 0 12px rgba(179, 140, 255, 0.8); }
 
 /* ---------- the shop ---------- */
 
@@ -1146,7 +1146,7 @@ body.compact .cursors { grid-template-columns: repeat(auto-fill, minmax(48px, 1f
 body.compact .cur { width: auto; height: auto; aspect-ratio: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bank-ico, .hint b, .hero-mark, .raid-mark .px, .raid-mark b, .badge.hot { animation: none; }
+  .bank-ico, .hint b, .hero-mark, .raid-mark .px, .raid-mark b { animation: none; }
 }
 
 /* ---------- boss modifiers and the Heart ---------- */
@@ -1207,7 +1207,7 @@ body.compact .tab { min-height: 36px; font-size: 14px; }
 /* Phone dock is a row along the top: badges hang underneath their button so they don't cover the neighbours. */
 body.phone .badge { top: auto; bottom: -11px; right: 50%; transform: translateX(50%); font-size: 13px; padding: 0 3px 1px; white-space: nowrap; z-index: 1; }
 body.phone .badge .glyph { display: none; }
-body.phone .badge.hot, body.phone .badge.new { animation: none; }
+body.phone .badge.new { animation: none; }
 
 /* ---------- stats: where every number comes from ---------- */
 

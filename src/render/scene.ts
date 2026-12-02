@@ -2331,7 +2331,16 @@ export class Scene {
           this.addShake(0.4);
         }
         // Mid-staircase there's no room to run from; just change the room.
-        if (this.cine || this.hold || !this.settings.cinematics) this.setVaultRoom(ev.on);
+        // Off to the Keep, even mid-trip through the portal: the trip stops where it is.
+        if (ev.instant && this.trip) {
+          this.disposeGroup(this.trip.portal);
+          this.trip = null;
+          for (const p of this.party) {
+            p.body.scale.setScalar(1);
+            p.body.position.y = 0;
+          }
+        }
+        if (ev.instant || this.cine || this.hold || !this.settings.cinematics) this.setVaultRoom(ev.on);
         else this.startTrip(ev.on);
         break;
       case 'raidCatch': {

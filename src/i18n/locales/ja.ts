@@ -890,7 +890,7 @@ export default {
 
     'wiki.page.numbers': '数の単位',
     'wiki.page.numbers.summary': '万、億、兆、京、垓。',
-    'wiki.numbers.lede': '大きな数は単位をつけて短く表示されます。最後の単位を超えると指数表記（1.23e99）に切り替わります。',
+    'wiki.numbers.lede': '大きな数は単位をつけて短く表示されます。最後の単位を超えると aa、ab、ac…と続きます。',
     'wiki.numbers.suffix': '単位',
     'wiki.numbers.name': '読み',
     'wiki.numbers.value': '値',

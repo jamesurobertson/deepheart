@@ -897,7 +897,7 @@ export default {
 
     'wiki.page.numbers': '숫자 단위',
     'wiki.page.numbers.summary': '만, 억, 조, 경, 해 등.',
-    'wiki.numbers.lede': '큰 숫자는 단위를 붙여 줄여요. 마지막 단위를 넘으면 과학적 표기(1.23e99)로 바뀌어요.',
+    'wiki.numbers.lede': '큰 숫자는 단위를 붙여 줄여요. 마지막 단위를 넘으면 aa, ab, ac처럼 이어져요.',
     'wiki.numbers.suffix': '단위',
     'wiki.numbers.name': '이름',
     'wiki.numbers.value': '값',

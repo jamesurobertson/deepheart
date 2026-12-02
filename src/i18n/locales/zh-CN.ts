@@ -892,7 +892,7 @@ export default {
 
     'wiki.page.numbers': '数字单位',
     'wiki.page.numbers.summary': '万、亿、兆、京、垓。',
-    'wiki.numbers.lede': '大数字会用单位简写。超过最后一个单位后，改用科学计数法（1.23e99）。',
+    'wiki.numbers.lede': '大数字会用单位简写。超过最后一个单位后，依次用 aa、ab、ac……表示。',
     'wiki.numbers.suffix': '单位',
     'wiki.numbers.name': '名称',
     'wiki.numbers.value': '数值',

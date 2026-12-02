@@ -904,7 +904,7 @@ export default {
 
     'wiki.page.numbers': 'Zahlensuffixe',
     'wiki.page.numbers.summary': 'K, M, B, T, Qa, Qi und der Rest.',
-    'wiki.numbers.lede': 'Große Zahlen werden mit einem Suffix abgekürzt. Nach dem letzten wechseln sie zur wissenschaftlichen Schreibweise (1,23e99).',
+    'wiki.numbers.lede': 'Große Zahlen werden mit einem Suffix abgekürzt. Nach dem letzten geht es mit aa, ab, ac und so weiter.',
     'wiki.numbers.suffix': 'Suffix',
     'wiki.numbers.name': 'Name',
     'wiki.numbers.value': 'Wert',

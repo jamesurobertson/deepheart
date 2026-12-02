@@ -906,7 +906,7 @@ export default {
 
     'wiki.page.numbers': 'Sufijos numéricos',
     'wiki.page.numbers.summary': 'K, M, B, T, Qa, Qi y los demás.',
-    'wiki.numbers.lede': 'Los números grandes se acortan con un sufijo. Pasado el último, cambian a notación científica (1,23e99).',
+    'wiki.numbers.lede': 'Los números grandes se acortan con un sufijo. Pasado el último, siguen con aa, ab, ac, etc.',
     'wiki.numbers.suffix': 'Sufijo',
     'wiki.numbers.name': 'Nombre',
     'wiki.numbers.value': 'Valor',

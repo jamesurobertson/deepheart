@@ -1357,7 +1357,9 @@ export class Ui {
         this.cardsComing++;
         this.hooks.sound(ev.gold ? 'cardgold' : 'card', { vol: 0.9 });
         break;
-      case 'raidEscape': this.toast(t('ui.toast.goblinEscaped'), 'goblin'); break;
+      case 'raidEscape':
+        if (!ev.quiet) this.toast(t('ui.toast.goblinEscaped'), 'goblin');
+        break;
       case 'fever': if (ev.on) this.banner(t('ui.banner.rampage', { mult: fmt(g.feverMult()) }), t('ui.banner.keepAttacking', { mult: fmt(g.rampageNext()?.mult ?? g.feverMult()) }), 'rampage'); break;
       case 'rampage': this.banner(t('ui.banner.rampage', { mult: fmt(ev.click) }), t('ui.banner.fullPower'), `rampage tier${ev.tier}`); break;
       case 'vaultPick': this.showVaultPick(); break;
@@ -1848,7 +1850,7 @@ export class Ui {
     setText(this.el.heartBadge, fmt(bound));
     this.el.heartBadge.classList.toggle('hot', bound > 0 && (!g.s.awakens || bound >= g.s.boundEarned / 4));
     // The Keep opens with your first ascent; from then on it's a button away (and the way back down, while you're there).
-    this.el.keepBtn.hidden = !g.legendsOpen() || g.inVault() || !!g.raid;
+    this.el.keepBtn.hidden = !g.legendsOpen();
     // Up in the Keep it's the way back down: the dungeon's stairs tile instead of the Keep's door.
     const keepText = DEMO ? '' : g.s.inKeep ? t('ui.dungeon') : t('ui.keep');
     if (this.keepBtnText !== keepText) {
@@ -4170,7 +4172,7 @@ export class Ui {
     const g = this.game;
     if (this.keepFading || this.descending) return;
     const up = !g.s.inKeep;
-    if (up && (!g.legendsOpen() || g.inVault() || g.raid)) return;
+    if (up && !g.legendsOpen()) return;
     this.keepFading = true;
     this.closeModal();
     const c = this.el.curtain;

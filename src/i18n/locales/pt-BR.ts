@@ -920,7 +920,7 @@ export default {
 
     'wiki.page.numbers': 'Sufixos numéricos',
     'wiki.page.numbers.summary': 'K, M, B, T, Qa, Qi e o resto.',
-    'wiki.numbers.lede': 'Números grandes são encurtados com um sufixo. Depois do último, passam para notação científica (1,23e99).',
+    'wiki.numbers.lede': 'Números grandes são encurtados com um sufixo. Depois do último, seguem com aa, ab, ac e assim por diante.',
     'wiki.numbers.suffix': 'Sufixo',
     'wiki.numbers.name': 'Nome',
     'wiki.numbers.value': 'Valor',

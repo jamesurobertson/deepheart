@@ -1,15 +1,13 @@
 import Decimal from 'break_infinity.js';
 import { fixed, int, intlLocale, numberWord, numberWords, percent } from '../i18n/index.ts';
 
-let notation: 'short' | 'sci' = 'short';
+let notation: 'short' | 'sci' = 'sci';
 export function setNotation(n: 'short' | 'sci') {
   notation = n;
 }
 
 /** Scientific notation still says K, M, B and T: it takes over past trillions (10¹²). */
 const SCI_FROM_EXPONENT = 12;
-/** Whether this suffix step is used: every named one in short notation, up to trillions in scientific. */
-const suffixed = (tier: number, group: number, named: number) => tier < named && (notation === 'short' || tier * group <= SCI_FROM_EXPONENT);
 
 /** Past this, a Decimal is shown from its own mantissa and exponent rather than converted to a number. */
 const HUGE = 1e300;
@@ -19,42 +17,53 @@ const snap = (n: number) => (Math.abs(n - Math.round(n)) < 1e-6 * Math.max(1, Ma
 
 /** Scientific notation reads the same in every language ("1.23e450"); only the decimal mark is the language's. */
 const sci = (mantissa: number, exponent: number, digits: number) => `${fixed(mantissa, digits)}e${exponent}`;
-const sciOf = (d: Decimal, digits: number) => sci(d.mantissa, d.exponent, digits);
-const sciNumber = (n: number, digits: number) => {
-  const [m, e] = n.toExponential(digits).split('e');
-  return sci(Number(m), Number(e), digits);
-};
 
-/** Human-friendly big number: 1234 -> 1.23K (1.23万 where numbers go by ten thousands), past the suffixes (or trillions, in scientific notation) -> 1.23e99. */
-export function fmt(value: number | Decimal): string {
-  if (value instanceof Decimal) return value.abs().lt(HUGE) ? fmt(snap(value.toNumber())) : (value.lt(0) ? '-' : '') + sciOf(value.abs(), 2);
-  const n = value;
-  if (!Number.isFinite(n)) return '∞';
-  if (n < 0) return '-' + fmt(-n);
-  if (n < 1000) return n < 10 && n % 1 !== 0 ? fixed(Math.floor(n * 10) / 10, 1) : int(Math.floor(n));
-  if (n < 1e6) return int(Math.floor(n));
-  const words = numberWords();
-  const tier = Math.floor(Math.log10(n) / words.group);
-  if (suffixed(tier, words.group, words.short.length)) {
-    const v = n / 10 ** (tier * words.group);
-    return fixed(v, v < 10 ? 2 : v < 100 ? 1 : 0) + words.short[tier];
-  }
-  return sciNumber(n, 2);
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+/** Past the language's last named suffix, steps go on as aa, ab … az, ba … zz, as idle games do. */
+const lettered = (step: number) => (step < LETTERS.length ** 2 ? LETTERS[Math.floor(step / LETTERS.length)] + LETTERS[step % LETTERS.length] : null);
+
+/** A positive number as its leading part and its suffix step: 12.3 and step 2 for 12,300,000 (by thousands). */
+function stepOf(value: number | Decimal, group: number) {
+  const [mantissa, exponent] = value instanceof Decimal ? [value.mantissa, value.exponent] : [value / 10 ** Math.floor(Math.log10(value)), Math.floor(Math.log10(value))];
+  const step = Math.floor(exponent / group);
+  return { lead: mantissa * 10 ** (exponent - step * group), step, mantissa, exponent };
 }
 
-/** Big number with the unit spelled out, for the main counter: "1.234 million". */
-export function fmtLong(value: number | Decimal): { value: string; unit: string } {
-  if (value instanceof Decimal) return value.lt(HUGE) ? fmtLong(snap(value.toNumber())) : { value: sciOf(value, 3), unit: '' };
-  const n = value;
-  if (!Number.isFinite(n)) return { value: '∞', unit: '' };
-  if (n < 1e6) return { value: int(Math.floor(n)), unit: '' };
-  const words = numberWords();
-  const tier = Math.floor(Math.log10(n) / words.group);
-  if (suffixed(tier, words.group, words.long.length)) {
-    const value = n / 10 ** (tier * words.group);
-    return { value: fixed(value, 3), unit: numberWord(tier, value, 3) };
+/** The suffix for this step: named while the language has names, then lettered; none where scientific takes over. */
+function suffixAt(step: number, group: number, named: readonly string[]) {
+  if (notation === 'sci' && step * group > SCI_FROM_EXPONENT) return null;
+  if (step < named.length) return named[step];
+  return lettered(step - named.length);
+}
+
+/** Human-friendly big number: 1234 -> 1.23K (1.23万 where numbers go by ten thousands), past the named suffixes
+ *  1.23aa; in scientific notation, past trillions -> 1.23e99. */
+export function fmt(value: number | Decimal): string {
+  if (value instanceof Decimal && value.abs().lt(HUGE)) return fmt(snap(value.toNumber()));
+  if (value instanceof Decimal ? value.lt(0) : value < 0) return '-' + fmt(value instanceof Decimal ? value.abs() : -value);
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return '∞';
+    if (value < 1000) return value < 10 && value % 1 !== 0 ? fixed(Math.floor(value * 10) / 10, 1) : int(Math.floor(value));
+    if (value < 1e6) return int(Math.floor(value));
   }
-  return { value: sciNumber(n, 3), unit: '' };
+  const words = numberWords();
+  const { lead, step, mantissa, exponent } = stepOf(value, words.group);
+  const suffix = suffixAt(step, words.group, words.short);
+  return suffix === null ? sci(mantissa, exponent, 2) : fixed(lead, lead < 10 ? 2 : lead < 100 ? 1 : 0) + suffix;
+}
+
+/** Big number with the unit spelled out, for the main counter: "1.234 million" (past the named words, its suffix). */
+export function fmtLong(value: number | Decimal): { value: string; unit: string } {
+  if (value instanceof Decimal && value.lt(HUGE)) return fmtLong(snap(value.toNumber()));
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return { value: '∞', unit: '' };
+    if (value < 1e6) return { value: int(Math.floor(value)), unit: '' };
+  }
+  const words = numberWords();
+  const { lead, step, mantissa, exponent } = stepOf(value, words.group);
+  if (step < words.long.length && suffixAt(step, words.group, words.short) !== null) return { value: fixed(lead, 3), unit: numberWord(step, lead, 3) };
+  const suffix = suffixAt(step, words.group, words.short);
+  return suffix === null ? { value: sci(mantissa, exponent, 3), unit: '' } : { value: fixed(lead, 3), unit: suffix };
 }
 
 export function pct(v: number, digits = 0): string {

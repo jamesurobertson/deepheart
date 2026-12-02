@@ -539,7 +539,7 @@ export function newSave(): SaveState {
     floor: 1, maxFloor: 1, bestFloor: 1, bestCleared: 0, floorKills: 0, peakKills: 0, auto: true, revealed: 0,
     bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
     roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, pets: 0, heartTeased: false, dreamSeen: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, dreamCards: [], trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
-    settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'short', buyMode: 1, blood: true, cinematics: true, cursor: 'auto', autoUpg: true, autoHire: false },
+    settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, blood: true, cinematics: true, cursor: 'auto', autoUpg: true, autoHire: false },
   };
 }
 
@@ -602,14 +602,16 @@ export type GameEvent =
   | { t: 'trophy'; id: string }
   | { t: 'raidSpawn'; id: number; from: -1 | 1; rainbow: boolean }
   | { t: 'rampage'; tier: number; click: number }
-  | { t: 'vault'; on: boolean; gold: Decimal }
+  /** instant: left on the way up to the Keep, so the room just changes (no walk out through the portal). */
+  | { t: 'vault'; on: boolean; gold: Decimal; instant?: boolean }
   | { t: 'vaultAll'; gold: Decimal }
   | { t: 'vaultCoin'; id: number; gold: Decimal }
   | { t: 'vaultGoblin'; id: number; gold: Decimal; rainbow: boolean }
   | { t: 'vaultPick' }
   | { t: 'chest'; id: number; gold: Decimal; rainbow: boolean }
   | { t: 'raidCatch'; id: number; reward: RaidReward; amount?: Decimal; buff?: Buff }
-  | { t: 'raidEscape'; id: number }
+  /** quiet: it left because you went up to the Keep, so there's nothing to tell. */
+  | { t: 'raidEscape'; id: number; quiet?: boolean }
   | { t: 'fever'; on: boolean }
   | { t: 'descend'; souls: number }
   | { t: 'split'; id: number; into: [number, number] }
@@ -1336,9 +1338,17 @@ export class Game {
   /** Up to the Keep, the castle above the dungeon: the floor empties, and nothing happens below until you're back. */
   enterKeep() {
     if (DEMO) return false;
-    if (this.s.inKeep || this.vault) return false;
+    if (this.s.inKeep) return false;
+    // Out of a vault on the way (coming back down finds the floor, not the vault).
+    if (this.vault) this.closeVault(true);
     this.bankAllDrops();
-    this.raid = null;
+    // A treasure goblin about gets away (a miss), and the next one comes on the usual clock.
+    if (this.raid) {
+      this.events.push({ t: 'raidEscape', id: this.raid.id, quiet: true });
+      this.raid = null;
+      this.s.missed++;
+      this.scheduleRaid();
+    }
     this.s.inKeep = true;
     this.s.keepSpot = null;
     this.enterFloor(this.s.floor, true);
@@ -1505,7 +1515,7 @@ export class Game {
     return true;
   }
 
-  private closeVault() {
+  private closeVault(instant = false) {
     this.vaultOn = false;
     this.s.buffs = this.s.buffs.filter((b) => b.id !== 'vault');
     this.invalidate();
@@ -1513,7 +1523,7 @@ export class Game {
     this.monsters = this.stash.map((m) => ({ ...m, arrive: m.boss ? 1.5 : 0.7 }));
     this.stash = [];
     this.spawnT = 0.3;
-    this.events.push({ t: 'vault', on: false, gold: this.vault?.gold ?? new Decimal(0) });
+    this.events.push({ t: 'vault', on: false, gold: this.vault?.gold ?? new Decimal(0), instant });
     this.vault = null;
   }
 

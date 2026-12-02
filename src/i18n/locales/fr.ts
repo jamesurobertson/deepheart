@@ -915,7 +915,7 @@ export default {
 
     "wiki.page.numbers": "Suffixes des nombres",
     "wiki.page.numbers.summary": "K, M, B, T, Qa, Qi et les autres.",
-    "wiki.numbers.lede": "Les grands nombres sont abrégés avec un suffixe. Au-delà du dernier, ils passent en notation scientifique (1,23e99).",
+    "wiki.numbers.lede": "Les grands nombres sont abrégés avec un suffixe. Au-delà du dernier, ils continuent avec aa, ab, ac, etc.",
     "wiki.numbers.suffix": "Suffixe",
     "wiki.numbers.name": "Nom",
     "wiki.numbers.value": "Valeur",

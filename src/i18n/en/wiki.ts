@@ -167,7 +167,7 @@ export const WIKI = {
   // Number suffixes
   'wiki.page.numbers': 'Number suffixes',
   'wiki.page.numbers.summary': 'K, M, B, T, Qa, Qi and the rest.',
-  'wiki.numbers.lede': 'Big numbers are shortened with a suffix. Past the last one, they switch to scientific notation (1.23e99).',
+  'wiki.numbers.lede': 'Big numbers are shortened with a suffix. Past the last one, they go on as aa, ab, ac and so on.',
   'wiki.numbers.suffix': 'Suffix',
   'wiki.numbers.name': 'Name',
   'wiki.numbers.value': 'Value',

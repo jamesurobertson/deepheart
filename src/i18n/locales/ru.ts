@@ -1028,7 +1028,7 @@ export default {
 
     'wiki.page.numbers': 'Суффиксы чисел',
     'wiki.page.numbers.summary': 'K, M, B, T, Qa, Qi и остальные.',
-    'wiki.numbers.lede': 'Большие числа сокращаются суффиксом. После последнего суффикса они переходят в научную запись (1,23e99).',
+    'wiki.numbers.lede': 'Большие числа сокращаются суффиксом. После последнего идут aa, ab, ac и так далее.',
     'wiki.numbers.suffix': 'Суффикс',
     'wiki.numbers.name': 'Название',
     'wiki.numbers.value': 'Значение',
