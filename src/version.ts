@@ -1,11 +1,13 @@
 /** The game's version, the same as the desktop release's tag (bump both together). */
-export const GAME_VERSION = '0.13.0';
+export const GAME_VERSION = '0.13.1';
 
-/** A save last played on an earlier minor version (or before saves were stamped): it starts over. Minor versions are
- *  the ones that change the game enough to; patches carry saves on. */
-export function olderVersion(saved: string | undefined) {
+/** The earliest version a save can have been started on and still carry on: the game has changed too much since older ones. */
+const OLDEST_SAVE = '0.10.0';
+
+/** A save started before OLDEST_SAVE (or before saves were stamped): it starts over. */
+export function tooOldSave(saved: string | undefined) {
   if (!saved) return true;
-  const [a, b] = saved.split('.').map(Number);
-  const [x, y] = GAME_VERSION.split('.').map(Number);
-  return a < x || (a === x && b < y);
+  const [major, minor] = saved.split('.').map(Number);
+  const [oldestMajor, oldestMinor] = OLDEST_SAVE.split('.').map(Number);
+  return major < oldestMajor || (major === oldestMajor && minor < oldestMinor);
 }

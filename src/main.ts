@@ -15,7 +15,7 @@ import { CARDS, CORRUPTION, LEGENDS, UPGRADES, lapOf, zoneOf } from './game/data
 import { DEMO, DEMO_LAST_FLOOR } from './demo.ts';
 import { TitleMenu } from './ui/menu.ts';
 import { PlayRecorder } from './record.ts';
-import { olderVersion } from './version.ts';
+import { tooOldSave } from './version.ts';
 import { installCrashScreen } from './crash.ts';
 import { installGamepad } from './ui/gamepad.ts';
 import { isPhone, showComingSoon } from './ui/soon.ts';
@@ -99,8 +99,7 @@ function storedSave(): string | null {
 function load(): SaveState | null {
   try {
     const s = JSON.parse(storedSave() ?? 'null') as SaveState | null;
-    // A save from an earlier minor version starts over.
-    if (s && olderVersion(s.version)) return null;
+    if (s && tooOldSave(s.version)) return null;
     return s?.v === SAVE_VERSION ? s : null;
   } catch {
     return null;
@@ -175,7 +174,7 @@ async function boot() {
     importSave: (text) => {
       try {
         const s = JSON.parse(decodeURIComponent(escape(atob(text)))) as SaveState;
-        if (s?.v !== SAVE_VERSION || !Array.isArray(s.owned)) return false;
+        if (s?.v !== SAVE_VERSION || !Array.isArray(s.owned) || tooOldSave(s.version)) return false;
         resetting = true;
         // (Stamped now, so it wins over the file's older copy on the way back in.)
         s.lastSave = Date.now();
