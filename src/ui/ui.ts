@@ -920,6 +920,7 @@ export class Ui {
           this.renderModal(true);
           this.refreshTip();
           this.flareLegend(id);
+          this.keepView?.cheer(`bound:${id}`);
         } else this.deny(bound);
         return;
       }
@@ -930,6 +931,7 @@ export class Ui {
           this.renderModal(true);
           this.refreshTip();
           this.flareLegend(id);
+          this.keepView?.cheer(`legend:${id}`);
         } else this.deny(old);
         return;
       }

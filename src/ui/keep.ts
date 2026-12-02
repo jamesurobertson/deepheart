@@ -112,6 +112,8 @@ const HOLD_AFTER = 220;
 const WARP = 0.38;
 const RISE = 0.6;
 const STAGGER = 0.14;
+/** Seconds a levelled-up figure's hop and light last. */
+const CHEER = 0.9;
 /** The menu's arrive easing, cubic-bezier(0.2, 1.5, 0.4, 1): a quick rise that overshoots and settles. */
 const overshoot = (progress: number) => 1 + 2.4 * (progress - 1) ** 3 + 1.4 * (progress - 1) ** 2;
 /** The shrine: the Spirits on offer float here as spirits, big, side by side (their feet on these cells). */
@@ -295,6 +297,13 @@ export class KeepView {
   private offerKey: string | null = null;
   private offerOld: LegendId[] = [];
   private offerAt = -99;
+  /** The Spirit or Bound soul just levelled up from its window, and when (on the real clock, as the window's flare is). */
+  private cheered: { id: KeepStation; at: number } | null = null;
+
+  /** Levelled up: it hops in a column of light with a burst of sparks, while its card flares in the window. */
+  cheer(id: KeepStation) {
+    this.cheered = { id, at: performance.now() / 1000 };
+  }
 
   /** The point under a spot on screen, in cells. */
   private pointAt(e: { clientX: number; clientY: number }) {
@@ -789,6 +798,25 @@ export class KeepView {
     };
     // The one thing under the pointer gets a one-pixel outline, so you can see what a click will use.
     const standLit = (id: KeepStation, src: CanvasImageSource, r: Rect, x: number, feet: number, left = false, filter = '') => {
+      const cheer = this.cheered?.id === id ? (performance.now() / 1000 - this.cheered.at) / CHEER : 1;
+      if (cheer < 1) {
+        const fade = 1 - cheer;
+        const beam = g.createLinearGradient(0, feet * 16, 0, (feet - 5) * 16);
+        beam.addColorStop(0, `rgba(226, 210, 255, ${0.75 * fade})`);
+        beam.addColorStop(1, 'rgba(179, 140, 255, 0)');
+        g.fillStyle = beam;
+        g.fillRect(x * 16 - 12, (feet - 5) * 16, 24, 5 * 16);
+        for (let k = 0; k < 14; k++) {
+          const angle = (k / 14) * Math.PI * 2;
+          const reach = 6 + cheer * 26;
+          g.globalAlpha = fade;
+          g.fillStyle = k % 3 === 0 ? '#ffffff' : '#c9a6ff';
+          g.fillRect(Math.round(x * 16 + Math.cos(angle) * reach), Math.round((feet - 1) * 16 + Math.sin(angle) * reach * 0.7 - cheer * 10), 2, 2);
+        }
+        g.globalAlpha = 1;
+        feet -= Math.sin(Math.min(1, cheer * 2.2) * Math.PI) * 0.45;
+        filter = `${filter} brightness(${1 + fade * 0.9})`.trim();
+      }
       if (this.hover === id && !this.held) {
         const shape = this.flat(src, r, '#fff4d6');
         const box = { x: 0, y: 0, w: r.w, h: r.h } as Rect;
