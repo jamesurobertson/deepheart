@@ -440,6 +440,7 @@ export default {
     'ui.settings.notation': '数字显示',
     'ui.settings.cursor': '指针',
     'ui.settings.wiki': '百科',
+    'ui.settings.version': '版本',
     'ui.settings.export': '复制存档代码',
     'ui.settings.import': '读取存档代码',
     'ui.settings.paste': '在此粘贴存档代码来读取',

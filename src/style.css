@@ -918,6 +918,7 @@ body.pad-on .opt:focus, body.pad-on .opt:focus-within { box-shadow: inset 0 0 0 
 .opt-v b { min-width: 76px; font-weight: 400; text-align: center; color: var(--gold-hi); }
 .opt.off .opt-v b { color: var(--dim); }
 .opt-go .opt-v i { color: var(--gold); }
+.opt.opt-info { pointer-events: none; }
 .opt-vol input[type=range] { width: 180px; accent-color: var(--gold); }
 .opt-vol .opt-v b { min-width: 52px; text-align: right; }
 .opt.danger { color: #ff8a8a; }

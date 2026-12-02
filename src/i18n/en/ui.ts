@@ -422,6 +422,7 @@ export const UI = {
   'ui.settings.notation': 'Numbers',
   'ui.settings.cursor': 'Cursor',
   'ui.settings.wiki': 'Wiki',
+  'ui.settings.version': 'Version',
   'ui.settings.export': 'Copy save code',
   'ui.settings.import': 'Load save code',
   'ui.settings.paste': 'Paste a save code here to load it',

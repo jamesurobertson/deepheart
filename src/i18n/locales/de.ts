@@ -451,6 +451,7 @@ export default {
     'ui.settings.notation': 'Zahlen',
     'ui.settings.cursor': 'Cursor',
     'ui.settings.wiki': 'Wiki',
+    'ui.settings.version': 'Version',
     'ui.settings.export': 'Code kopieren',
     'ui.settings.import': 'Code laden',
     'ui.settings.paste': 'Füge hier einen Spielstand-Code ein, um ihn zu laden',

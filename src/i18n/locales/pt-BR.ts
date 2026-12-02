@@ -466,6 +466,7 @@ export default {
     'ui.settings.notation': 'Números',
     'ui.settings.cursor': 'Cursor',
     'ui.settings.wiki': 'Wiki',
+    'ui.settings.version': 'Versão',
     'ui.settings.export': 'Copiar código do save',
     'ui.settings.import': 'Carregar código do save',
     'ui.settings.paste': 'Cole um código de save aqui para carregá-lo',

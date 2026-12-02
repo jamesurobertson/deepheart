@@ -444,6 +444,7 @@ export default {
     'ui.settings.notation': '숫자 표기',
     'ui.settings.cursor': '커서',
     'ui.settings.wiki': '위키',
+    'ui.settings.version': '버전',
     'ui.settings.export': '저장 코드 복사',
     'ui.settings.import': '저장 코드 불러오기',
     'ui.settings.paste': '불러올 저장 코드를 여기에 붙여 넣으세요',

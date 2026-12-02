@@ -440,6 +440,7 @@ export default {
     'ui.settings.notation': '数値表記',
     'ui.settings.cursor': 'カーソル',
     'ui.settings.wiki': 'Wiki',
+    'ui.settings.version': 'バージョン',
     'ui.settings.export': 'セーブコードをコピー',
     'ui.settings.import': 'セーブコードを読み込む',
     'ui.settings.paste': 'ここにセーブコードを貼り付けて読み込みます',

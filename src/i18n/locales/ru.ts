@@ -498,6 +498,7 @@ export default {
     'ui.settings.notation': 'Числа',
     'ui.settings.cursor': 'Курсор',
     'ui.settings.wiki': 'Вики',
+    'ui.settings.version': 'Версия',
     'ui.settings.export': 'Скопировать код',
     'ui.settings.import': 'Загрузить код',
     'ui.settings.paste': 'Вставьте сюда код сохранения, чтобы загрузить его',

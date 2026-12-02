@@ -17,6 +17,7 @@ import { DEMO, DEMO_COMPANIONS, STEAM_URL, WIKI_URL } from '../demo.ts';
 import { decimal, fixed, int, list, localeCode, percent, PSEUDO, t, type Params, type UiKey } from '../i18n/index.ts';
 import { automaticLanguage, chosenLanguage, SHIPPED } from '../i18n/boot.ts';
 import { nativeName } from '../i18n/detect.ts';
+import { GAME_VERSION } from '../version.ts';
 
 export interface UiHooks {
   sound: (name: SfxName, o?: { vol?: number; rate?: number; jitter?: number }) => void;
@@ -3693,7 +3694,8 @@ export class Ui {
     } else if (this.setTab === 'game') {
       rows = `<button class="opt opt-go" data-open="language"><span>${t('system.language')}</span><span class="opt-v"><b>${nativeName(localeCode() === PSEUDO ? 'en' : localeCode())}</b><i>▶</i></span></button>`
         + go(t('ui.keys.title'), 'data-open="keys"') + (DEMO ? '' : `<a class="opt opt-go" href="${WIKI_URL}" target="_blank" rel="noopener"><span>${t('ui.settings.wiki')}</span><span class="opt-v"><i>▶</i></span></a>`)
-        + (document.body.classList.contains('at-menu') ? '' : go(t('ui.mainMenu'), 'data-act="mainMenu"'));
+        + (document.body.classList.contains('at-menu') ? '' : go(t('ui.mainMenu'), 'data-act="mainMenu"'))
+        + `<div class="opt opt-info"><span>${t('ui.settings.version')}</span><span class="opt-v"><b>${GAME_VERSION}</b></span></div>`;
     } else {
       rows = go(t('ui.settings.export'), 'data-act="export"') + go(t('ui.settings.import'), 'data-act="import"')
         + `<textarea spellcheck="false" placeholder="${t('ui.settings.paste')}"></textarea>`
