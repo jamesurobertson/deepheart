@@ -502,6 +502,7 @@ export class Ui {
     // The dock grows as buttons unlock (the Room one appears after the first awakening): keep the ticker clear of it.
     new ResizeObserver(() => this.layout()).observe(this.root.querySelector('.dock')!);
     setNotation(game.s.settings.notation);
+    if (game.s.settings.hideUi) this.setUiHidden(true);
     this.nextNews();
   }
 
@@ -549,6 +550,10 @@ export class Ui {
   private setUiHidden(on: boolean) {
     if (on === this.uiHidden) return;
     this.uiHidden = on;
+    if (this.game.s.settings.hideUi !== on) {
+      this.game.s.settings.hideUi = on;
+      this.hooks.settings();
+    }
     document.body.classList.toggle('ui-hidden', on);
     if (!on) document.body.classList.remove('peek-shop', 'peek-dock');
     this.root.querySelector<HTMLElement>('.ui-back')!.hidden = !on;
@@ -1095,6 +1100,10 @@ export class Ui {
       case 'cinematics':
         s[act] = !s[act];
         this.hooks.settings();
+        this.renderModal();
+        break;
+      case 'hideUi':
+        this.setUiHidden(!this.uiHidden);
         this.renderModal();
         break;
       case 'notation':
@@ -3436,7 +3445,7 @@ export class Ui {
     if (this.setTab === 'sound') rows = onOff('sound', !s.muted, t('ui.settings.sound')) + onOff('music', s.music, t('ui.settings.music')) + volume('sfxVol', t('ui.settings.sfxVol')) + volume('musicVol', t('ui.settings.musicVol'));
     else if (this.setTab === 'display') {
       rows = onOff('particles', s.particles, t('ui.settings.particles')) + onOff('calm', s.calm, t('ui.settings.calm')) + onOff('shake', s.shake, t('ui.settings.shake'))
-        + onOff('numbers', s.numbers, t('ui.settings.numbers')) + onOff('blood', s.blood, t('ui.settings.blood')) + onOff('cinematics', s.cinematics, t('ui.settings.cinematics'))
+        + onOff('numbers', s.numbers, t('ui.settings.numbers')) + onOff('blood', s.blood, t('ui.settings.blood')) + onOff('cinematics', s.cinematics, t('ui.settings.cinematics')) + onOff('hideUi', this.uiHidden, t('ui.keys.hide'))
         + pick('notation', t('ui.settings.notation'), fmt(1.23e15));
     } else if (this.setTab === 'cursor') {
       return `<div class="set"><h3>${t('ui.settings.cursor')} <span class="muted">${CURSORS.filter((c) => this.cursorOpen(c.id)).length} / ${CURSORS.length}</span></h3>

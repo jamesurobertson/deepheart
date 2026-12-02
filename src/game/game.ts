@@ -267,6 +267,8 @@ export interface Settings {
   blood: boolean;
   /** Staircase interlude between zones. */
   cinematics: boolean;
+  /** The party panel, dock and floor map put away (H). */
+  hideUi: boolean;
   /** Cursor skin id (see CURSORS). */
   cursor: string;
   /** Auto-buy: rebuy upgrades you've bought before. */
@@ -539,7 +541,7 @@ export function newSave(): SaveState {
     floor: 1, maxFloor: 1, bestFloor: 1, bestCleared: 0, floorKills: 0, peakKills: 0, auto: true, revealed: 0,
     bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
     roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, pets: 0, heartTeased: false, dreamSeen: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, dreamCards: [], trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
-    settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, blood: true, cinematics: true, cursor: 'auto', autoUpg: true, autoHire: false },
+    settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, blood: true, cinematics: true, hideUi: false, cursor: 'auto', autoUpg: true, autoHire: false },
   };
 }
 
