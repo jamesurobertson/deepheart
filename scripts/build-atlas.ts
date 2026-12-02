@@ -1,7 +1,7 @@
 /**
  * Packs every sprite the game uses into one sheet: the 0x72 DungeonTileset II atlas plus
  * the CC0 add-on packs in assets-src (zone tilesets, Enchanted Forest and CR+ creatures, the Sewers, DevWizard's spells,
- * Superdark's Samurai and Fantasy RPG characters, RancidMilk's Homage).
+ * Superdark's Samurai and Fantasy RPG characters, RancidMilk's Homage), and the candles drawn in src/ui/candle-art.ts.
  *
  *   node scripts/build-atlas.ts
  *
@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Image, readPng, writePng } from './png.ts';
+import { CANDLE_SHAPES, candleSprite, eachPixel } from '../src/ui/candle-art.ts';
 
 /** Tight box around the opaque pixels of a region (from `alpha` up). */
 function bbox(img: Image, x0 = 0, y0 = 0, w = img.w, h = img.h, alpha = 1) {
@@ -229,6 +230,23 @@ const byNumber = (a: string, b: string) => Number(a.match(/(\d+)\.png$/)![1]) - 
   character('rm_dracula', [['idle', strip('DraculaIdle.png')], ['run', strip('DraculaRun.png')]]);
   character('rm_zombie', [['idle', strip('ZombieIdle1.png')], ['run', strip('ZombieRun.png')]]);
   character('rm_rocker', [['idle', strip('TShirtDudeIdle.png')], ['run', strip('TShirtDudeRun.png')]]);
+}
+
+// The candles, drawn in code (src/ui/candle-art.ts): `candle_<size>_anim_f*` and `candle_black_<size>_anim_f*` per
+// size, and `candle_anim_f*` / `candle_black_anim_f*` of no size.
+{
+  const variants = [undefined, ...CANDLE_SHAPES.keys()].flatMap((size) => [false, true].map((black) => ({ size, black })));
+  const sheet: Image = { w: 16 * 3, h: 16 * variants.length, data: new Uint8Array(16 * 3 * 16 * variants.length * 4) };
+  variants.forEach(({ size, black }, row) => {
+    for (let frame = 0; frame < 3; frame++) {
+      eachPixel(candleSprite(black, size, frame), (x, y, color) => {
+        const i = ((row * 16 + y) * sheet.w + frame * 16 + x) * 4;
+        sheet.data.set([1, 3, 5].map((k) => parseInt(color.slice(k, k + 2), 16)), i);
+        sheet.data[i + 3] = 255;
+      });
+      add(`candle${black ? '_black' : ''}${size === undefined ? '' : `_${size}`}_anim_f${frame}`, sheet, frame * 16, row * 16);
+    }
+  });
 }
 
 // ---------- pack ----------

@@ -388,6 +388,21 @@ async function boot() {
       skips.appendChild(hourButton);
     });
     document.body.appendChild(skips);
+    // A hundred of every candle, topped up each load, and dev candles in minutes (Shift: black).
+    game.s.satchelOpen = true;
+    for (const held of [game.s.candles.plain, game.s.candles.black]) held.forEach((n, size) => (held[size] = Math.max(n, 100)));
+    const candles = document.createElement('div');
+    candles.style.cssText = 'position:fixed;left:12px;top:204px;z-index:50;display:flex;gap:4px';
+    for (const minutes of [5, 10, 15, 30]) {
+      const candleButton = document.createElement('button');
+      candleButton.textContent = `🕯 ${minutes}m`;
+      candleButton.title = `Burn a ${minutes}-minute candle (Shift: black)`;
+      candleButton.style.cssText = look;
+      candleButton.addEventListener('pointerdown', (e) => e.stopPropagation());
+      candleButton.addEventListener('click', (e) => ui.devBurn(minutes, e.shiftKey));
+      candles.appendChild(candleButton);
+    }
+    document.body.appendChild(candles);
     // i18n-ignore-end
     addEventListener('keydown', (e) => {
       if (e.repeat || (e.target as HTMLElement).closest('input, textarea')) return;
@@ -489,7 +504,7 @@ async function boot() {
     // A long gap while visible means the computer slept.
     if (gap > OFFLINE_AFTER) return catchUp(gap);
     // The zone interlude pauses the fight (nothing is lost; it just waits). The end of the demo stops it for good.
-    if (scene.busy || game.demoOver() || atMenu) return game.passTime(gap);
+    if (scene.busy || ui.burning || game.demoOver() || atMenu) return game.passTime(gap);
     acc += gap * SPEED * (freeze > 0 ? 0.1 : 1) * timeScale;
     while (acc >= STEP) {
       game.update(STEP);

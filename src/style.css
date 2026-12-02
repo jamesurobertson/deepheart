@@ -1580,7 +1580,7 @@ body.card-up .keep-labels { visibility: hidden; }
 .tr-side.his { display: grid; justify-items: center; text-align: center; }
 .tr-slots { display: grid; grid-template-columns: repeat(5, 52px); gap: 6px; }
 .tr-slot { height: 80px; box-shadow: inset 0 0 0 2px #4a3a40; background: rgba(0, 0, 0, 0.2); }
-.tr-swap { align-self: center; font: 400 28px/1 'Jersey 10'; color: var(--gold-hi); }
+.tr-swap { align-self: center; display: grid; color: var(--gold-hi); }
 .tr-card { position: relative; display: block; width: 52px; padding: 0; background: none; border: 0; cursor: pointer; }
 .tr-card:hover:not(:disabled) .mcard { box-shadow: 0 0 0 2px var(--gold-hi), inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
 .tr-card:disabled { opacity: 0.45; }
@@ -1878,24 +1878,66 @@ body.soon-page #stage, body.soon-page #ui { display: none; }
 
 /* ---------- satchel: candles to burn ---------- */
 
-.satchel { display: grid; gap: 10px; }
-/* An inventory: dark sunken cells in a tight grid, a stack's count in its corner. */
-.sat-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; padding: 4px; background: #0e090b; box-shadow: inset 0 0 0 2px #2d2224; }
-.sat-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; background: #1a1215; box-shadow: inset 0 0 0 1px #2a1f22, inset 0 2px 0 rgba(0, 0, 0, 0.5); }
-.sat-cell.item { cursor: pointer; background: radial-gradient(circle at 50% 45%, var(--glow, rgba(255, 180, 90, 0.14)), transparent 70%), #1d1417; }
-.sat-cell.item.black { background-color: #1a1320; }
-.sat-cell.item:hover { box-shadow: inset 0 0 0 2px #6a5040; }
-.sat-cell.item.on { box-shadow: inset 0 0 0 2px var(--gold); }
-.sat-cell .sat-h { position: absolute; left: 3px; top: 2px; font: 400 13px/1 'Jersey 10'; font-style: normal; color: var(--dim); text-shadow: var(--shadow); }
-.sat-cell.black .sat-h { color: #c9a6ff; }
-.sat-cell .sat-n { position: absolute; right: 3px; bottom: 1px; font: 400 16px/1 'Jersey 10'; font-style: normal; color: #fff; text-shadow: var(--shadow); }
-.sat-bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 8px 10px; min-height: 48px; border: 6px solid transparent; border-image: var(--f-gold) 2 fill / 6px stretch; }
-.sat-bar > b { flex: 1; font: 700 15px/1.1 var(--f-text); color: var(--text); }
+/* A sprite's frames stacked, shown in turn: a flame's flicker (0, 1, 0, 2, 1, 0), started out of step by --flick. */
+.px-flick { display: inline-grid; flex: none; }
+.px-flick > .px { grid-area: 1 / 1; animation: 0.9s step-end var(--flick, 0s) infinite; }
+.px-flick > .px:nth-child(1) { animation-name: flick-a; }
+.px-flick > .px:nth-child(2) { animation-name: flick-b; }
+.px-flick > .px:nth-child(3) { animation-name: flick-c; }
+@keyframes flick-a { 0%, 33.33%, 83.33%, 100% { opacity: 1; } 16.67%, 50% { opacity: 0; } }
+@keyframes flick-b { 0%, 33.33%, 83.33%, 100% { opacity: 0; } 16.67%, 66.67% { opacity: 1; } }
+@keyframes flick-c { 0%, 66.67%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .px-flick > .px { animation: none; } .px-flick > .px + .px { opacity: 0; } }
+
+.satchel { display: grid; gap: 8px; }
+/* An inventory: a sunken tray of slots, a stack's hours in its rarity's color and its count in the corners. */
+.sat-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; padding: 6px; background: #0b0709; box-shadow: inset 0 0 0 2px #2d2224, inset 0 0 22px rgba(0, 0, 0, 0.9); }
+.sat-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; background: #151012;
+  box-shadow: inset 0 2px 0 #060304, inset 2px 0 0 #0c0809, inset 0 -1px 0 #2a2023, inset -1px 0 0 #211a1c; }
+.sat-cell.item { cursor: pointer; background: radial-gradient(ellipse 58% 52% at 50% 46%, rgba(var(--light), 0.2), rgba(var(--light), 0.05) 60%, transparent 75%), #1b1417;
+  box-shadow: inset 0 2px 0 #060304, inset 0 -2px 0 color-mix(in srgb, var(--rarity) 40%, #1b1417), inset 0 0 0 1px #2e2427; transition: background-color 0.12s; }
+.sat-cell.item.black { background-color: #17111c; }
+.sat-cell.item:hover { background-color: #261c20; box-shadow: inset 0 2px 0 #060304, inset 0 0 0 2px color-mix(in srgb, var(--rarity) 55%, #5a4640); }
+.sat-cell.item:hover .g-candle { translate: 0 -2px; }
+.sat-cell.item.on { background-color: #2a1f16; box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 14px rgba(255, 200, 90, 0.25), 0 0 10px rgba(255, 190, 70, 0.25); }
+.sat-cell .g-candle { transition: translate 0.12s; }
+.sat-cell.item[draggable] { cursor: grab; }
+.sat-cell.item.dragging { opacity: 0.35; }
+.sat-cell.drop { background-color: #2a2018; box-shadow: inset 0 0 0 2px var(--gold-hi); }
+.sat-cell .sat-h { position: absolute; left: 4px; top: 3px; font: 400 14px/1 'Jersey 10'; font-style: normal; color: var(--rarity); text-shadow: var(--shadow); }
+.sat-cell .sat-n { position: absolute; right: 4px; bottom: 2px; font: 400 18px/1 'Jersey 10'; font-style: normal; color: #fff4ea; text-shadow: var(--outline, var(--shadow)); }
+.sat-bar { display: flex; align-items: center; gap: 12px; padding: 6px 10px; min-height: 52px; border: 6px solid transparent; border-image: var(--f-gold) 2 fill / 6px stretch; }
+.sat-bar > b { flex: 1; display: flex; align-items: center; gap: 10px; font: 700 15px/1.1 var(--f-text); color: var(--text); }
 .sat-bar .muted { margin: 0; }
 .sat-count { display: inline-flex; align-items: center; gap: 8px; }
 .sat-count b { min-width: 2ch; text-align: center; font: 400 22px/1 'Jersey 10'; color: var(--gold-hi); }
-.tr-candle { display: grid; place-items: center; gap: 6px; min-height: 96px; }
-.tr-back.tr-candle .glyph { opacity: 0.35; }
-.tr-candles { display: grid; grid-template-columns: repeat(3, 48px); gap: 2px; padding: 3px; background: #0e090b; box-shadow: inset 0 0 0 2px #2d2224; }
-.tr-back.tr-candle b { font: 400 22px/1 'Jersey 10'; color: var(--dim); }
+@media (max-width: 560px) { .sat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .tab .g-candle { vertical-align: -3px; }
+
+/* A candle trade: his side is a face-down candle until the cards go in, then the stacks it gave, popping out one by one. */
+.tr-candle { display: grid; place-items: center; gap: 4px; min-height: 100px; }
+.tr-back.tr-candle .g-candle { opacity: 0.5; filter: grayscale(0.6); }
+.tr-back.tr-candle b { font: 400 22px/1 'Jersey 10'; color: var(--dim); }
+.tr-table:has(.tr-candles) { grid-template-columns: minmax(52px, 1fr) auto auto; }
+/* (Dan's candles take room from your side: your cards wrap rather than run under the arrows.) */
+/* A candle trade's cards stay one row, overlapping like a hand once they don't fit. */
+.tr-slots.fan { display: flex; gap: 0; }
+.tr-slots.fan > .tr-card { flex: 0 1 58px; min-width: 10px; }
+.tr-slots.fan > .tr-card > .mcard { width: 52px; }
+.tr-slots.fan > .tr-slot, .tr-slots.fan > .tr-card:last-of-type { flex: 0 0 52px; }
+.tr-slots.fan .tr-n { right: auto; left: -4px; z-index: 1; }
+.tr-table.dealing .tr-slot { visibility: hidden; }
+.tr-candles { display: grid; grid-template-columns: repeat(3, 60px); gap: 3px; padding: 5px; background: #0b0709; box-shadow: inset 0 0 0 2px #2d2224; }
+.tr-candles .sat-cell { cursor: default; overflow: visible; }
+.tr-candles.reveal .sat-cell { animation: tr-candle-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--k) * 0.11s) both; }
+@keyframes tr-candle-pop { 0% { opacity: 0; transform: scale(0.2) rotate(-14deg); filter: brightness(3); } 60% { opacity: 1; filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+.tr-candles .sparks i { background: rgb(var(--light)); box-shadow: 0 0 6px rgb(var(--light)); left: 30px; top: 30px; }
+@media (prefers-reduced-motion: reduce) { .tr-candles.reveal .sat-cell { animation: none; } }
+
+/* A candle burning down, full screen and dark: the scene is a pixel canvas (burn.ts), its name and clock over it. */
+.modal-wrap:has(> .m-burning) { z-index: 35; background: #000; animation: fadein 0.3s; }
+.modal.m-burning { position: fixed; inset: 0; width: auto; max-width: none; max-height: none; padding: 0; overflow: hidden; background: #000; border: 0; box-shadow: none; animation: none; cursor: pointer; }
+.burn { position: absolute; inset: 0; }
+.burn-scene { position: absolute; left: 50%; top: 50%; translate: -50% -50%; image-rendering: pixelated; }
+.m-offline h2 .g-candle { margin-right: 8px; vertical-align: -4px; }
+.m-offline .m-head h2.burned { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; }

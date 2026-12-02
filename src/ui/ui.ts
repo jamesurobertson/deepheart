@@ -3,14 +3,16 @@ import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, m
 import Decimal from 'break_infinity.js';
 import { duration, fmt, setNotation } from '../game/format.ts';
 import { AWAKEN_ON, AWAKEN_TEASE, GOLD_SET_BONUS, SET_BONUS, DAN_GIVES, VICTOR_GIVES, DESCEND_FLOOR, EXPEDITION_LEVEL, MARK_MOVE, MARK_REROLL, TRIP_HOURS, TUNE, buffName, giftVia, isBossFloor, type BankedBy, type Buff, type Game, type GameEvent, type OfflineSummary, CANDLE_HOURS } from '../game/game.ts';
-import { zoneBackdrop, type Drop, type Scene } from '../render/scene.ts';
+import { floorTilesFor, floorTintFor, zoneBackdrop, type Drop, type Scene } from '../render/scene.ts';
 import { KeepView, type KeepStation } from './keep.ts';
 import { CARD_FRAME } from '../render/cards.ts';
 import type { SfxName } from '../audio/sfx.ts';
-import { CANDLE_COLORS, G, cardArt, charFit, keepDoor, uiAtlas, silhouette, spiritForm, sprite, spriteFit, spriteFrames } from './px.ts';
+import { G, candle, cardArt, charFit, keepDoor, uiAtlas, silhouette, spiritForm, sprite, spriteFit, spriteFrames } from './px.ts';
 import { ABILITY_PAD, hover, keyOf, neighbor, padCombo, padFamily, padGlyph, padHooks, padPick } from './gamepad.ts';
 import { skillIcon } from './icons.ts';
 import { kokoSvg } from './koko.ts';
+import { playBurn } from './burn.ts';
+import { candleColors, candleRarity } from './candle-art.ts';
 import { DEMO, DEMO_COMPANIONS, STEAM_URL, WIKI_URL } from '../demo.ts';
 import { decimal, fixed, int, list, localeCode, percent, PSEUDO, t, type Params, type UiKey } from '../i18n/index.ts';
 import { automaticLanguage, chosenLanguage, SHIPPED } from '../i18n/boot.ts';
@@ -57,6 +59,7 @@ const MAX_COINS = 24;
 const TRAIT_SWEEP_MS = 2600;
 /** Cells in the Satchel's grid (it grows if you ever hold more stacks than this). */
 const SATCHEL_CELLS = 40;
+const SATCHEL_ROW = 10;
 /** The most cards one candle trade takes (a candle each). */
 const CANDLE_TRADE_MAX = 20;
 /** How often a rare ticker line is in the running. */
@@ -421,7 +424,7 @@ export class Ui {
         <button class="btn dock-b" data-open="abyss" data-tip="dock:abyss">${G.soul(3)}<span class="dock-souls">${t('ui.dock.ascend')}</span><em class="badge" hidden></em></button>
         <button class="btn dock-b dock-heart" data-open="heart" data-tip="dock:heart" hidden>${G.heart(3)}<span>${t('ui.dock.heart')}</span><em class="badge bound" hidden></em></button>
         <button class="btn dock-b dock-keep" data-act="keep" data-tip="dock:keep" hidden></button>
-        <button class="btn dock-b dock-satchel" data-open="satchel" data-tip="dock:satchel" hidden>${G.candle(3)}<span>${t('ui.dock.satchel')}</span></button>
+        <button class="btn dock-b dock-satchel" data-open="satchel" data-tip="dock:satchel" hidden>${candle(2, false, 0)}<span>${t('ui.dock.satchel')}</span></button>
         <button class="btn dock-b" data-open="stats" data-tip="dock:stats">${G.stats(3)}<span>${t('ui.dock.stats')}</span></button>
         <button class="btn dock-b" data-open="settings" data-tip="dock:settings">${G.menu(3)}<span>${t('ui.dock.options')}</span></button>
         <button class="btn icon mute" data-act="mute" data-tip="dock:mute" hidden></button>
@@ -1007,6 +1010,31 @@ export class Ui {
       if (e.target === this.el.modalWrap || (e.target as HTMLElement).matches('.cardpop')) this.backModal();
     });
 
+    // The Satchel: drag a stack onto another cell to move it there (swapping with what's there).
+    r.addEventListener('dragstart', (e) => {
+      const from = (e.target as HTMLElement).closest<HTMLElement>('.sat-cell.item');
+      if (!from || !e.dataTransfer) return;
+      e.dataTransfer.setData('text/plain', from.dataset.cell!);
+      e.dataTransfer.effectAllowed = 'move';
+      from.classList.add('dragging');
+    });
+    r.addEventListener('dragend', (e) => (e.target as HTMLElement).classList?.remove('dragging'));
+    r.addEventListener('dragover', (e) => {
+      const over = (e.target as HTMLElement).closest<HTMLElement>('.sat-cell');
+      if (!over) return;
+      e.preventDefault();
+      r.querySelectorAll('.sat-cell.drop').forEach((el) => el !== over && el.classList.remove('drop'));
+      over.classList.add('drop');
+    });
+    r.addEventListener('drop', (e) => {
+      const to = (e.target as HTMLElement).closest<HTMLElement>('.sat-cell');
+      const from = e.dataTransfer?.getData('text/plain');
+      if (!to || from === undefined || from === '') return;
+      e.preventDefault();
+      this.game.moveSatchel(Number(from), Number(to.dataset.cell));
+      this.renderModal(true);
+    });
+
     r.addEventListener('input', (e) => {
       const t = e.target as HTMLInputElement;
       if (t.dataset.trip) {
@@ -1202,8 +1230,8 @@ export class Ui {
           this.trade = { side: [], got: null, line: pickLine(TRADER_LINES[who][this.tradeHand().length ? 'hello' : 'short']) };
           this.tradeCandle = null;
         } else {
-          // Auto-fill only uses doubles: never your last copy (gold spares are all doubles already).
-          const pool = () => (this.tradeOffer === 'candle' && who === 'victor' ? this.goldHand() : this.tradeHand().filter((h) => h.n > 1));
+          // Auto-fill only uses doubles: never your last copy.
+          const pool = () => (this.tradeOffer === 'candle' && who === 'victor' ? this.goldHand() : this.tradeHand()).filter((h) => h.n > 1);
           while (this.trade.side.length < this.tradeNeed(who)) {
             const most = pool().sort((a, b) => b.n - a.n)[0];
             if (!most) break;
@@ -1719,7 +1747,7 @@ export class Ui {
   toast(html: string, spr: string, cls = '') {
     const el = document.createElement('div');
     el.className = `toast pnl ${cls}`;
-    const ico = spr.startsWith('candle:') ? G.candle(3, spr.endsWith('b'), parseInt(spr.slice(7), 10)) : spr === 'check' ? G.check() : spr === 'close' ? G.close() : spr === 'soul' ? G.soul(4) : spr === 'koko' ? kokoSvg(32) : spr.startsWith('skill:') ? skillIcon(spr.slice(6) as AbilityId, 33) : spriteFit(spr, 32);
+    const ico = spr.startsWith('candle:') ? candle(2, spr.endsWith('b'), parseInt(spr.slice(7), 10), true) : spr === 'check' ? G.check() : spr === 'close' ? G.close() : spr === 'soul' ? G.soul(4) : spr === 'koko' ? kokoSvg(32) : spr.startsWith('skill:') ? skillIcon(spr.slice(6) as AbilityId, 33) : spriteFit(spr, 32);
     el.innerHTML = `<span class="toast-ico">${ico}</span><span class="toast-t">${html}</span>`;
     this.el.toasts.prepend(el);
     while (this.el.toasts.children.length > 3) this.el.toasts.lastElementChild!.remove();
@@ -2710,7 +2738,7 @@ export class Ui {
     if (kind === 'candle') {
       const size = parseInt(id, 10);
       const black = id.endsWith('b');
-      return `<div class="tt-h">${G.candle(3, black, size)}<b>${this.candleName(size, black)}</b></div><p class="tt-d">${t(black ? 'ui.tip.candle.black' : 'ui.tip.candle.plain', { count: CANDLE_HOURS[size] })}</p>`;
+      return `<div class="tt-h">${candle(2, black, size)}<b>${this.candleName(size, black)}</b></div><p class="tt-d">${t(black ? 'ui.tip.candle.black' : 'ui.tip.candle.plain', { count: CANDLE_HOURS[size] })}</p>`;
     }
     if (kind === 'note') return `<p class="tt-d">${esc(key.slice(5))}</p>`;
     if (!DEMO) {
@@ -2972,6 +3000,8 @@ export class Ui {
 
   /** You close the window (Escape, B, its ✕, a click outside it): back to the one it was opened from, or closed. */
   backModal() {
+    // (A click during a burn skips to what it brought.)
+    if (this.modal === 'burning') return this.burnDone?.();
     if (this.popCard) {
       this.closePop();
       this.hooks.sound('close', { vol: 0.4 });
@@ -3253,8 +3283,8 @@ export class Ui {
 
   /** Which of the trader's offers is on the table: his cards, or a candle for one of yours. */
   private tradeOffer: 'cards' | 'candle' = 'cards';
-  /** The candles a candle trade just gave (a size each). */
-  private tradeCandle: { sizes: number[]; black: boolean } | null = null;
+  /** The candles a candle trade just gave. */
+  private tradeCandle: { candles: { size: number; black: boolean }[]; reveal?: boolean } | null = null;
 
   private openTrade(who: Trader) {
     if (DEMO) return;
@@ -3266,21 +3296,21 @@ export class Ui {
 
   private tradeNeed = (who: Trader) => (this.tradeOffer === 'candle' ? CANDLE_TRADE_MAX : who === 'dan' ? DAN_GIVES : VICTOR_GIVES);
 
-  /** Your spare gold cards (past the first of each color), less the one put down. */
+  /** Your gold cards, less the ones put down. */
   private goldHand() {
     const g = this.game;
     return g.tradeable()
-      .map((c) => ({ c, n: g.spareGold(c.id) - this.trade.side.filter((id) => id === c.id).length }))
+      .map((c) => ({ c, n: g.goldHeld(c.id) - this.trade.side.filter((id) => id === c.id).length }))
       .filter((h) => h.n > 0)
       .sort((a, b) => a.c.zone - b.c.zone || b.n - a.n);
   }
 
   private tradeTabs(who: Trader) {
     const tab = (offer: 'cards' | 'candle', label: string) => `<button class="tab ${this.tradeOffer === offer ? 'on' : ''}" data-act="tradeOffer" data-offer="${offer}">${label}</button>`;
-    return `<nav class="tabs">${tab('cards', t('ui.trade.tabCards'))}${tab('candle', `${G.candle(2, who === 'victor')} ${t('ui.trade.tabCandle')}`)}</nav>`;
+    return `<nav class="tabs">${tab('cards', t('ui.trade.tabCards'))}${tab('candle', `${candle(1, who === 'victor')} ${t('ui.trade.tabCandle')}`)}</nav>`;
   }
 
-  /** A candle for one card: Dan takes a plain one, Victor a spare gold one for a black candle. */
+  /** Candles for cards, one each: Dan takes plain ones, Victor gold ones for black candles. */
   private candleTradeHtml(who: Trader): string {
     const black = who === 'victor';
     const { side, line } = this.trade;
@@ -3296,22 +3326,26 @@ export class Ui {
       const n = side.filter((one) => one === id).length;
       return face(id, `data-take="${id}"`, n > 1 ? `<i class="tr-n">×${n}</i>` : '');
     }).join('') + (full ? '' : '<span class="tr-slot"></span>');
-    // What came, a stack per size, biggest first, as in the Satchel.
-    const bySize = got ? [...new Set(got.sizes)].sort((a, b) => b - a).map((size) => ({ size, n: got.sizes.filter((one) => one === size).length })) : [];
+    // What came, a stack per kind, black first then biggest first, as in the Satchel.
+    const kinds = got ? [...new Set(got.candles.map(({ size, black: dark }) => `${dark ? 1 : 0}:${size}`))].sort().reverse() : [];
+    const stacks = kinds.map((kind) => {
+      const [dark, size] = kind.split(':').map(Number);
+      return { size, black: dark === 1, n: got!.candles.filter((one) => one.size === size && one.black === (dark === 1)).length };
+    });
     const his = got
-      ? `<div class="tr-candles">${bySize.map(({ size, n }) => `<span class="sat-cell item${black ? ' black' : ''}" style="--glow:${CANDLE_COLORS[size].glow}" data-tip="candle:${size}${black ? 'b' : ''}">${G.candle(4, black, size)}<i class="sat-h">${t('ui.satchel.hours', { n: CANDLE_HOURS[size] })}</i>${n > 1 ? `<i class="sat-n">${fmt(n)}</i>` : ''}</span>`).join('')}</div>`
-      : `<div class="tr-back tr-candle">${G.candle(6, black)}${side.length ? `<b>×${fmt(side.length)}</b>` : ''}</div>`;
+      ? `<div class="tr-candles${got.reveal ? ' reveal' : ''}">${stacks.map(({ size, black: dark, n }, k) => this.candleStackHtml(size, dark, n, 'span', 'data-got', { style: `--k:${k}` })).join('')}</div>`
+      : `<div class="tr-back tr-candle">${candle(4, black)}${side.length ? `<b>×${fmt(side.length)}</b>` : ''}</div>`;
     const hand = black ? this.goldHand() : this.tradeHand();
     const cards = hand.length
       ? hand.map((h) => face(h.c.id, `data-put="${h.c.id}"${full ? ' disabled' : ''}`, h.n > 1 ? `<i class="tr-n">×${h.n}</i>` : '')).join('')
-      : `<p class="muted">${t(black ? 'ui.trade.noSpareGold' : 'ui.trade.noCards')}</p>`;
+      : `<p class="muted">${t(black ? 'ui.trade.noGold' : 'ui.trade.noCards')}</p>`;
     const buttons = got
       ? `<button class="btn" data-act="tradeAgain">${t('ui.trade.again')}</button><button class="btn primary" data-act="close">${t('ui.trade.done')}</button>`
       : `<button class="btn" data-act="${side.length ? 'tradeClear' : 'tradeAuto'}">${side.length ? t('ui.trade.clear') : t('ui.trade.autoFill')}</button><button class="btn primary" data-act="tradeGo" ${side.length ? '' : 'disabled'}>${t('ui.trade.go')}</button>`;
     return `<p class="tr-say">${esc(line)}</p>
       <div class="tr-table">
-        <div class="tr-side"><h3>${t('ui.trade.yours')} <span class="muted">${side.length}</span></h3><div class="tr-slots">${slots}</div></div>
-        <span class="tr-swap">⇄</span>
+        <div class="tr-side"><h3>${t('ui.trade.yours')} <span class="muted">${side.length}</span></h3><div class="tr-slots fan">${slots}</div></div>
+        <span class="tr-swap">${G.swap(3)}</span>
         <div class="tr-side his"><h3>${t('ui.trade.his', { name: t(TRADER_NAME[who]) })}</h3>${his}</div>
       </div>
       <h3>${t('ui.trade.yourCards')}</h3>
@@ -3382,7 +3416,7 @@ export class Ui {
     return `<p class="tr-say">${esc(line)}</p>
       <div class="tr-table">
         <div class="tr-side"><h3>${t('ui.trade.yours')} <span class="muted">${side.length} / ${need}</span></h3><div class="tr-slots">${slots}</div></div>
-        <span class="tr-swap">⇄</span>
+        <span class="tr-swap">${G.swap(3)}</span>
         <div class="tr-side his"><h3>${t('ui.trade.his', { name })}</h3>${his}${from}${fresh}</div>
       </div>
       <h3>${t('ui.trade.yourCards')}</h3>
@@ -3394,6 +3428,8 @@ export class Ui {
   private tradePut(who: Trader, id: string) {
     if (this.trade.side.length >= this.tradeNeed(who)) return;
     this.trade.got = null;
+    // (Cards put down after a candle trade start the next one: its candles are in the Satchel already.)
+    this.tradeCandle = null;
     this.trade.side.push(id);
     this.hooks.sound('card', { vol: 0.35, rate: 1.1 + this.trade.side.length * 0.03 });
   }
@@ -3402,36 +3438,45 @@ export class Ui {
    *  a burst (a gold one glittering, a new one stamped New). */
   private tradeGo(who: Trader) {
     const g = this.game;
-    if (this.tradeOffer === 'candle') {
-      const black = who === 'victor';
-      const sizes = this.trade.side.map((id) => g.tradeForCandle(id, black)).filter((size): size is number => size !== null);
-      if (!sizes.length) return;
-      this.hooks.save();
-      this.tradeCandle = { sizes, black };
-      this.trade = { side: [], got: null, line: this.trade.line };
-      this.renderModal();
-      this.hooks.sound('card', { vol: 0.9 });
-      const turned = this.el.modal.querySelector<HTMLElement>('.tr-candles');
-      if (turned) setTimeout(() => this.flare(turned), 100);
-      return;
-    }
-    const got = who === 'dan' ? g.tradeWithDan(this.trade.side) : g.tradeWithVictor(this.trade.side);
-    if (!got) return;
-    this.hooks.save();
     const modal = this.el.modal;
     const back = modal.querySelector<HTMLElement>('.tr-back');
     const cards = [...modal.querySelectorAll<HTMLElement>('.tr-slots .tr-card')];
-    const reveal = () => {
-      this.trade = { side: [], got, line: pickLine(TRADER_LINES[who][got.first ? 'new' : 'dupe']), reveal: true };
-      this.tradeBusy = false;
-      this.renderModal();
-      this.hooks.sound(got.gold ? 'cardgold' : 'card', { vol: 0.9 });
-      if (got.first) setTimeout(() => this.hooks.sound('jackpot', { vol: 0.45 }), 450);
-      const turned = modal.querySelector<HTMLElement>('.tr-got');
-      if (turned) setTimeout(() => this.flare(turned), 300);
-      // (Only this once: later redraws show it face up and still.)
-      setTimeout(() => (this.trade.reveal = false), 1500);
-    };
+    let reveal: () => void;
+    let gold = false;
+    if (this.tradeOffer === 'candle') {
+      const black = who === 'victor';
+      const candles = this.trade.side.map((id) => g.tradeForCandle(id, black)).filter((found): found is { size: number; black: boolean } => found !== null);
+      if (!candles.length) return;
+      this.hooks.save();
+      gold = black;
+      reveal = () => {
+        this.tradeCandle = { candles, reveal: true };
+        this.trade = { side: [], got: null, line: this.trade.line };
+        this.tradeBusy = false;
+        this.renderModal();
+        this.hooks.sound('card', { vol: 0.9 });
+        if (candles.some((one) => one.size >= 4 || one.black)) setTimeout(() => this.hooks.sound('jackpot', { vol: 0.4 }), 450);
+        modal.querySelectorAll<HTMLElement>('.tr-candles .sat-cell').forEach((stack, k) => setTimeout(() => this.flare(stack), 250 + k * 110));
+        // (Only this once: later redraws show them still.)
+        setTimeout(() => this.tradeCandle && (this.tradeCandle.reveal = false), 1500);
+      };
+    } else {
+      const got = who === 'dan' ? g.tradeWithDan(this.trade.side) : g.tradeWithVictor(this.trade.side);
+      if (!got) return;
+      this.hooks.save();
+      gold = got.gold;
+      reveal = () => {
+        this.trade = { side: [], got, line: pickLine(TRADER_LINES[who][got.first ? 'new' : 'dupe']), reveal: true };
+        this.tradeBusy = false;
+        this.renderModal();
+        this.hooks.sound(got.gold ? 'cardgold' : 'card', { vol: 0.9 });
+        if (got.first) setTimeout(() => this.hooks.sound('jackpot', { vol: 0.45 }), 450);
+        const turned = modal.querySelector<HTMLElement>('.tr-got');
+        if (turned) setTimeout(() => this.flare(turned), 300);
+        // (Only this once: later redraws show it face up and still.)
+        setTimeout(() => (this.trade.reveal = false), 1500);
+      };
+    }
     if (!back || !cards.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
     this.tradeBusy = true;
     modal.querySelector('.tr-table')?.classList.add('dealing');
@@ -3447,7 +3492,7 @@ export class Ui {
     const flown = cards.length * 70 + 500;
     setTimeout(() => {
       back.classList.add('shake');
-      if (got.gold) back.classList.add('gold');
+      if (gold) back.classList.add('gold');
       this.hooks.sound('chest', { vol: 0.45 });
     }, flown);
     setTimeout(reveal, flown + 750);
@@ -3845,7 +3890,9 @@ export class Ui {
       ...(DEMO ? [] : [['ui.records.ascents', fmt(s.descents)], ['ui.records.awakenings', fmt(s.awakens)], ['ui.records.boundEarned', fmt(s.boundEarned)]] as [UiKey, string][]), ['ui.records.trophies', `${s.trophies.length} / ${shownTrophies(g).length}`], ['ui.records.cards', fmt(g.cardsFound())],
       ...(DEMO ? [] : [['ui.records.tripsSent', fmt(s.tripsSent)], ['ui.records.kills', fmt(s.tripKills), true], ['ui.records.cards', fmt(s.tripCards), true], ['ui.records.trades', fmt(s.trades)], ['ui.records.pets', fmt(s.pets)]] as [UiKey, string, boolean?][]),
       ['ui.records.runTime', duration(s.runTime)], ['ui.records.active', duration(s.runActive), true], ['ui.records.idle', duration(Math.max(0, s.runTime - s.runActive)), true],
+      ...(s.candleTime ? [['ui.records.candles', duration(s.runCandleTime), true]] as [UiKey, string, boolean][] : []),
       ['ui.records.playTime', duration(s.playTime)], ['ui.records.active', duration(s.activeTime), true], ['ui.records.idle', duration(Math.max(0, s.playTime - s.activeTime)), true],
+      ...(s.candleTime ? [['ui.records.candles', duration(s.candleTime), true]] as [UiKey, string, boolean][] : []),
     ];
     return `<dl class="stats">${rows.map(([label, v, sub]) => `<div${sub ? ' class="rec-sub"' : ''}><dt>${t(label)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   }
@@ -3905,10 +3952,18 @@ export class Ui {
 
   /** The bar under the Expeditions title: everyone picked, their floor and Send (or Pick all), and Call all home. */
   /** The candle picked in the Satchel, and how many to burn at once. */
-  private candlePick: { size: number; black: boolean; count: number } | null = null;
+  private candlePick: { size: number; black: boolean; count: number; devMinutes?: number } | null = null;
 
   private candleName(size: number, black: boolean) {
     return t(black ? 'ui.satchel.blackCandle' : 'ui.satchel.candle', { hours: CANDLE_HOURS[size] });
+  }
+
+  /** A stack of candles in a Satchel cell: the candle (its flame flickering, out of step with its neighbors), its hours
+   *  in its rarity's color, and how many. */
+  private candleStackHtml(size: number, black: boolean, n: number, tag: 'button' | 'span', attrs: string, { on = false, style = '' } = {}) {
+    const look = candleColors(black, size);
+    const flickerDelay = -((size * 7 + (black ? 3 : 0)) % 9) * 0.1;
+    return `<${tag} class="sat-cell item${on ? ' on' : ''}${black ? ' black' : ''}" ${attrs} data-tip="candle:${size}${black ? 'b' : ''}" style="--light:${look.light};--rarity:${candleRarity(size)};--flick:${flickerDelay.toFixed(1)}s;${style}">${candle(3, black, size, true)}<i class="sat-h">${t('ui.satchel.hours', { n: CANDLE_HOURS[size] })}</i>${n > 1 ? `<i class="sat-n">${fmt(n)}</i>` : ''}</${tag}>`;
   }
 
   /** The Satchel as an inventory grid: a stack per candle you hold (black ones first, biggest first), the rest of the
@@ -3916,33 +3971,49 @@ export class Ui {
   private satchelHtml(): string {
     const g = this.game;
     const pick = this.candlePick;
-    const stacks = [true, false].flatMap((black) => CANDLE_HOURS.map((_, size) => ({ size, black, held: (black ? g.s.candles.black : g.s.candles.plain)[size] })).reverse())
-      .filter((stack) => stack.held > 0);
-    const cell = (stack: (typeof stacks)[number] | undefined) => {
-      if (!stack) return '<span class="sat-cell"></span>';
-      const { size, black, held } = stack;
+    const cell = (key: string, at: number) => {
+      if (!key) return `<span class="sat-cell" data-cell="${at}"></span>`;
+      const size = parseInt(key, 10);
+      const black = key.endsWith('b');
+      const held = (black ? g.s.candles.black : g.s.candles.plain)[size];
       const on = pick?.size === size && pick.black === black;
-      return `<button class="sat-cell item${on ? ' on' : ''}${black ? ' black' : ''}" data-act="candlePick" data-size="${size}" data-black="${black ? 1 : 0}" style="--glow:${CANDLE_COLORS[size].glow}" data-tip="candle:${size}${black ? 'b' : ''}">${G.candle(4, black, size)}<i class="sat-h">${t('ui.satchel.hours', { n: CANDLE_HOURS[size] })}</i>${held > 1 ? `<i class="sat-n">${fmt(held)}</i>` : ''}</button>`;
+      return this.candleStackHtml(size, black, held, 'button', `draggable="true" data-cell="${at}" data-act="candlePick" data-size="${size}" data-black="${black ? 1 : 0}"`, { on });
     };
-    const cells = Array.from({ length: Math.max(SATCHEL_CELLS, stacks.length) }, (_, k) => cell(stacks[k])).join('');
+    const cells = g.satchelLayout(SATCHEL_CELLS, SATCHEL_ROW).map(cell).join('');
     const held = pick ? (pick.black ? g.s.candles.black : g.s.candles.plain)[pick.size] : 0;
     // (A candle can run out from under the pick: burned, or a fresh save.)
     if (pick && !held) this.candlePick = null;
     const bar = !pick || !held ? ''
-      : g.s.inKeep || g.inVault() ? `<div class="sat-bar"><p class="muted">${t('ui.satchel.inDungeon')}</p></div>`
-        : `<div class="sat-bar"><b>${this.candleName(pick.size, pick.black)}</b>
+      : g.inVault() ? `<div class="sat-bar"><p class="muted">${t('ui.satchel.inVault')}</p></div>`
+        : `<div class="sat-bar"><b>${candle(2, pick.black, pick.size, true)}${this.candleName(pick.size, pick.black)}</b>
           <span class="sat-count"><button class="btn icon sm" data-act="candleCount" data-step="-1" ${pick.count > 1 ? '' : 'disabled'} aria-label="−">−</button><b>${fmt(pick.count)}</b><button class="btn icon sm" data-act="candleCount" data-step="1" ${pick.count < held ? '' : 'disabled'} aria-label="+">+</button></span>
           <button class="btn primary" data-act="candleBurn">${t('ui.satchel.burn')}</button></div>`;
     return `<div class="satchel"><div class="sat-grid">${cells}</div>${bar}</div>`;
   }
 
-  /** Burn the picked candles: the time passes at once, then what it brought, as after time away. */
+  /** Testing only (the ?quick candle buttons, local only): burn a candle of any length in minutes, none used up. */
+  devBurn(minutes: number, black: boolean) {
+    if (!import.meta.env.DEV || this.burning) return;
+    this.closeModal();
+    this.candlePick = { size: 0, black, count: 1, devMinutes: minutes };
+    this.burnCandle();
+  }
+
+  /** A candle burning down while its time passes: the dungeon waits (main checks this), then what it brought. */
+  burning = false;
+  private burnDone: (() => void) | null = null;
+
+  /** Burn the picked candles: the time passes at once, one candle melts down on screen however many went, then what it
+   *  brought, as after time away. */
   private burnCandle() {
     const pick = this.candlePick;
     if (!pick) return;
-    const o = this.game.burnCandle(pick.size, pick.black, pick.count);
+    const zoneHere = zoneOf(this.game.s.floor);
+    const where = { tiles: floorTilesFor(zoneHere), tint: floorTintFor(zoneHere) };
+    const o = this.game.burnCandle(pick.size, pick.black, pick.count, pick.devMinutes && pick.devMinutes * 60);
     if (!o) return;
     this.candlePick = null;
+    this.burning = true;
     // What the burn fought through isn't played out: only the gold banked lands, and the room is rebuilt where it ended.
     const banked = this.game.events.filter((ev) => ev.t === 'bank');
     this.game.events.length = 0;
@@ -3951,9 +4022,23 @@ export class Ui {
     this.pendingZone = 0;
     this.scene.rebuild(this.game);
     this.rowCache.fill('');
-    this.hooks.sound('descend', { vol: 0.5 });
     this.hooks.save();
-    this.showOffline(o, `${pick.count > 1 ? `${fmt(pick.count)} × ` : ""}${this.candleName(pick.size, pick.black)}`);
+    const name = pick.devMinutes ? `${pick.devMinutes}-minute${pick.black ? ' black' : ''} candle` // i18n-ignore (dev only)
+      : `${pick.count > 1 ? `${fmt(pick.count)} × ` : ''}${this.candleName(pick.size, pick.black)}`;
+    this.modal = 'burning';
+    this.modalBack = null;
+    this.el.modalWrap.hidden = false;
+    this.el.modal.className = 'modal m-burning';
+    this.el.modal.innerHTML = `<div class="burn"><canvas class="burn-scene"></canvas>
+      </div>`;
+    this.hooks.sound('descend', { vol: 0.5 });
+    const burn = playBurn(this.el.modal.querySelector<HTMLCanvasElement>('.burn-scene')!, where, pick.black, pick.size, () => this.burnDone?.());
+    this.burnDone = () => {
+      burn.stop();
+      this.burnDone = null;
+      this.burning = false;
+      this.showOffline(o, `${candle(2, pick.black, pick.size)}${esc(name)}`);
+    };
   }
 
   private tripsBar(): string {
@@ -4607,13 +4692,13 @@ export class Ui {
     this.tripsBackEl = null;
   }
 
-  /** What time away brought (or a candle's burn: `burned` names it). */
+  /** What time away brought (or a candle's burn: `burned` is its heading, the candle and its name). */
   showOffline(o: OfflineSummary, burned?: string) {
     this.modal = 'offline';
     this.el.modalWrap.hidden = false;
     this.el.modal.className = 'modal pnl m-offline';
     const kills = t('ui.offline.monsters', { count: o.kills, n: fmt(o.kills) });
-    this.el.modal.innerHTML = `<header class="m-head"><h2>${burned ?? t('ui.offline.title')}</h2></header>
+    this.el.modal.innerHTML = `<header class="m-head"><h2${burned ? ' class="burned"' : ''}>${burned ?? t('ui.offline.title')}</h2></header>
       <div class="offline">
         <p>${t(burned ? 'ui.satchel.passed' : 'ui.offline.away', { time: duration(o.seconds) })}</p>
         <p>${o.floor ? t('ui.offline.foughtFloor', { kills, floor: fmt(o.floor) }) : t('ui.offline.fought', { kills })}</p>

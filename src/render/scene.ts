@@ -135,6 +135,21 @@ function corrupt(p: Palette, lap: number): Palette {
 }
 
 const backdrops = new Map<number, { url: string; torch: string; fog: string }>();
+/** How a zone's light tints its floor (in the room, the tone mapping brightens it a little more). */
+export function floorTintFor(zone: number): [number, number, number] {
+  const floor = corrupt(PALETTES[zone % PALETTES.length], Math.floor(zone / ZONES.length)).floor;
+  return [floor[0] * 1.15, floor[1] * 1.15, floor[2] * 1.15];
+}
+
+/** A zone's floor tiles, the plain one repeated so it comes up most. */
+export function floorTilesFor(zone: number): string[] {
+  const theme = tilesFor(zone);
+  const pre = theme === 'jungle' || theme === 'tomb' ? `${theme}_` : '';
+  if (theme === 'sewer') return [1, 1, 1, 2, 3].map((i) => `sewer_floor_${i}`);
+  if (theme === 'crypt') return ['floor_1', 'floor_1', ...[1, 5, 9].map((i) => `crypt_floor_${i}`)];
+  return [2, 2, 2, 3, 4].map((i) => (pre ? `${pre}floor_${i}` : `floor_${i - 1}`));
+}
+
 /** A zone's room seen straight on, drawn small from its own tiles and lit with its palette (on a later lap, corrupted):
  *  brick wall with its banners, the floor in front. For showing a card against where it's found. */
 export function zoneBackdrop(atlas: Atlas, zone: number) {
@@ -147,9 +162,7 @@ export function zoneBackdrop(atlas: Atlas, zone: number) {
   const top = atlas.rect(theme === 'sewer' ? 'sewer_wall_top' : pre ? `${pre}wall_top` : 'wall_top_mid');
   const brick = atlas.rect(`${pre}wall_mid`);
   const banner = theme !== 'sewer' && atlas.has(`${pre}wall_banner_${p.banner}`) ? atlas.rect(`${pre}wall_banner_${p.banner}`) : null;
-  const floors = theme === 'sewer' ? [1, 1, 1, 2, 3].map((i) => atlas.rect(`sewer_floor_${i}`))
-    : theme === 'crypt' ? [atlas.rect('floor_1'), atlas.rect('floor_1'), ...[1, 5, 9].map((i) => atlas.rect(`crypt_floor_${i}`))]
-      : [2, 2, 2, 3, 4].map((i) => atlas.rect(pre ? `${pre}floor_${i}` : `floor_${i - 1}`));
+  const floors = floorTilesFor(zone).map((name) => atlas.rect(name));
   const T = 16;
   const cols = 12;
   const c = document.createElement('canvas');
