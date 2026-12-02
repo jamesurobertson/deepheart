@@ -1039,7 +1039,6 @@ export interface News {
 }
 
 export const NEWS: News[] = ([
-  // Hints, before the first awakening, that the dungeon is a dream.
   { id: 'cards', text: 'Every monster down here has a card. Nobody remembers printing them.', when: (s) => !s.awakens, rare: true },
   { id: 'stairs', text: 'The stairs go down. They always go down.', when: (s) => s.floor < 5 },
   { id: 'squire', text: 'Your Squire asks if the dungeon has a bottom. You do not answer.', when: (s) => s.owned[compIndex('squire')] > 0 },

@@ -124,6 +124,14 @@ export const SET_BONUS = 0.25;
 export const GOLD_SET_BONUS = 0.5;
 /** Hours a hunter stays out at most (real time); then it comes home on its own. */
 export const TRIP_HOURS = 24;
+/** Candle sizes: the hours of time each burns through at once. */
+export const CANDLE_HOURS = [1, 2, 4, 8, 24, 72] as const;
+/** How often each size turns up, out of 100. */
+const CANDLE_WEIGHTS = [40, 25, 17, 10, 6, 2];
+/** A hunter finds a candle about once in this many kills (a month or so of one hunter's hunting). */
+const TRIP_CANDLE_ODDS = 100_000_000;
+/** Seconds of game time between a candle's rounds of buying (longer burns take longer steps). */
+const CANDLE_STEP = 60;
 /** Bosses a hunter can kill a second on a boss floor: they come one at a time. */
 const TRIP_BOSS_RATE = 0.5;
 /** Hunters roll their kills for cards this often (ms of the expedition clock). */
@@ -386,12 +394,14 @@ export interface SaveState {
   tripsSent: number;
   tripCards: number;
   tripKills: number;
+  /** Candles you hold, by size (CANDLE_HOURS): plain ones, and black ones that also carry the party deeper. */
+  candles: { plain: number[]; black: number[] };
+  /** You've had a candle: the Satchel is in the dock from then on. */
+  satchelOpen: boolean;
   /** Times you've petted Koko. */
   pets: number;
   /** The Heart has been teased (its button showed up, AWAKEN_TEASE floors before it can wake). */
   heartTeased: boolean;
-  /** Has the first wake-up (the dungeon was a dream) played? */
-  dreamSeen: boolean;
   /** You've beaten a champion boss for souls (until then, the first one you meet is pointed out). */
   soulBossDone: boolean;
   /** Your first Heartmark has been pointed out. */
@@ -409,8 +419,6 @@ export interface SaveState {
   inKeep: boolean;
   /** The square you stand on in the Keep, so a reload puts you back there (cleared each time you come up). */
   keepSpot: [number, number] | null;
-  /** Cards you've got (found, traded or dug up) but not yet seen in the binder, as `id:lap:gold`; they slam in when you look. */
-  dreamCards: string[];
   /** First copies (in that lap's color, gold or not) not yet looked at in the Cards window, as `id:lap:gold`. */
   cardsNew?: string[];
   /** Trades made with the brothers. */
@@ -486,6 +494,8 @@ export interface Expedition {
   /** Kills already rolled for cards, and the cards found so far (handed over when the hunter comes home). */
   rolled?: number;
   found?: { id: string; gold: boolean; kill?: number }[];
+  /** Candles found on the hunt (sizes), handed over when the hunter comes home. */
+  candles?: number[];
 }
 
 /** Every card set: one zone in one color, its monsters, mid-boss and boss (the goblins belong to no set). */
@@ -542,7 +552,7 @@ export function newSave(): SaveState {
     descents: 0, raids: 0, missed: 0, fevers: 0, fervor: 0, buffs: [], raidTimer: 40,
     floor: 1, maxFloor: 1, bestFloor: 1, bestCleared: 0, floorKills: 0, peakKills: 0, auto: true, revealed: 0,
     bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
-    roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, pets: 0, heartTeased: false, dreamSeen: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, dreamCards: [], trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
+    roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, candles: { plain: CANDLE_HOURS.map(() => 0), black: CANDLE_HOURS.map(() => 0) }, satchelOpen: false, pets: 0, heartTeased: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
     settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, blood: true, cinematics: true, hideUi: false, cursor: 'auto', autoUpg: true, autoHire: false },
   };
 }
@@ -629,6 +639,7 @@ export type GameEvent =
   | { t: 'setStart'; floor: number; gold: Decimal }
   /** A hunter found cards out on its trip (kept with it until it's home). */
   | { t: 'tripFind'; comp: number; cards: number; gold: number }
+  | { t: 'candle'; size: number; black: boolean; from: 'vault' | 'trade' | 'trip' }
   /** A hunter fights with the party on its floor (on), or goes back to hunting (off). */
   | { t: 'hunterHere'; comp: number; on: boolean }
   /** `src`: dropped by a monster just killed, on a swept floor (no body to drop from), or by a goblin caught. */
@@ -916,7 +927,6 @@ export class Game {
         delete s.champSlain[was];
       }
       for (const trip of s.expeditions ?? []) for (const found of trip.found ?? []) if (found.id === was) found.id = now;
-      if (s.dreamCards) s.dreamCards = s.dreamCards.map((key) => (key.startsWith(`${was}:`) ? now + key.slice(was.length) : key));
     }
     // Goblin cards used to come in every lap's color; they're plain only now, so later copies move to the plain page.
     for (const id of [GOBLIN_CARD, RAINBOW_CARD]) {
@@ -924,7 +934,6 @@ export class Game {
       if (!card) continue;
       card.n = card.n.map((_, lap) => (lap ? 0 : card.n.reduce((a, b) => a + b, 0)));
       card.gold = card.gold.map((_, lap) => (lap ? 0 : card.gold.reduce((a, b) => a + b, 0)));
-      if (s.dreamCards) s.dreamCards = [...new Set(s.dreamCards.map((key) => (key.startsWith(`${id}:`) ? key.replace(/:\d+:/, ':0:') : key)))];
     }
     // Companion milestone upgrades were renumbered (new levels, no end). The levels both lists share carry over;
     // the old 150/250/300/400 ones are gone.
@@ -1543,6 +1552,7 @@ export class Game {
     this.stash = [];
     this.spawnT = 0.3;
     this.events.push({ t: 'vault', on: false, gold: this.vault?.gold ?? new Decimal(0), instant });
+    if (this.vault && !DEMO) this.giveCandle(this.rollCandle(true), false, 'vault');
     this.vault = null;
   }
 
@@ -2744,6 +2754,7 @@ export class Game {
     const kills = this.tripKills(e);
     const before = this.events.length;
     for (const f of e.found ?? []) this.giveCard(f.id, f.gold, 'trip', e.floor, f.kill);
+    for (const size of e.candles ?? []) this.giveCandle(size, false, 'trip');
     const cards = this.events.slice(before).filter((ev): ev is Extract<GameEvent, { t: 'card' }> => ev.t === 'card');
     this.s.tripCards += cards.length;
     this.s.tripKills += kills;
@@ -2751,6 +2762,122 @@ export class Game {
     this.events.push({ t: 'expedition', comp: i, floor: e.floor, kills, cards: cards.length, gold: cards.filter((c) => c.gold).length });
     this.checkTrophies();
     return true;
+  }
+
+  // ---------- candles ----------
+
+  /** A candle's size, at CANDLE_WEIGHTS' odds; a lucky roll takes the bigger of two. */
+  rollCandle(lucky = false) {
+    const roll = () => {
+      let left = Math.random() * CANDLE_WEIGHTS.reduce((a, b) => a + b, 0);
+      const size = CANDLE_WEIGHTS.findIndex((weight) => (left -= weight) < 0);
+      return size < 0 ? 0 : size;
+    };
+    return lucky ? Math.max(roll(), roll()) : roll();
+  }
+
+  giveCandle(size: number, black: boolean, from: 'vault' | 'trade' | 'trip') {
+    (black ? this.s.candles.black : this.s.candles.plain)[size]++;
+    this.s.satchelOpen = true;
+    this.events.push({ t: 'candle', size, black, from });
+  }
+
+  candlesHeld() {
+    return [...this.s.candles.plain, ...this.s.candles.black].reduce((a, b) => a + b, 0);
+  }
+
+  /** Burn `count` candles of a size: that much time passes at once, as if you'd been away (gold, kills and cards on
+   *  your floor, expeditions and cooldowns), the auto-buyers spending as it goes. A black candle first carries the party
+   *  down floor after floor, as far as it can beat the bosses in time, then farms where it stops. */
+  burnCandle(size: number, black: boolean, count = 1): OfflineSummary | null {
+    const held = black ? this.s.candles.black : this.s.candles.plain;
+    count = Math.min(Math.floor(count), held[size] ?? 0);
+    if (DEMO || count < 1 || this.vault || this.s.inKeep) return null;
+    held[size] -= count;
+    const seconds = CANDLE_HOURS[size] * 3600 * count;
+    const before = this.events.length;
+    const start = { gold: this.s.totalGold, kills: this.s.kills, deepest: this.s.maxFloor };
+    for (const e of this.s.expeditions) if (e.pausedAt === undefined) e.start -= seconds * 1000;
+    if (this.s.lastAttack) this.s.lastAttack -= seconds * 1000;
+    this.bankAllDrops();
+    let left = black ? this.pushDeeper(seconds) : seconds;
+    // (Long burns in bigger steps: a few thousand at most, each with a round of buying.)
+    const step = Math.max(CANDLE_STEP, seconds / 3000);
+    while (left > 0) {
+      const dt = Math.min(step, left);
+      this.applyOffline(dt);
+      this.autoBuyAll();
+      left -= dt;
+    }
+    this.bankAllDrops();
+    const cards = this.events.slice(before).filter((ev): ev is Extract<GameEvent, { t: 'card' }> => ev.t === 'card');
+    return { seconds, gold: this.s.totalGold.minus(start.gold), kills: this.s.kills - start.kills, cards, floor: this.s.maxFloor > start.deepest ? this.s.maxFloor : undefined };
+  }
+
+  /** A black candle's descent: from the deepest floor, clear floor after floor (bosses only if they'd fall before their
+   *  timer), buying between them. Returns the seconds left over, to farm where it stopped. */
+  private pushDeeper(seconds: number) {
+    const s = this.s;
+    let left = seconds;
+    // Away counts as idle, as in applyOffline: the Sleeper works through it.
+    const sleeper = 1 + 0.25 * this.legendLv('sleeper');
+    if (s.floor !== s.maxFloor) this.enterFloor(s.maxFloor, true);
+    s.auto = true;
+    this.downed = 0;
+    for (let guard = 0; left > 0 && guard < 100_000; guard++) {
+      const floor = s.floor;
+      const dps = this.baseDps().times(sleeper);
+      if (dps.lte(0)) break;
+      if (this.bossFloor()) {
+        if (!this.monsters.some((m) => m.boss)) this.spawnBoss();
+        const boss = this.monsters.find((m) => m.boss);
+        if (!boss) break;
+        const took = boss.hp.div(dps).toNumber();
+        // The wall: this boss would outlast its timer. Back a floor, to farm there.
+        if (!(took <= this.bossTimeMax) || took > left) {
+          s.auto = false;
+          this.enterFloor(floor - 1, true);
+          break;
+        }
+        // (A splitting boss takes a few: each half has to die too.)
+        for (let k = 0; k < 8 && s.floor === floor; k++) {
+          const next = this.monsters.find((m) => m.boss);
+          if (next) this.kill(next, 'dps');
+        }
+        left -= took;
+      } else {
+        const remaining = Math.max(0, this.killsNeeded() - s.floorKills);
+        const perSec = Math.min(1 / SPAWN_GAP, dps.div(floorHp(floor).times(TRASH)).toNumber());
+        const took = Math.max(SWEEP_SECONDS, remaining / perSec);
+        if (!(took <= left)) break;
+        if (remaining > 0) this.clearRest();
+        else {
+          this.unlockNext();
+          this.enterFloor(floor + 1, true);
+        }
+        left -= took;
+      }
+      this.autoBuyAll();
+      if (s.floor === floor) break;
+    }
+    this.bankAllDrops();
+    return Math.max(0, left);
+  }
+
+  /** The auto-buyers spend all they can at once (a candle's burn has no ticks to spread it over). */
+  private autoBuyAll() {
+    const settings = this.s.settings;
+    const upgrades = settings.autoUpg && this.autoUpgOpen();
+    const hire = settings.autoHire && this.autoHireOpen();
+    if (!upgrades && !hire) return;
+    this.autoBuying = true;
+    for (let k = 0; k < 20; k++) {
+      const gold = this.s.gold.toString();
+      if (upgrades) this.buyAllUpgs(true);
+      if (hire) this.autoHire();
+      if (this.s.gold.toString() === gold) break;
+    }
+    this.autoBuying = false;
   }
 
   /** Everyone home (an ascent or an awakening). */
@@ -2773,6 +2900,7 @@ export class Game {
       cards++;
       if (isGold) gold++;
     });
+    for (let k = poisson(fresh / TRIP_CANDLE_ODDS); k > 0; k--) (e.candles ??= []).push(this.rollCandle());
     // Said as it happens (not on the way home, where the cards themselves come in).
     if (cards && !quiet) this.events.push({ t: 'tripFind', comp: e.comp, cards, gold });
   }
@@ -2885,7 +3013,6 @@ export class Game {
     const kills = this.s.slain[id] ?? 0;
     if (newColor) this.noteFirstBy(c, lap, gold, kills ? Math.max(1, kill - (kills - this.slainOn(id, lap))) : kill);
     (gold ? c.gold : c.n)[lap]++;
-    this.unseen(id, lap, gold);
     if (newColor) this.markNew(id, lap, gold);
     // (A card can finish a set.)
     this.invalidate();
@@ -2898,25 +3025,11 @@ export class Game {
     if (!fresh.includes(key)) fresh.push(key);
   }
 
-  private unseen(id: string, lap: number, gold: boolean) {
-    const key = `${id}:${lap}:${gold ? 1 : 0}`;
-    if (!this.s.dreamCards.includes(key) && this.s.dreamCards.length < 999) this.s.dreamCards.push(key);
-  }
-
   /** The Cards window opened: these are new to you, and from now on they're not. */
   takeNewCards() {
     const fresh = new Set(this.s.cardsNew ?? []);
     this.s.cardsNew = [];
     return fresh;
-  }
-
-  /** You've looked through the binder: nothing in it is new any more. */
-  seeCards() {
-    this.s.dreamCards = [];
-  }
-
-  wake() {
-    this.s.dreamSeen = true;
   }
 
   /** Which kill of this monster it is (for the goblins, which catch). */
@@ -3004,6 +3117,29 @@ export class Game {
     return this.receive(pool[Math.floor(Math.random() * pool.length)].id, true, 'Victor'); // i18n-ignore: saved as the card's `via`
   }
 
+  /** A candle of a random size for one card: a plain copy to Dan, or a spare gold copy to Victor for a black one. */
+  tradeForCandle(id: string, black: boolean) {
+    if (DEMO || CARD_BY_ID.get(id)?.kind === 'goblin') return null;
+    if (black ? !this.takeSpareGold(id) : !this.takeCards([id])) return null;
+    this.s.trades++;
+    const size = this.rollCandle();
+    this.giveCandle(size, black, 'trade');
+    this.invalidate();
+    return size;
+  }
+
+  /** Gold copies past the first of each color: the ones that can go without a gold color leaving your collection. */
+  spareGold(id: string) {
+    return (this.s.cards[id]?.gold ?? []).reduce((sum, n) => sum + Math.max(0, n - 1), 0);
+  }
+
+  private takeSpareGold(id: string) {
+    const gold = this.s.cards[id]?.gold;
+    if (!gold || this.spareGold(id) < 1) return false;
+    gold[gold.indexOf(Math.max(...gold))]--;
+    return true;
+  }
+
   /** Hand over these copies (an id twice means two copies), taken from whichever color you have most of. */
   private takeCards(give: string[]) {
     const want = new Map<string, number>();
@@ -3048,7 +3184,6 @@ export class Game {
     const newColor = !this.cardFound(id, lap, gold);
     if (newColor) this.noteFirstBy(c, lap, gold, from);
     (gold ? c.gold : c.n)[lap]++;
-    this.unseen(id, lap, gold);
     if (newColor) this.markNew(id, lap, gold);
     // (A card can finish a set.)
     this.invalidate();

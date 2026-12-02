@@ -2461,6 +2461,15 @@ export class Scene {
     this.fx.update(1e4);
   }
 
+  /** Skip the rest of the stairs (a candle burned on the way down): straight into the room, no walk-in. */
+  cutCinematic() {
+    const c = this.cine;
+    if (!c || c.phase === 'end') return;
+    if (c.phase !== 'arrive') this.arrive();
+    this.cine = null;
+    this.fade.visible = false;
+  }
+
   rebuild(game: Game) {
     this.roomSeed = roomSeedOf(game);
     this.collectAllLoot(true);

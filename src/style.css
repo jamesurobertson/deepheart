@@ -1875,3 +1875,27 @@ body.soon-page #stage, body.soon-page #ui { display: none; }
 .lc-nm b { min-width: 0; overflow-wrap: anywhere; }
 /* A card's name in a small box: a long word hyphenates or breaks, and a third line grows the box rather than being cut off. */
 .mc-name { height: auto; min-height: 22px; overflow-wrap: anywhere; hyphens: auto; }
+
+/* ---------- satchel: candles to burn ---------- */
+
+.satchel { display: grid; gap: 10px; }
+/* An inventory: dark sunken cells in a tight grid, a stack's count in its corner. */
+.sat-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; padding: 4px; background: #0e090b; box-shadow: inset 0 0 0 2px #2d2224; }
+.sat-cell { position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; background: #1a1215; box-shadow: inset 0 0 0 1px #2a1f22, inset 0 2px 0 rgba(0, 0, 0, 0.5); }
+.sat-cell.item { cursor: pointer; background: radial-gradient(circle at 50% 45%, var(--glow, rgba(255, 180, 90, 0.14)), transparent 70%), #1d1417; }
+.sat-cell.item.black { background-color: #1a1320; }
+.sat-cell.item:hover { box-shadow: inset 0 0 0 2px #6a5040; }
+.sat-cell.item.on { box-shadow: inset 0 0 0 2px var(--gold); }
+.sat-cell .sat-h { position: absolute; left: 3px; top: 2px; font: 400 13px/1 'Jersey 10'; font-style: normal; color: var(--dim); text-shadow: var(--shadow); }
+.sat-cell.black .sat-h { color: #c9a6ff; }
+.sat-cell .sat-n { position: absolute; right: 3px; bottom: 1px; font: 400 16px/1 'Jersey 10'; font-style: normal; color: #fff; text-shadow: var(--shadow); }
+.sat-bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 8px 10px; min-height: 48px; border: 6px solid transparent; border-image: var(--f-gold) 2 fill / 6px stretch; }
+.sat-bar > b { flex: 1; font: 700 15px/1.1 var(--f-text); color: var(--text); }
+.sat-bar .muted { margin: 0; }
+.sat-count { display: inline-flex; align-items: center; gap: 8px; }
+.sat-count b { min-width: 2ch; text-align: center; font: 400 22px/1 'Jersey 10'; color: var(--gold-hi); }
+.tr-candle { display: grid; place-items: center; gap: 6px; min-height: 96px; }
+.tr-back.tr-candle .glyph { opacity: 0.35; }
+.tr-candles { display: grid; grid-template-columns: repeat(3, 48px); gap: 2px; padding: 3px; background: #0e090b; box-shadow: inset 0 0 0 2px #2d2224; }
+.tr-back.tr-candle b { font: 400 22px/1 'Jersey 10'; color: var(--dim); }
+.tab .g-candle { vertical-align: -3px; }

@@ -318,11 +318,9 @@ async function boot() {
         if (c.gold && rand() < 0.08) gold[first] = 1;
         s.cards[c.id] = { n, gold, at: 1000 + Math.floor(rand() * 90000) };
       }
-      s.dreamCards = Object.keys(s.cards).filter(() => rand() < 0.12).slice(0, 6).map((id) => `${id}:${s.cards[id].n.findIndex((n) => n > 0)}:0`);
       // &cards=0: awaken with an empty binder, as most first awakenings are (Dan gives you your first).
       if (params.get('cards') === '0') {
         s.cards = {};
-        s.dreamCards = [];
       }
       game.invalidate();
       game.goFloor(depth);

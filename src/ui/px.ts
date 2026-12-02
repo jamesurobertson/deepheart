@@ -208,7 +208,30 @@ const glyph = (w: number, h: number, rects: string, cls = '', scale = 2) =>
 
 const r = (x: number, y: number, w = 1, h = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 
+/** A candle size's colors, as loot rarity goes (1h grey, 2h green, 4h blue, 8h purple, 24h orange, 72h red): its wax
+ *  and wax shade, its flame and the flame's core, and the glow behind it in the Satchel. */
+export const CANDLE_COLORS = [
+  { wax: '#d8d0c4', shade: '#a89e90', flame: '#ff9a2a', core: '#ffe08a', glow: 'rgba(255, 200, 140, 0.12)' },
+  { wax: '#6fd06a', shade: '#3f9a46', flame: '#b8ff6a', core: '#f0ffd0', glow: 'rgba(120, 230, 110, 0.18)' },
+  { wax: '#5aa0ff', shade: '#2f63c8', flame: '#8ad8ff', core: '#e6f8ff', glow: 'rgba(90, 160, 255, 0.2)' },
+  { wax: '#b07cff', shade: '#7444c8', flame: '#e2a8ff', core: '#fbefff', glow: 'rgba(176, 124, 255, 0.22)' },
+  { wax: '#ffa040', shade: '#c86418', flame: '#ffd060', core: '#fff6c8', glow: 'rgba(255, 160, 64, 0.24)' },
+  { wax: '#ff5a5a', shade: '#b82a3a', flame: '#ffb0a0', core: '#fff0ea', glow: 'rgba(255, 90, 90, 0.26)' },
+];
+
 export const G = {
+  /** A candle: its size's rarity wax (`size` left out: plain cream), or black wax burning in the size's color. */
+  candle: (scale = 2, black = false, size?: number) => {
+    const fill = (color: string, rects: string) => `<g fill="${color}">${rects}</g>`;
+    const rarity = size === undefined ? null : CANDLE_COLORS[size];
+    const flameColor = rarity?.flame ?? (black ? '#b38cff' : '#ff9a2a');
+    const coreColor = rarity?.core ?? (black ? '#efe4ff' : '#ffe08a');
+    const waxColor = black ? '#3a2c44' : rarity?.wax ?? '#f1e4cc';
+    const shadeColor = black ? '#5e4a6e' : rarity?.shade ?? '#c8b896';
+    const flame = fill(flameColor, r(2, 0) + r(1, 1, 3, 2) + r(2, 3)) + fill(coreColor, r(2, 1, 1, 2));
+    const wax = fill(waxColor, r(1, 4, 3, 5) + r(0, 8)) + fill(shadeColor, r(3, 4, 1, 5));
+    return `<svg class="glyph g-candle" viewBox="0 0 5 9" width="${5 * scale}" height="${9 * scale}" shape-rendering="crispEdges" aria-hidden="true">${flame}${wax}</svg>`;
+  },
   close: () => glyph(7, 7, r(0, 0) + r(6, 0) + r(1, 1) + r(5, 1) + r(2, 2) + r(4, 2) + r(3, 3) + r(2, 4) + r(4, 4) + r(1, 5) + r(5, 5) + r(0, 6) + r(6, 6)),
   menu: (scale = 2) => glyph(7, 7, r(0, 1, 7) + r(0, 3, 7) + r(0, 5, 7), '', scale),
   sound: () => glyph(9, 7, r(0, 2, 2, 3) + r(2, 1, 1, 5) + r(3, 0, 1, 7) + r(5, 2, 1, 3) + r(7, 1, 1, 5)),
