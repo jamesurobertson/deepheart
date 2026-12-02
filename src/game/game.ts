@@ -452,7 +452,9 @@ export interface SaveState {
    *  the kill (for goblins, the catch) that first dropped each. */
   /** Copies by lap; the kill your first one (and first gold one) dropped on, or the brother you traded it from.
    *  `found`: the colors whose every plain copy was traded away (1 each), still in the collection and its sets. */
-  cards: Record<string, { n: number[]; gold: number[]; at?: number; goldAt?: number; via?: string; goldVia?: string; found?: number[] }>;
+  /** Per card: copies by color (lap), plain and gold. at/via: the kill or giver of its very first copy; firstBy/goldFirstBy:
+   *  the same for each color's first copy (the kill counted in that color, or who gave it). */
+  cards: Record<string, { n: number[]; gold: number[]; at?: number; goldAt?: number; via?: string; goldVia?: string; found?: number[]; firstBy?: (number | string | null)[]; goldFirstBy?: (number | string | null)[] }>;
   /** Monsters slain per card id (a swept floor counts the monsters it wipes out). */
   slain: Record<string, number>;
   /** Of those, the ones slain in each later color (by lap; index 0 is unused, plain kills are the rest). */
@@ -2863,6 +2865,9 @@ export class Game {
     const here = Math.min(lapOf(floor), CORRUPTION.length - 1);
     const lap = laps.includes(here) ? here : laps[0];
     const newColor = !this.cardFound(id, lap, gold);
+    // (Kills are counted per color too: a later color's first copy is on that color's kill, not the monster's in all.)
+    const kills = this.s.slain[id] ?? 0;
+    if (newColor) this.noteFirstBy(c, lap, gold, kills ? Math.max(1, kill - (kills - this.slainOn(id, lap))) : kill);
     (gold ? c.gold : c.n)[lap]++;
     this.unseen(id, lap, gold);
     if (newColor) this.markNew(id, lap, gold);
@@ -3011,6 +3016,12 @@ export class Game {
     return this.receive(pool[Math.floor(Math.random() * pool.length)].id, false, giftVia(who));
   }
 
+  /** A color's first copy: the kill it dropped on, or who it came from. */
+  private noteFirstBy(c: SaveState['cards'][string], lap: number, gold: boolean, by: number | string) {
+    const list = gold ? (c.goldFirstBy ??= CORRUPTION.map(() => null)) : (c.firstBy ??= CORRUPTION.map(() => null));
+    list[lap] = by;
+  }
+
   private receive(id: string, gold: boolean, from: string) {
     const c = (this.s.cards[id] ??= { n: CORRUPTION.map(() => 0), gold: CORRUPTION.map(() => 0) });
     const first = gold ? !this.hasGoldCard(id) : !this.cardKnown(id);
@@ -3019,6 +3030,7 @@ export class Game {
     // Later-lap newcomers have no plain copy: they arrive in the first color they come in.
     const lap = Math.min(lapOf(CARD_BY_ID.get(id)!.floor), CORRUPTION.length - 1);
     const newColor = !this.cardFound(id, lap, gold);
+    if (newColor) this.noteFirstBy(c, lap, gold, from);
     (gold ? c.gold : c.n)[lap]++;
     this.unseen(id, lap, gold);
     if (newColor) this.markNew(id, lap, gold);

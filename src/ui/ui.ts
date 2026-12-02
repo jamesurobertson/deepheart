@@ -46,6 +46,8 @@ const ARC_FROM = 3;
  *  PEEK_SLACK). */
 const PEEK_SHOP_AT = 90;
 const PEEK_DOCK_AT = 110;
+/** The same for the floor map in the top-left corner: how near the top (px), anywhere along the map. */
+const PEEK_MAP_AT = 110;
 const PEEK_SLACK = 40;
 
 /** Little colored labels for boss modifiers. */
@@ -522,10 +524,11 @@ export class Ui {
     const body = document.body.classList;
     body.toggle('phone', sheet);
     body.toggle('compact', compact);
-    const shop = this.el.shop.getBoundingClientRect();
+    // Where the panel rests, not where it is mid-slide (H slides it away and back).
+    const shop = this.el.shop;
     // With the interface hidden (H) the party panel is gone, so the fight gets its space.
-    const shopLeft = this.uiHidden ? w : shop.left;
-    const shopTop = this.uiHidden ? h : shop.top;
+    const shopLeft = this.uiHidden ? w : shop.offsetLeft;
+    const shopTop = this.uiHidden ? h : shop.offsetTop;
     // The ability column stands between the fight and the party panel (on a phone it's a row along the bottom instead).
     const column = sheet ? 0 : this.el.abilities.getBoundingClientRect().width;
     const freeW = sheet ? w : shopLeft - column;
@@ -556,14 +559,14 @@ export class Ui {
       this.hooks.settings();
     }
     document.body.classList.toggle('ui-hidden', on);
-    if (!on) document.body.classList.remove('peek-shop', 'peek-dock');
+    if (!on) document.body.classList.remove('peek-shop', 'peek-dock', 'peek-map');
     this.root.querySelector<HTMLElement>('.ui-back')!.hidden = !on;
     this.layout();
     if (!on) this.scene.bringHeroIntoView();
   }
 
-  /** With the interface hidden, the mouse at the right edge brings back the party panel and at the bottom-left the
-   *  dock, each over the fight until the mouse leaves it. */
+  /** With the interface hidden, the mouse near the right edge brings back the party panel, near the bottom the dock and
+   *  near the top-left the floor map, each over the fight until the mouse leaves it. */
   private peek(e: PointerEvent) {
     const body = document.body.classList;
     if (!this.uiHidden || e.pointerType !== 'mouse') return;
@@ -580,8 +583,11 @@ export class Ui {
     // (Its spot when out: sliding away doesn't move its layout box.)
     const dockRight = dock.offsetLeft + dock.offsetWidth + PEEK_SLACK;
     const showDock = x <= dockRight && (y >= innerHeight - PEEK_DOCK_AT || (body.contains('peek-dock') && y >= innerHeight - dock.offsetHeight - 12 - PEEK_SLACK));
+    const map = this.root.querySelector<HTMLElement>('.zone-map')!;
+    const showMap = x <= map.offsetLeft + map.offsetWidth + PEEK_SLACK && (y <= PEEK_MAP_AT || (body.contains('peek-map') && y <= map.offsetTop + map.offsetHeight + PEEK_SLACK));
     body.toggle('peek-shop', showShop);
     body.toggle('peek-dock', showDock && !showShop);
+    body.toggle('peek-map', showMap && !showShop);
   }
 
   /** Portrait sheet: folded (header only), half (default) or full height. */
@@ -2727,6 +2733,10 @@ export class Ui {
     const inCollection = inPanel ? g.cardFound(id, view, goldView) : g.cardKnown(id);
     // When the copy you're looking at was first found: the kill it dropped on, or where it came from.
     const found = (at?: number, via?: string) => (at ? t(card.kind === 'goblin' ? 'ui.card.foundCatch' : 'ui.card.foundKill', { n: fmt(at) }) : via ? this.viaLine(via) : '');
+    const foundBy = (by: number | string | null | undefined) => (typeof by === 'number' ? found(by) : typeof by === 'string' ? found(undefined, by) : '');
+    // Each color keeps its own first find; saves from before that only know the card's very first (the plain color's).
+    const colorFirst = goldView ? (own?.goldFirstBy?.[view] != null ? foundBy(own.goldFirstBy[view]) : found(own?.goldAt, own?.goldVia))
+      : own?.firstBy?.[view] != null ? foundBy(own.firstBy[view]) : view === 0 ? found(own?.at, own?.via) : '';
     const caught = id === 'rainbow-goblin' ? g.s.rainbows : g.s.raids - g.s.rainbows;
     const tally = card.kind === 'goblin' ? { key: 'ui.tip.card.caught' as const, n: caught }
       : goldView ? { key: 'ui.tip.card.champsSlain' as const, n: g.champsSlainOn(id, view) }
@@ -2741,7 +2751,7 @@ export class Ui {
       known: g.cardKnown(id) || g.cardMet(id),
       count,
       gilt: inPanel ? goldView : g.hasGoldCard(id),
-      first: goldView ? found(own?.goldAt, own?.goldVia) : inCollection && (!inPanel || view === 0) ? found(own?.at, own?.via) : '',
+      first: inPanel ? (inCollection ? colorFirst : '') : found(own?.at, own?.via),
       tally,
     };
   }
