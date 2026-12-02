@@ -270,12 +270,13 @@ function bossFig(b: BoundDef, height: number, maxW: number) {
   return `<img class="px" src="${url}" width="${Math.round(f.w * k)}" height="${Math.round(f.h * k)}" alt="">`;
 }
 
-/** Where a cursor sprite hits (as a share of its box) and how it's turned: blades point up, bolts point right, the orb
- *  hits with its middle. That point sits on the pointer, since that's where the click lands. */
+/** Where a cursor sprite hits and where it's held (as shares of its box), and how it's turned: blades point up, bolts
+ *  point right, the orb hits with its middle. The tip sits on the pointer, since that's where the click lands; a swing
+ *  pivots on the grip. */
 function cursorAim(sprite: string) {
-  if (sprite === 'spell_magic_orb') return { x: 50, y: 50, turn: 0 };
-  if (sprite.startsWith('spell_')) return { x: 92, y: 50, turn: -140 };
-  return { x: 50, y: 0, turn: -40 };
+  if (sprite === 'spell_magic_orb') return { tipX: 50, tipY: 50, gripX: 50, gripY: 50, turn: 0 };
+  if (sprite.startsWith('spell_')) return { tipX: 92, tipY: 50, gripX: 8, gripY: 50, turn: -140 };
+  return { tipX: 50, tipY: 0, gripX: 50, gripY: 100, turn: -40 };
 }
 
 /**
@@ -614,10 +615,12 @@ export class Ui {
     // Clicking the chamber: the treasure goblin first, then whichever monster is nearest.
     addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || this.modal || this.descending) return;
-      // Clicks do nothing while the party is on the stairs; the interlude plays out in full.
-      if (this.scene.busy) return;
       const t = e.target as HTMLElement;
       if (t.closest('button, .shop, .pnl, .dock, input, textarea')) return;
+      // Every click on the field swings, even with nothing to hit.
+      this.swing();
+      // Clicks do nothing else while the party is on the stairs; the interlude plays out in full.
+      if (this.scene.busy) return;
       if (this.scene.pickLoot(e.clientX, e.clientY)) return;
       if (this.game.raid && this.scene.hitRaider(e.clientX, e.clientY)) {
         this.game.catchRaid();
@@ -748,6 +751,7 @@ export class Ui {
       if (e.key === ' ' && e.repeat && this.spaceHeld) e.preventDefault();
       if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !this.modal && !(e.target as HTMLElement).closest('button')) {
         e.preventDefault();
+        this.swing();
         if (this.scene.busy) return;
         // The sword swings at the monster under the cursor, or at the front one if the cursor's off the field. On a
         // controller there's no cursor: at the one nearest your hero.
@@ -1440,7 +1444,12 @@ export class Ui {
   }
 
   /** Swing the sword cursor. */
+  private swungAt = 0;
   private swing() {
+    // A click swings as it's pressed, and its hit comes back from the game a frame later: that one shouldn't restart it.
+    const now = performance.now();
+    if (now - this.swungAt < 80) return;
+    this.swungAt = now;
     const b = this.el.bladeIn;
     b.classList.remove('swing');
     void b.offsetWidth;
@@ -1767,8 +1776,10 @@ export class Ui {
       // The knife is tiny, so it gets drawn a size up.
       this.el.bladeIn.innerHTML = sprite(blade, blade === 'weapon_knife' ? 3 : 2);
       const aim = cursorAim(blade);
-      this.el.bladeIn.style.setProperty('--tip-x', `${aim.x}%`);
-      this.el.bladeIn.style.setProperty('--tip-y', `${aim.y}%`);
+      this.el.bladeIn.style.setProperty('--tip-x', `${aim.tipX}%`);
+      this.el.bladeIn.style.setProperty('--tip-y', `${aim.tipY}%`);
+      this.el.bladeIn.style.setProperty('--grip-x', `${aim.gripX}%`);
+      this.el.bladeIn.style.setProperty('--grip-y', `${aim.gripY}%`);
       this.el.bladeIn.style.setProperty('--turn', `${aim.turn}deg`);
     }
     // Measured here, not every frame: reading layout each frame makes the browser redo it.

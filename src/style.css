@@ -77,12 +77,15 @@ body.blade-on, body.blade-on * { cursor: none !important; }
 
 /* The sword cursor: its tip on the pointer, hilt below-right; clicks swing it. */
 .blade { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; }
-.blade-in { --tip-x: 50%; --tip-y: 0%; --turn: -40deg; position: absolute; left: 0; top: 0; transform-origin: var(--tip-x) var(--tip-y); transform: translate(calc(-1 * var(--tip-x)), calc(-1 * var(--tip-y))) rotate(var(--turn)); filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.6)); }
-.blade-in .px { display: block; }
-.blade-in.swing { animation: swing 0.22s cubic-bezier(.2, .8, .3, 1); }
-/* The swing turns about the tip, so the tip stays on what you clicked. */
+.blade-in { --tip-x: 50%; --tip-y: 0%; --grip-x: 50%; --grip-y: 100%; --turn: -40deg; position: absolute; left: 0; top: 0; transform-origin: var(--tip-x) var(--tip-y); transform: translate(calc(-1 * var(--tip-x)), calc(-1 * var(--tip-y))) rotate(var(--turn)); filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.6)); }
+.blade-in .px { display: block; transform-origin: var(--grip-x) var(--grip-y); }
+/* A swing pivots on the grip: the head lifts back, chops down past where it rests, then settles with its tip on the pointer. */
+.blade-in.swing .px { animation: swing 0.26s; }
 @keyframes swing {
-  35% { transform: translate(calc(-1 * var(--tip-x)), calc(-1 * var(--tip-y))) rotate(calc(var(--turn) - 30deg)) scale(1.15); }
+  0% { transform: rotate(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  30% { transform: rotate(38deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  55% { transform: rotate(-28deg); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  100% { transform: rotate(0); }
 }
 
 #stage, #ui { position: fixed; inset: 0; }
