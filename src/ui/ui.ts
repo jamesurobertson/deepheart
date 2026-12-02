@@ -41,6 +41,11 @@ const setText = (el: Element, text: string) => {
  *  numbers arc out of the monster away from your hero, each landing a little further out, fanning into a rainbow. */
 const STREAK_GAP = 0.25;
 const ARC_FROM = 3;
+/** With the interface hidden, how near the right edge (px) the mouse brings back the party panel, and how near the
+ *  bottom-left corner the dock. Each then stays while the mouse is over it (give or take PEEK_SLACK). */
+const PEEK_SHOP_AT = 90;
+const PEEK_DOCK_AT = { x: 260, y: 110 };
+const PEEK_SLACK = 40;
 
 /** Little colored labels for boss modifiers. */
 const modChips = (mods: ModId[]) => mods.map((id) => `<em class="mod" style="--mc:${MOD_BY_ID.get(id)!.color}">${MOD_BY_ID.get(id)!.name}</em>`).join('');
@@ -545,9 +550,31 @@ export class Ui {
     if (on === this.uiHidden) return;
     this.uiHidden = on;
     document.body.classList.toggle('ui-hidden', on);
+    if (!on) document.body.classList.remove('peek-shop', 'peek-dock');
     this.root.querySelector<HTMLElement>('.ui-back')!.hidden = !on;
     this.layout();
     if (!on) this.scene.bringHeroIntoView();
+  }
+
+  /** With the interface hidden, the mouse at the right edge brings back the party panel and at the bottom-left the
+   *  dock, each over the fight until the mouse leaves it. */
+  private peek(e: PointerEvent) {
+    const body = document.body.classList;
+    if (!this.uiHidden || e.pointerType !== 'mouse') return;
+    const x = e.clientX;
+    const y = e.clientY;
+    // (The skills ride out beside the panel, so they count as part of it.)
+    const panelWidth = this.el.shop.offsetWidth + this.el.abilities.offsetWidth;
+    // Reaching for a skill on the edge doesn't pull the panel out from under it: only the edge below the skills does.
+    const skills = this.el.abilities.querySelectorAll<HTMLElement>('.ab:not([hidden])');
+    const skillsBottom = skills.length ? skills[skills.length - 1].getBoundingClientRect().bottom + PEEK_SLACK / 2 : 0;
+    const showShop = (x >= innerWidth - PEEK_SHOP_AT && (body.contains('peek-shop') || y > skillsBottom))
+      || (body.contains('peek-shop') && x >= innerWidth - panelWidth - PEEK_SLACK);
+    const dock = this.el.dock;
+    const showDock = (x <= PEEK_DOCK_AT.x && y >= innerHeight - PEEK_DOCK_AT.y)
+      || (body.contains('peek-dock') && x <= dock.offsetLeft + dock.offsetWidth + PEEK_SLACK && y >= innerHeight - dock.offsetHeight - 12 - PEEK_SLACK);
+    body.toggle('peek-shop', showShop);
+    body.toggle('peek-dock', showDock && !showShop);
   }
 
   /** Portrait sheet: folded (header only), half (default) or full height. */
@@ -663,6 +690,7 @@ export class Ui {
     addEventListener('pointercancel', letGo);
     addEventListener('blur', letGo);
     addEventListener('pointermove', (e) => {
+      this.peek(e);
       const t = e.target as HTMLElement;
       const over = !t.closest('#ui button, #ui .shop, #ui .pnl') && (this.scene.overMonster(e.clientX, e.clientY) || this.scene.overLoot(e.clientX, e.clientY) || (!!this.game.raid && this.scene.hitRaider(e.clientX, e.clientY)) || (!!this.game.vault && this.scene.hitVaultGoblin(e.clientX, e.clientY) !== null));
       document.body.classList.toggle('grab', over);
