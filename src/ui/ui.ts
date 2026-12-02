@@ -42,9 +42,10 @@ const setText = (el: Element, text: string) => {
 const STREAK_GAP = 0.25;
 const ARC_FROM = 3;
 /** With the interface hidden, how near the right edge (px) the mouse brings back the party panel, and how near the
- *  bottom-left corner the dock. Each then stays while the mouse is over it (give or take PEEK_SLACK). */
+ *  bottom, anywhere along the dock, brings back the dock. Each then stays while the mouse is over it (give or take
+ *  PEEK_SLACK). */
 const PEEK_SHOP_AT = 90;
-const PEEK_DOCK_AT = { x: 260, y: 110 };
+const PEEK_DOCK_AT = 110;
 const PEEK_SLACK = 40;
 
 /** Little colored labels for boss modifiers. */
@@ -576,8 +577,9 @@ export class Ui {
     const showShop = (x >= innerWidth - PEEK_SHOP_AT && (body.contains('peek-shop') || y > skillsBottom))
       || (body.contains('peek-shop') && x >= innerWidth - panelWidth - PEEK_SLACK);
     const dock = this.el.dock;
-    const showDock = (x <= PEEK_DOCK_AT.x && y >= innerHeight - PEEK_DOCK_AT.y)
-      || (body.contains('peek-dock') && x <= dock.offsetLeft + dock.offsetWidth + PEEK_SLACK && y >= innerHeight - dock.offsetHeight - 12 - PEEK_SLACK);
+    // (Its spot when out: sliding away doesn't move its layout box.)
+    const dockRight = dock.offsetLeft + dock.offsetWidth + PEEK_SLACK;
+    const showDock = x <= dockRight && (y >= innerHeight - PEEK_DOCK_AT || (body.contains('peek-dock') && y >= innerHeight - dock.offsetHeight - 12 - PEEK_SLACK));
     body.toggle('peek-shop', showShop);
     body.toggle('peek-dock', showDock && !showShop);
   }
