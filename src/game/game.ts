@@ -663,6 +663,9 @@ export interface Parts {
 interface Computed {
   dps: Decimal;
   perComp: Decimal[];
+  /** Each companion's damage, and the party's, as if no one were away hunting. */
+  homeComp: Decimal[];
+  homeDps: Decimal;
   /** Each companion's share of the party's damage (0–1). */
   shares: number[];
   /** Per companion before the all-damage bonuses. */
@@ -1144,16 +1147,19 @@ export class Game {
       goldUpg: 1 + gold,
     };
     const all = new Decimal(parts.ogre * parts.upgrades * parts.trophies * parts.souls * parts.cards);
-    // A companion away hunting deals nothing here.
-    // (A companion that's away hunting deals nothing here.)
     // (In big numbers: a late companion's damage at a few thousand levels is past what a JS number holds.)
-    const baseComp = COMPS.map((c, i) => (this.away(i) || !this.compUnlocked(i) ? new Decimal(0) : levelMultBig(s.owned[i]).times(c.dps).times(s.owned[i] * tier[i] * (1 + this.markPower() * s.marks[i]))));
+    const homeBase = COMPS.map((c, i) => (!this.compUnlocked(i) ? new Decimal(0) : levelMultBig(s.owned[i]).times(c.dps).times(s.owned[i] * tier[i] * (1 + this.markPower() * s.marks[i]))));
+    // A companion away hunting deals nothing here.
+    const baseComp = homeBase.map((b, i) => (this.away(i) ? new Decimal(0) : b));
     const perComp = baseComp.map((b) => all.times(b).times(parts.party));
+    // What each would deal with everyone home, so the stats can show what a hunter is missing.
+    const homeComp = homeBase.map((b) => all.times(b).times(parts.party));
+    const homeDps = homeComp.reduce((a, b) => a.plus(b), new Decimal(0));
     const dps = perComp.reduce((a, b) => a.plus(b), new Decimal(0));
     const shares = perComp.map((d) => (dps.gt(0) ? d.div(dps).toNumber() : 0));
     const click = all.times(blades).plus(dps.times(parts.clickDps)).times(1 + 0.1 * this.legendLv('fist'));
     this.cache = {
-      dps, perComp, shares, baseComp, parts, all, click,
+      dps, perComp, shares, baseComp, homeComp, homeDps, parts, all, click,
       crit: this.abilityUnlocked('crit') ? parts.critBase + parts.critUpg + NEEDLE_CRIT * legendShare(this.legendLv('needle')) : 0,
       critMult: (parts.critMultBase + parts.critMultUpg) * (1 + 0.15 * this.legendLv('breaker')),
       cleave: this.abilityUnlocked('cleave') && this.s.buffs.some((b) => b.id === 'cleave') ? CLEAVE_BASE * parts.cleaveUpg : 0,
@@ -1187,6 +1193,16 @@ export class Game {
 
   compDps(i: number) {
     return this.c.perComp[i];
+  }
+
+  /** A companion's damage as if home from its expedition (the same as compDps when it is). */
+  compDpsHome(i: number) {
+    return this.c.homeComp[i];
+  }
+
+  /** The party's damage before buffs with everyone home. */
+  homeDps() {
+    return this.c.homeDps;
   }
 
   /** Damage one more level of this companion would add (before buffs): linear in its level, with a ×4 every 25 from 200. */

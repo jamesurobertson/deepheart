@@ -42,6 +42,8 @@ const VAULT_PALETTE: Palette = { torch: 0xffd070, fog: 0x0d0616, hemi: 0x9a78b0,
  *  through, and the light takes the screen. */
 const TRIP_OPEN = 1.1;
 const TRIP_WALK_SPEED = 4.2;
+/** How fast a hunter runs off a floor back to their own (world units a second). */
+const DEPART_SPEED = 9;
 const TRIP_PAUSE = 0.35;
 const TRIP_STEP_IN = 0.55;
 const TRIP_FLASH = 0.5;
@@ -985,6 +987,32 @@ export class Scene {
   /** Show one fighter per companion you've hired. */
   /** Who was out hunting (and who was here on their floor) last frame. */
   private huntersKey = '';
+  /** Hunters running off this floor to their own, and where to. */
+  private departing: { view: CompView; to: THREE.Vector3; t: number }[] = [];
+
+  private updateDeparting(dt: number) {
+    for (const leaving of [...this.departing]) {
+      const { view, to } = leaving;
+      leaving.t += dt;
+      const pos = view.body.position;
+      const way = to.clone().sub(pos).setY(0);
+      const step = DEPART_SPEED * dt;
+      if (way.length() > step) pos.add(way.setLength(step));
+      else pos.copy(to);
+      if (Math.abs(way.x) > 0.05) view.sprite.flip = way.x < 0;
+      view.sprite.play(view.run);
+      view.sprite.update(dt);
+      // Into the stairwell (or off the edge), they shrink away.
+      const near = Math.min(1, to.distanceTo(pos) / 2);
+      view.body.scale.setScalar(Math.max(0.01, near));
+      if (near <= 0.02 || leaving.t > 4) {
+        this.scene.remove(view.body);
+        view.sprite.dispose();
+        view.rageGlow.material.dispose();
+        this.departing.splice(this.departing.indexOf(leaving), 1);
+      }
+    }
+  }
 
   syncParty(game: Game, instant = false) {
     for (let i = 0; i < COMPS.length; i++) {
@@ -2442,6 +2470,11 @@ export class Scene {
       c.sprite.dispose();
     }
     this.party = [];
+    for (const { view } of this.departing) {
+      this.scene.remove(view.body);
+      view.sprite.dispose();
+    }
+    this.departing = [];
     this.syncParty(game, true);
     this.lastFloor = game.s.floor;
     this.band = -1;
@@ -3391,8 +3424,18 @@ export class Scene {
     const huntersKey = game.s.expeditions.map((e) => `${e.comp}${e.pausedAt === undefined ? '' : 'here'}`).join(',');
     if (huntersKey !== this.huntersKey) {
       this.huntersKey = huntersKey;
+      // A hunter who fought here heads back to their own floor on foot: down the stairs if it's deeper than this one,
+      // back the way you came if it's shallower.
+      for (const view of [...this.party]) {
+        const trip = game.s.expeditions.find((e) => e.comp === view.comp && e.pausedAt === undefined);
+        if (!trip || game.inParty(view.comp)) continue;
+        this.party.splice(this.party.indexOf(view), 1);
+        const to = trip.floor > game.s.floor ? this.stairsAt() : new THREE.Vector3(-22 * this.squeeze, 0, view.body.position.z);
+        this.departing.push({ view, to, t: 0 });
+      }
       this.syncParty(game, true);
     }
+    this.updateDeparting(dt);
     this.lastDt = dt;
     const fever = game.s.buffs.some((b) => b.id === 'fever');
     this.fever += ((fever ? 1 : 0) - this.fever) * Math.min(1, dt * 4);

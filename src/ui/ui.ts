@@ -2125,7 +2125,7 @@ export class Ui {
       const lv = g.s.owned[i];
       const traits = lv > 0 && !locked && !mystery ? this.traitStates(i, offer) : [];
       const marks = g.s.marks[i];
-      const key = [mystery, locked, q.n, q.cost.toString(), lv, can, marks, g.s.settings.notation, Math.round(g.compDps(i).plus(1).log10() * 20), traits.join(''), trip?.floor].join('|');
+      const key = [mystery, locked, q.n, q.cost.toString(), lv, can, marks, g.s.settings.notation, Math.round(g.compDpsHome(i).plus(1).log10() * 20), traits.join(''), trip?.floor].join('|');
       if (key === this.rowCache[i]) return;
       this.rowCache[i] = key;
       const name = locked || mystery ? '???' : def.name;
@@ -2134,7 +2134,7 @@ export class Ui {
       const extras = locked || mystery ? '' : `${q.n > 1 && !trip ? ` <small class="gen-n">×${q.n}</small>` : ''}${marks ? ` <span class="marks" data-tip="mark:${i}">${G.heart(1.5)}${marks}</span>` : ''}`;
       row.querySelector('.gen-cost')!.innerHTML = (!DEMO && trip ? `<span class="need trip-tag">${t('ui.party.tripTag', { floor: fmt(trip.floor) })}</span>` : locked ? `<span class="need">${G.lock()} ${t('ui.party.fullGame')}</span>` : gold(q.cost, can ? 'ok' : 'no')) + extras;
       row.querySelector('.gen-lv')!.textContent = lv ? t('ui.party.lv', { level: lv }) : '';
-      row.querySelector('.gen-dps')!.textContent = trip ? '' : lv ? t('ui.party.dps', { dps: fmt(g.compDps(i)) }) : '';
+      row.querySelector('.gen-dps')!.textContent = lv ? t('ui.party.dps', { dps: fmt(g.compDpsHome(i)) }) : '';
       // Owned traits and the next one only: the rest show up as you buy your way along. Past the last trait, the next
       // automatic level bonus.
       const shown = traits.findIndex((st) => st !== 'got');
@@ -2602,11 +2602,11 @@ export class Ui {
       }
       const q = g.compQuote(i);
       const next = g.compNext(i).times(q.n);
-      const share = g.baseDps().gt(0) ? g.compDps(i).div(g.baseDps()).toNumber() : 0;
+      const share = g.homeDps().gt(0) ? g.compDpsHome(i).div(g.homeDps()).toNumber() : 0;
       return `<div class="tt-h">${charFit(def.sprite, 30)}<b>${def.name}</b><span class="tt-own">${t('ui.tip.level', { level: g.s.owned[i] })}</span></div>
         <div class="tt-cost">${gold(q.cost, g.s.gold.gte(q.cost) ? 'ok' : 'no')}${q.n > 1 ? ` ${t('ui.tip.comp.forLevels', { count: q.n })}` : ''}</div>
         <ul class="tt-l">
-          ${g.s.owned[i] ? `<li>${t('ui.tip.comp.deals', { dps: fmt(g.compDps(i)), share: fixed(share * 100, 1) })}</li>` : ''}
+          ${g.s.owned[i] ? `<li>${t('ui.tip.comp.deals', { dps: fmt(g.compDpsHome(i)), share: fixed(share * 100, 1) })}</li>` : ''}
           <li>${t('ui.tip.comp.next', { count: q.n, gain: `<b class="up">+${fmt(next)}</b>` })}</li>
         </ul>
         <p class="tt-f">${t('ui.quote', { text: esc(def.flavor) })}</p>`;
@@ -3683,7 +3683,8 @@ export class Ui {
   private partyHtml(): string {
     const g = this.game;
     const b = g.breakdown();
-    const total = g.baseDps();
+    // Everyone counted as if home, so a hunter's row shows what the party is missing while they're away.
+    const total = g.homeDps();
     const x = (v: number | Decimal) => (new Decimal(v).gte(1000) ? `×${fmt(v)}` : `×${decimal(new Decimal(v).toNumber(), 2)}`);
     const allDamage = x(b.all.times(b.parts.party));
     /** What this companion's damage multiplies out from. */
@@ -3701,9 +3702,9 @@ export class Ui {
     };
     const rows = COMPS.map((comp, i) => {
       if (!g.s.owned[i]) return '';
-      const share = total.gt(0) ? g.compDps(i).div(total).toNumber() : 0;
+      const share = total.gt(0) ? g.compDpsHome(i).div(total).toNumber() : 0;
       const open = this.expandedComp === i;
-      return `<tr class="bd-row${open ? ' open' : ''}" data-act="compCalc" data-calc="${i}"><th><span class="bd-comp">${charFit(comp.sprite, 22)}${esc(comp.name)}</span></th><td>${g.s.owned[i]}</td><td>${fmt(g.compDps(i))}</td><td>${share > 0 && share < 0.001 ? '<0.1%' : `${fixed(share * 100, 1)}%`}</td></tr>${open ? calc(i) : ''}`;
+      return `<tr class="bd-row${open ? ' open' : ''}${g.away(i) ? ' off' : ''}" data-act="compCalc" data-calc="${i}"><th><span class="bd-comp">${charFit(comp.sprite, 22)}${esc(comp.name)}</span></th><td>${g.s.owned[i]}</td><td>${fmt(g.compDpsHome(i))}</td><td>${share > 0 && share < 0.001 ? '<0.1%' : `${fixed(share * 100, 1)}%`}</td></tr>${open ? calc(i) : ''}`;
     }).join('');
     return `<section class="bd wide bd-party"><table><thead><tr><th>${t('ui.table.companion')}</th><td>${t('ui.party.level')}</td><td>${t('ui.party.damage')}</td><td>${t('ui.party.share')}</td></tr></thead>${rows || `<tr><th>${t('ui.party.nobody')}</th></tr>`}</table></section>`;
   }
