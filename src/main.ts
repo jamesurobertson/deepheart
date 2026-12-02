@@ -15,7 +15,7 @@ import { CARDS, CORRUPTION, LEGENDS, UPGRADES, lapOf, zoneOf } from './game/data
 import { DEMO, DEMO_LAST_FLOOR } from './demo.ts';
 import { TitleMenu } from './ui/menu.ts';
 import { PlayRecorder } from './record.ts';
-import { tooOldSave } from './version.ts';
+import { GAME_VERSION, tooOldSave } from './version.ts';
 import { installCrashScreen } from './crash.ts';
 import { installGamepad } from './ui/gamepad.ts';
 import { isPhone, showComingSoon } from './ui/soon.ts';
@@ -116,7 +116,8 @@ async function boot() {
   if (isPhone()) return showComingSoon();
   // Black until the menu is drawn: no flash of the room or the HUD first.
   if (!SKIP_MENU) document.body.classList.add('at-menu');
-  const atlas = await Atlas.load(`${BASE}assets/sprites/atlas.png`, `${BASE}assets/sprites/atlas.txt`);
+  // (The version on the end, so a release with new sprites isn't drawn from a cached older sheet.)
+  const atlas = await Atlas.load(`${BASE}assets/sprites/atlas.png?v=${GAME_VERSION}`, `${BASE}assets/sprites/atlas.txt?v=${GAME_VERSION}`);
   setAtlas(atlas);
 
   if (import.meta.env.DEV && (SIM_FLOOR > 1 || SIM_ASCEND) && (!load() || params.has('fresh'))) {

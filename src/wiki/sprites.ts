@@ -1,4 +1,5 @@
 /** Sprite icons for the wiki, cut from the game's atlas without pulling in three.js. */
+import { GAME_VERSION } from '../version.ts';
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -8,8 +9,8 @@ const trimmed = new Map<string, HTMLCanvasElement | null>();
 
 export async function loadSprites(base: string) {
   const img = new Image();
-  img.src = `${base}assets/sprites/atlas.png`;
-  const [list] = await Promise.all([fetch(`${base}assets/sprites/atlas.txt`).then((r) => r.text()), img.decode()]);
+  img.src = `${base}assets/sprites/atlas.png?v=${GAME_VERSION}`;
+  const [list] = await Promise.all([fetch(`${base}assets/sprites/atlas.txt?v=${GAME_VERSION}`).then((r) => r.text()), img.decode()]);
   for (const line of list.split('\n')) {
     const [name, x, y, w, h] = line.trim().split(/\s+/);
     if (name && h) rects.set(name, { x: +x, y: +y, w: +w, h: +h });

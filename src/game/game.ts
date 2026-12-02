@@ -134,6 +134,11 @@ const TRIP_CANDLE_ODDS = 100_000_000;
 const BLACK_CANDLE_CHANCE = 0.01;
 /** Seconds of game time between a candle's rounds of buying (longer burns take longer steps). */
 const CANDLE_STEP = 60;
+/** The real fight run on a copy to measure an idle kill rate: a moment for the first monsters to walk in, then this
+ *  long measured, in steps this size (two minutes take a few milliseconds). */
+const KILL_RATE_WARMUP = 5;
+const KILL_RATE_SECONDS = 120;
+const KILL_RATE_STEP = 0.05;
 /** Bosses a hunter can kill a second on a boss floor: they come one at a time. */
 const TRIP_BOSS_RATE = 0.5;
 /** Hunters roll their kills for cards this often (ms of the expedition clock). */
@@ -857,6 +862,10 @@ export class Game {
   private autoBuying = false;
   /** Gold earned so far in the candle burn going on (none going on: null). */
   private burnGold: Decimal | null = null;
+  /** The last measured idle kill rate, and what it was measured for (see measuredKillRate). */
+  private idleRate: { key: string; perSec: number } | null = null;
+  /** The part of a kill a candle's step of farming left over, for the next step (a slow floor's steps are under one each). */
+  private partKill = 0;
   /** Recent kills per second, smoothed, for the stats. */
   killRate = 0;
   /** The clock expeditions run on (ms); the simulator drives its own. */
@@ -2855,6 +2864,7 @@ export class Game {
     const before = this.events.length;
     const start = { kills: this.s.kills, deepest: this.s.maxFloor };
     this.burnGold = new Decimal(0);
+    this.partKill = 0;
     for (const e of this.s.expeditions) if (e.pausedAt === undefined) e.start -= seconds * 1000;
     if (this.s.lastAttack) this.s.lastAttack -= seconds * 1000;
     this.bankAllDrops();
@@ -2898,6 +2908,10 @@ export class Game {
     if (s.floor !== s.maxFloor) this.enterFloor(s.maxFloor, true);
     s.auto = true;
     this.downed = 0;
+    // (Measuring every floor of a long push would take a while: measured where it starts, the formula is held to that pace.)
+    const startFloor = isBossFloor(s.floor) ? Math.max(1, s.floor - 1) : s.floor;
+    const estimate = this.idleKillRate(startFloor, sleeper);
+    const pace = estimate > 0 ? Math.min(1, this.measuredKillRate(startFloor) / estimate) : 1;
     for (let guard = 0; left > 0 && guard < 100_000; guard++) {
       const floor = s.floor;
       const dps = this.baseDps().times(sleeper);
@@ -2906,7 +2920,7 @@ export class Game {
         if (!this.monsters.some((m) => m.boss)) this.spawnBoss();
         const boss = this.monsters.find((m) => m.boss);
         if (!boss) break;
-        const took = this.secondsToBeat(boss, dps);
+        const took = this.secondsToBeat(boss, dps, this.idleBladeDps(sleeper));
         // The wall: this boss would outlast its timer. Back a floor, to farm there.
         if (!(took <= this.bossTimeMax) || took > left) {
           s.auto = false;
@@ -2921,8 +2935,7 @@ export class Game {
         left -= took;
       } else {
         const remaining = Math.max(0, this.killsNeeded() - s.floorKills);
-        const perSec = Math.min(1 / SPAWN_GAP, dps.div(floorHp(floor).times(TRASH)).toNumber());
-        const took = Math.max(SWEEP_SECONDS, remaining / perSec);
+        const took = Math.max(SWEEP_SECONDS, remaining / (this.idleKillRate(floor, sleeper) * pace));
         if (!(took <= left)) break;
         if (remaining > 0) this.clearRest();
         else {
@@ -2940,8 +2953,9 @@ export class Game {
 
   /** How long the party's damage takes to beat a boss, as the fight plays it: its armor and healing, and the two halves
    *  a splitting boss leaves (the timer runs on through them). Infinity when it heals faster than it's hurt. */
-  private secondsToBeat(boss: Monster, dps: Decimal) {
-    const hits = dps.times(this.c.parts.boss).times(boss.mods.includes('armored') ? 1 - this.armor() : 1);
+  private secondsToBeat(boss: Monster, dps: Decimal, bladeDps = new Decimal(0)) {
+    // (Armor only blunts the party's blows, not the Blade's.)
+    const hits = dps.times(boss.mods.includes('armored') ? 1 - this.armor() : 1).plus(bladeDps).times(this.c.parts.boss);
     const heals = boss.mods.includes('regen') ? this.regen() : 0;
     const through = (hp: Decimal) => {
       const net = hits.minus(hp.times(heals));
@@ -2949,6 +2963,47 @@ export class Game {
     };
     if (!boss.mods.includes('split') || boss.half) return through(boss.hp);
     return through(boss.hp) + 2 * through(boss.max.times(this.halfShare()));
+  }
+
+  /** Monsters a second the fight on a floor really gets through while idle (away, or a candle burning): a short run of
+   *  the real fight on a copy of the game, which no formula keeps up with (each kind's health against the damage roll,
+   *  crits that only sometimes kill, monsters still walking in). Measured again when the floor or the damage changes. */
+  private measuredKillRate(floor: number) {
+    const key = [floor, this.baseDps().toString(), this.clickDamage().toString(), this.critChance(), this.critMult(), this.autoRate(), this.legendLv('sleeper')].join('|');
+    if (this.idleRate?.key === key) return this.idleRate.perSec;
+    const copy = new Game(JSON.parse(JSON.stringify({ ...this.saveState(), floor, auto: false, inKeep: false, lastAttack: 0 })));
+    for (let t = 0; t < KILL_RATE_WARMUP; t += KILL_RATE_STEP) copy.update(KILL_RATE_STEP);
+    const before = copy.s.kills;
+    for (let t = 0; t < KILL_RATE_SECONDS; t += KILL_RATE_STEP) {
+      copy.update(KILL_RATE_STEP);
+      copy.events.length = 0;
+    }
+    const perSec = (copy.s.kills - before) / KILL_RATE_SECONDS;
+    this.idleRate = { key, perSec };
+    return perSec;
+  }
+
+  /** The Phantom Blade while idle (away, or a candle burning): swings a second, and what a plain hit and a crit deal. */
+  private idleBlade(sleeper: number) {
+    const hit = this.clickDamage().times(sleeper);
+    return { rate: this.autoRate(), hit, crit: hit.times(this.critMult()), chance: this.critChance() };
+  }
+
+  /** The Phantom Blade's damage a second while idle, its crits averaged in. */
+  private idleBladeDps(sleeper: number) {
+    const blade = this.idleBlade(sleeper);
+    return blade.hit.times(1 - blade.chance).plus(blade.crit.times(blade.chance)).times(blade.rate);
+  }
+
+  /** Monsters a second the party and the Phantom Blade kill on a floor while idle, up to as fast as they come: a Blade
+   *  hit strong enough fells one outright, and the rest of its blows wear them down with the party's. */
+  private idleKillRate(floor: number, sleeper: number) {
+    const hp = floorHp(floor).times(TRASH);
+    const blade = this.idleBlade(sleeper);
+    const killing = blade.hit.gte(hp) ? 1 : blade.crit.gte(hp) ? blade.chance : 0;
+    const glancing = killing === 1 ? new Decimal(0) : killing > 0 ? blade.hit.times(1 - blade.chance) : blade.hit.times(1 - blade.chance).plus(blade.crit.times(blade.chance));
+    const worn = this.baseDps().times(sleeper).plus(glancing.times(blade.rate));
+    return Math.min(1 / SPAWN_GAP, blade.rate * killing + worn.div(hp).toNumber());
   }
 
   /** The auto-buyers spend all they can at once (a candle's burn has no ticks to spread it over). */
@@ -3691,8 +3746,10 @@ export class Game {
     const sleeper = 1 + 0.25 * this.legendLv('sleeper');
     const before = this.events.length;
     const f = isBossFloor(this.s.floor) ? Math.max(1, this.s.floor - 1) : this.s.floor;
-    const perSec = Math.min(1 / SPAWN_GAP, this.baseDps().times(sleeper).div(floorHp(f).times(TRASH)).toNumber());
-    const kills = Math.floor(perSec * seconds);
+    const perSec = this.measuredKillRate(f);
+    const exactKills = perSec * seconds + this.partKill;
+    const kills = Math.floor(exactKills);
+    this.partKill = this.burnGold ? exactKills - kills : 0;
     const gold = floorGold(f).times(kills * TRASH * this.c.gold * (1 + 0.5 * this.legendLv('patient')));
     this.earn(gold);
     this.s.kills += kills;
