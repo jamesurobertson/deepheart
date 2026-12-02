@@ -558,6 +558,8 @@ export default {
     'ui.trips.floor': 'Andar',
     'ui.trips.send': 'Enviar',
     'ui.trips.chosen': 'Escolhidos',
+    'ui.trips.pickAll': 'Escolher todos',
+    'ui.trips.clear': 'Limpar',
     'ui.trips.none': 'Companheiros no nível {level} podem ir',
 
     'ui.heart.deepest': 'Andar mais fundo <b>{floor} / {target}</b>',

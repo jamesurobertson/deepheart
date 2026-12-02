@@ -590,6 +590,8 @@ export default {
     'ui.trips.floor': 'Этаж',
     'ui.trips.send': 'Отправить',
     'ui.trips.chosen': 'Выбрано',
+    'ui.trips.pickAll': 'Выбрать всех',
+    'ui.trips.clear': 'Сбросить',
     'ui.trips.none': 'Идти могут соратники от уровня {level}',
 
     'ui.heart.deepest': 'Глубочайший этаж <b>{floor} / {target}</b>',

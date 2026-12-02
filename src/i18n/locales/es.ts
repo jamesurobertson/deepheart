@@ -544,6 +544,8 @@ export default {
     'ui.trips.floor': 'Piso',
     'ui.trips.send': 'Enviar',
     'ui.trips.chosen': 'Elegidos',
+    'ui.trips.pickAll': 'Elegir todos',
+    'ui.trips.clear': 'Quitar',
     'ui.trips.none': 'Pueden ir los compañeros de nivel {level}',
 
     'ui.heart.deepest': 'Piso más profundo <b>{floor} / {target}</b>',

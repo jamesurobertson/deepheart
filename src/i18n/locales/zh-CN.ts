@@ -532,6 +532,8 @@ export default {
     'ui.trips.floor': '楼层',
     'ui.trips.send': '派遣',
     'ui.trips.chosen': '已选',
+    'ui.trips.pickAll': '全选',
+    'ui.trips.clear': '清除',
     'ui.trips.none': '{level}级的同伴可以出发',
 
     'ui.heart.deepest': '最深楼层<b>{floor} / {target}</b>',

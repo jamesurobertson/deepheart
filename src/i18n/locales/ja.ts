@@ -532,6 +532,8 @@ export default {
     'ui.trips.floor': '階',
     'ui.trips.send': '派遣',
     'ui.trips.chosen': '選択中',
+    'ui.trips.pickAll': '全員選択',
+    'ui.trips.clear': '解除',
     'ui.trips.none': 'レベル{level}の仲間が行けます',
 
     'ui.heart.deepest': '最深階 <b>{floor} / {target}</b>',

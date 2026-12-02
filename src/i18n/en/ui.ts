@@ -514,6 +514,8 @@ export const UI = {
   'ui.trips.floor': 'Floor',
   'ui.trips.send': 'Send',
   'ui.trips.chosen': 'Chosen',
+  'ui.trips.pickAll': 'Pick all',
+  'ui.trips.clear': 'Clear',
   'ui.trips.none': 'Companions at level {level} can go',
 
   'ui.heart.deepest': 'Deepest floor <b>{floor} / {target}</b>',

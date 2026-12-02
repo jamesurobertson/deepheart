@@ -543,6 +543,8 @@ export default {
     'ui.trips.floor': 'Ebene',
     'ui.trips.send': 'Schicken',
     'ui.trips.chosen': 'Ausgewählt',
+    'ui.trips.pickAll': 'Alle wählen',
+    'ui.trips.clear': 'Abwählen',
     'ui.trips.none': 'Gefährten ab Stufe {level} können los',
 
     'ui.heart.deepest': 'Tiefste Ebene <b>{floor} / {target}</b>',

@@ -557,6 +557,8 @@ export default {
     "ui.trips.floor": "Étage",
     "ui.trips.send": "Envoyer",
     "ui.trips.chosen": "Choisis",
+    "ui.trips.pickAll": "Tout choisir",
+    "ui.trips.clear": "Effacer",
     "ui.trips.none": "Les compagnons de niveau {level} peuvent partir",
 
     "ui.heart.deepest": "Étage max <b>{floor} / {target}</b>",

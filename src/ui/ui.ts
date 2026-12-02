@@ -1277,6 +1277,15 @@ export class Ui {
         if (this.game.callHome(i)) this.renderModal();
         break;
       }
+      case 'tripPickAll':
+        for (let i = 0; i < COMPS.length; i++) if (this.game.canSend(i)) this.tripChosen.add(i);
+        this.renderModal(true);
+        break;
+      case 'tripClear':
+        this.tripChosen.clear();
+        this.tripAnchor = null;
+        this.renderModal(true);
+        break;
       case 'tripHomeAll': {
         let called = 0;
         for (const e of [...this.game.s.expeditions]) if (this.game.callHome(e.comp)) called++;
@@ -2978,7 +2987,7 @@ export class Ui {
         <div class="legend-panel">${legendDetail(d, g.legendLv(d.id))}</div>`;
     } else if (!DEMO && name === 'trips') {
       const out = g.s.expeditions.length;
-      html = head(t('ui.trips.title'), out ? t('ui.trips.out', { count: out }) : '') + this.tripsHtml();
+      html = head(t('ui.trips.title'), out ? t('ui.trips.out', { count: out }) : '', this.tripsBar()) + this.tripsHtml();
     } else if (!DEMO && name === 'heart') {
       html = head(t('ui.heart.title'), g.s.awakens ? boundPrice(g.boundFree(), 2) : '') + this.heartHtml();
     } else if (name === 'stats' || name === 'party' || name === 'records' || name === 'ascents') {
@@ -3763,12 +3772,21 @@ export class Ui {
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-${i}" min="1" max="${g.s.maxFloor}" value="${floor}" data-trip="${i}"></label>
         <button class="btn small primary" data-act="tripGo">${t('ui.trips.send')}</button></div>`;
     }).join('');
+    return `<div class="trips">${rows || `<p class="muted">${t('ui.trips.none', { level: EXPEDITION_LEVEL })}</p>`}</div>`;
+  }
+
+  /** The bar under the Expeditions title: everyone picked, their floor and Send (or Pick all), and Call all home. */
+  private tripsBar(): string {
+    const g = this.game;
     const chosen = this.chosenHunters();
-    const all = chosen.length ? `<div class="trip trip-all"><span class="trip-mid"><b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)}</small></b></span>
+    const waiting = COMPS.filter((_, i) => g.canSend(i)).length;
+    const pick = chosen.length
+      ? `<b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)}</small></b><button class="btn small" data-act="tripClear">${t('ui.trips.clear')}</button>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-all" min="1" max="${g.s.maxFloor}" value="${Math.min(g.s.maxFloor, this.tripAllPick ?? this.tripAllFloor())}" data-trip="all"></label>
-        <button class="btn small primary" data-act="tripChosen">${t('ui.trips.send')}</button></div>` : '';
-    const homeAll = g.s.expeditions.length > 1 ? `<div class="trips-home-all"><button class="btn small" data-act="tripHomeAll">${t('ui.trips.callAllHome')}</button></div>` : '';
-    return `<div class="trips">${homeAll}${rows || `<p class="muted">${t('ui.trips.none', { level: EXPEDITION_LEVEL })}</p>`}${all}</div>`;
+        <button class="btn small primary" data-act="tripChosen">${t('ui.trips.send')}</button>`
+      : waiting > 1 ? `<button class="btn small" data-act="tripPickAll">${t('ui.trips.pickAll')}</button>` : '';
+    const home = g.s.expeditions.length > 1 ? `<button class="btn small trip-home-all" data-act="tripHomeAll">${t('ui.trips.callAllHome')}</button>` : '';
+    return pick || home ? `<div class="trip-bar${chosen.length ? ' on' : ''}">${pick}${home}</div>` : '';
   }
 
   private heartHtml(): string {

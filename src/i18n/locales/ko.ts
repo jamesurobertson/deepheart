@@ -536,6 +536,8 @@ export default {
     'ui.trips.floor': '층',
     'ui.trips.send': '파견',
     'ui.trips.chosen': '선택',
+    'ui.trips.pickAll': '전체 선택',
+    'ui.trips.clear': '해제',
     'ui.trips.none': '레벨 {level} 동료부터 갈 수 있어요',
 
     'ui.heart.deepest': '최고 층 <b>{floor} / {target}</b>',
