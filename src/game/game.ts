@@ -2645,7 +2645,7 @@ export class Game {
   sendTrip(i: number, floor: number) {
     if (DEMO) return false;
     floor = Math.floor(floor);
-    if (!this.canSend(i) || !(floor >= 1 && floor <= this.s.bestFloor)) return false;
+    if (!this.canSend(i) || !(floor >= 1 && floor <= this.s.maxFloor)) return false;
     const dps = this.compDps(i);
     this.s.expeditions.push({ comp: i, floor, dps: dps.toString(), start: this.now() });
     this.s.tripsSent++;
@@ -2677,7 +2677,7 @@ export class Game {
   /** The deepest floor a companion would hunt at full speed (its suggestion when you send it). */
   tripFloor(i: number) {
     const dps = this.compDps(i);
-    let floor = this.s.bestFloor;
+    let floor = this.s.maxFloor;
     while (floor > 1 && (isBossFloor(floor) || this.tripRate(floor, dps) < FLOOR_KILLS / TRIP_FLOOR_SECONDS - 0.01)) floor--;
     return floor;
   }

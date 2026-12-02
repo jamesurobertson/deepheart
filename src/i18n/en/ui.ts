@@ -472,14 +472,13 @@ export const UI = {
   'ui.stats.goldCount': '{gold} gold',
   'ui.stats.bossHealth': 'Boss health',
 
-  'ui.party.help': 'Each companion: level × base damage × milestones × traits, then every all-damage bonus ({mult} right now) on top.',
-  'ui.party.helpMarks': 'Each companion: level × base damage × milestones × traits × Heartmarks, then every all-damage bonus ({mult} right now) on top.',
   'ui.party.level': 'Level',
   'ui.party.base': 'Base',
-  'ui.party.milestones': 'Milestones',
+  'ui.party.milestones': 'Level milestones',
   'ui.party.upgrades': 'Upgrades',
   'ui.party.damage': 'Damage/sec',
   'ui.party.share': 'Share',
+  'ui.party.allDamage': 'All damage',
   'ui.party.nobody': 'Nobody hired yet.',
 
   'ui.records.floor': 'Floor',

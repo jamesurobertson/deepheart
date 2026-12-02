@@ -6,6 +6,11 @@ export function setNotation(n: 'short' | 'sci') {
   notation = n;
 }
 
+/** Scientific notation still says K, M, B and T: it takes over past trillions (10¹²). */
+const SCI_FROM_EXPONENT = 12;
+/** Whether this suffix step is used: every named one in short notation, up to trillions in scientific. */
+const suffixed = (tier: number, group: number, named: number) => tier < named && (notation === 'short' || tier * group <= SCI_FROM_EXPONENT);
+
 /** Past this, a Decimal is shown from its own mantissa and exponent rather than converted to a number. */
 const HUGE = 1e300;
 
@@ -20,7 +25,7 @@ const sciNumber = (n: number, digits: number) => {
   return sci(Number(m), Number(e), digits);
 };
 
-/** Human-friendly big number: 1234 -> 1.23K (1.23万 where numbers go by ten thousands), past the suffixes -> 1.23e99. */
+/** Human-friendly big number: 1234 -> 1.23K (1.23万 where numbers go by ten thousands), past the suffixes (or trillions, in scientific notation) -> 1.23e99. */
 export function fmt(value: number | Decimal): string {
   if (value instanceof Decimal) return value.abs().lt(HUGE) ? fmt(snap(value.toNumber())) : (value.lt(0) ? '-' : '') + sciOf(value.abs(), 2);
   const n = value;
@@ -30,7 +35,7 @@ export function fmt(value: number | Decimal): string {
   if (n < 1e6) return int(Math.floor(n));
   const words = numberWords();
   const tier = Math.floor(Math.log10(n) / words.group);
-  if (notation === 'short' && tier < words.short.length) {
+  if (suffixed(tier, words.group, words.short.length)) {
     const v = n / 10 ** (tier * words.group);
     return fixed(v, v < 10 ? 2 : v < 100 ? 1 : 0) + words.short[tier];
   }
@@ -45,7 +50,7 @@ export function fmtLong(value: number | Decimal): { value: string; unit: string 
   if (n < 1e6) return { value: int(Math.floor(n)), unit: '' };
   const words = numberWords();
   const tier = Math.floor(Math.log10(n) / words.group);
-  if (notation === 'short' && tier < words.long.length) {
+  if (suffixed(tier, words.group, words.long.length)) {
     const value = n / 10 ** (tier * words.group);
     return { value: fixed(value, 3), unit: numberWord(tier, value, 3) };
   }

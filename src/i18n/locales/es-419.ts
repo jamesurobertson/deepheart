@@ -84,7 +84,7 @@ export default {
     'wiki.marks.what': 'Cada Marca del Corazón suma +{power} al daño de ese compañero. Dos son +100%, tres son +150%. El Grabador añade un 2% más a cada una por nivel.',
     'wiki.basics.first': { one: 'Cada piso necesita {count} baja. Cada quinto piso es un jefe con 30 segundos de tiempo; si te vence, retrocedes un piso para farmear. Haz clic o mantén presionado para atacar, y atrapa a los goblins del tesoro cuando pasen corriendo.', many: 'Cada piso necesita {count} bajas. Cada quinto piso es un jefe con 30 segundos de tiempo; si te vence, retrocedes un piso para farmear. Haz clic o mantén presionado para atacar, y atrapa a los goblins del tesoro cuando pasen corriendo.', other: 'Cada piso necesita {count} bajas. Cada quinto piso es un jefe con 30 segundos de tiempo; si te vence, retrocedes un piso para farmear. Haz clic o mantén presionado para atacar, y atrapa a los goblins del tesoro cuando pasen corriendo.' },
     'wiki.basics.after': 'Puedes ascender desde el piso {floor}. Ascender empieza un descenso nuevo con almas: cada alma que guardas es +10% de daño, o puedes gastarlas en {spirits}. Los jefes más profundos pueden ser campeones que sueltan más almas, y los jefes de zona pasado el piso 100 reparten {heartmarks}.',
-    'wiki.settings.numbers.does': 'Cortos (1.23M) o científicos (1.23e6)',
+    'wiki.settings.numbers.does': 'Cortos (1.23M) o científicos (1.23e15)',
     'wiki.numbers.lede': 'Los números grandes se acortan con un sufijo. Pasado el último, cambian a notación científica (1.23e99).',
     'wiki.spirit.cap.wither': '−50%',
     'wiki.spirit.cap.restless': '−75%',
