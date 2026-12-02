@@ -119,7 +119,7 @@
 :root:not(:has(#wiki)) .modes > span { font-family: 'DH CJK 10000', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .mode { font-family: 'DH CJK 8000', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .gen-name { font-family: 'DH CJK 6667', var(--f-text), monospace; }
-:root:not(:has(#wiki)) .gen-name small { font-family: 'DH CJK 8571', 'Silkscreen', monospace; }
+:root:not(:has(#wiki)) .gen-cost .gen-n { font-family: 'DH CJK 8571', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .trait { font-family: 'DH CJK 8571', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .trait.later small { font-family: 'DH CJK 9231', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .trait.later.ability small, :root:not(:has(#wiki)) .trait.auto small { font-family: 'DH CJK 12000', var(--f-text), monospace; }
@@ -172,7 +172,7 @@
 :root:not(:has(#wiki)) .lc-val { font-family: 'DH CJK 7500', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .lc-what { font-family: 'DH CJK 9231', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .lc-next { font-family: 'DH CJK 9231', var(--f-text), monospace; }
-:root:not(:has(#wiki)) .gen-name .marks { font-family: 'DH CJK 8000', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .gen-cost .marks { font-family: 'DH CJK 8000', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .stats .sub dd { font-family: 'DH CJK 6667', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .stats dd { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .opt { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
@@ -240,12 +240,13 @@
 :root:not(:has(#wiki)) .aby .lv { font-family: 'DH CJK 7500', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) body.compact .tab { font-family: 'DH CJK 8571', var(--f-text), monospace; }
 :root:not(:has(#wiki)) body.phone .badge { font-family: 'DH CJK 9231', var(--f-text), monospace; }
-:root:not(:has(#wiki)) .modal .st h3 { font-family: 'DH CJK 10909', 'Silkscreen', monospace; }
-:root:not(:has(#wiki)) .st header b { font-family: 'DH CJK 8000', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .st header small { font-family: 'DH CJK 7500', var(--f-text), monospace; }
-:root:not(:has(#wiki)) .st th { font-family: 'DH CJK 8571', var(--f-text), monospace; }
-:root:not(:has(#wiki)) .st td { font-family: 'DH CJK 6316', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .st-off { font-family: 'DH CJK 10000', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .sx-stat h3 span { font-family: 'DH CJK 10000', 'Silkscreen', monospace; }
+:root:not(:has(#wiki)) .sx-stat h3 b { font-family: 'DH CJK 4615', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .sx-stat h3 small { font-family: 'DH CJK 7500', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .sx-stat h4 { font-family: 'DH CJK 12000', 'Silkscreen', monospace; }
+:root:not(:has(#wiki)) .sx-stat li span { font-family: 'DH CJK 8571', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .sx-stat li small { font-family: 'DH CJK 10000', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .sx-stat li b { font-family: 'DH CJK 6316', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .bd th { font-family: 'DH CJK 8571', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .bd th small { font-family: 'DH CJK 10000', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .bd td { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
@@ -253,6 +254,8 @@
 :root:not(:has(#wiki)) .bd.wide thead td { font-family: 'DH CJK 10909', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .bd.wide td { font-family: 'DH CJK 6667', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .bd-help { font-family: 'DH CJK 8571', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .bd-calc dt { font-family: 'DH CJK 12000', 'Silkscreen', monospace; }
+:root:not(:has(#wiki)) .bd-calc dd { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .pop.p-soul { font-family: 'DH CJK 8000', var(--f-text), monospace; }
 :root:not(:has(#wiki)) body.compact .bd th { font-family: 'DH CJK 9231', var(--f-text), monospace; }
 :root:not(:has(#wiki)) body.compact .bd td { font-family: 'DH CJK 6667', var(--f-text), monospace; }
@@ -311,13 +314,12 @@
 :root:not(:has(#wiki)) .kp span { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .tr-say { font-family: 'DH CJK 6667', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .tr-swap { font-family: 'DH CJK 4286', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .tr-last { font-family: 'DH CJK 12000', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .tr-n { font-family: 'DH CJK 8571', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .tr-new { font-family: 'DH CJK 10909', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .tr-from { font-family: 'DH CJK 8571', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .tr-odds { font-family: 'DH CJK 8571', var(--f-text), monospace; }
-:root:not(:has(#wiki)) .bcard .lc-up .btn { font-family: 'DH CJK 8571', var(--f-text), monospace; }
-:root:not(:has(#wiki)) .heart-bar-box p { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .heart-box p { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .heart-rows { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .bshades-note { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .set-check { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .trip-mid b { font-family: 'DH CJK 8000', var(--f-text), monospace; }
@@ -325,6 +327,8 @@
 :root:not(:has(#wiki)) .trip-mid > small { font-family: 'DH CJK 7059', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .trip-floor { font-family: 'DH CJK 7059', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .trip-floor input { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .trip-bar > b { font-family: 'DH CJK 8000', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .trip-bar > b small { font-family: 'DH CJK 7500', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .gen .need.trip-tag { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .aw-cols h4 { font-family: 'DH CJK 10000', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .aw-big b { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }

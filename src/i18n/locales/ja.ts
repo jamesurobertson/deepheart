@@ -521,6 +521,13 @@ export default {
     'ui.records.active': 'アクティブ',
     'ui.records.idle': '放置',
     'ui.records.playTime': 'プレイ時間',
+    'ui.records.deepestEver': '最深到達階',
+    'ui.records.rainbowGoblins': '虹色',
+    'ui.records.goblinsMissed': '逃した',
+    'ui.records.boundEarned': '得た束縛の魂',
+    'ui.records.tripsSent': '遠征回数',
+    'ui.records.trades': '交換回数',
+    'ui.records.pets': 'ココをなでた回数',
     'ui.marks.tab': '刻印 {n}',
 
     'ui.trips.withYou': '同行中',

@@ -3718,14 +3718,15 @@ export class Ui {
     const g = this.game;
     const s = g.s;
     const rows: [UiKey, string, boolean?][] = [
-      ['ui.records.floor', t('ui.records.floorValue', { floor: fmt(s.floor), deepest: fmt(s.maxFloor) })], ['ui.records.bestCleared', fmt(s.bestCleared)], ['ui.records.killRate', fixed(g.killRate, 1)],
+      ['ui.records.floor', t('ui.records.floorValue', { floor: fmt(s.floor), deepest: fmt(s.maxFloor) })], ['ui.records.deepestEver', fmt(Math.max(s.bestFloor, s.maxFloor))], ['ui.records.bestCleared', fmt(s.bestCleared)], ['ui.records.killRate', fixed(g.killRate, 1)],
       ['ui.records.runGold', fmt(s.runGold)], ['ui.records.totalGold', fmt(s.totalGold)], ['ui.records.kills', fmt(s.kills)], ['ui.records.bosses', fmt(s.bosses)],
-      ['ui.records.attacks', fmt(s.clicks)], ['ui.records.crits', fmt(s.crits)], ['ui.records.goblins', fmt(s.raids)], ['ui.records.vaults', fmt(s.vaults)], ['ui.records.rampages', fmt(s.fevers)], ['ui.records.clutches', fmt(s.clutches)], ['ui.records.champions', fmt(s.champions)],
-      ...(DEMO ? [] : [['ui.records.ascents', fmt(s.descents)], ['ui.records.awakenings', fmt(s.awakens)]] as [UiKey, string][]), ['ui.records.trophies', `${s.trophies.length} / ${shownTrophies(g).length}`], ['ui.records.cards', fmt(g.cardsFound())],
+      ['ui.records.attacks', fmt(s.clicks)], ['ui.records.crits', fmt(s.crits)], ['ui.records.goblins', fmt(s.raids)], ['ui.records.rainbowGoblins', fmt(s.rainbows), true], ['ui.records.goblinsMissed', fmt(s.missed), true], ['ui.records.vaults', fmt(s.vaults)], ['ui.records.rampages', fmt(s.fevers)], ['ui.records.clutches', fmt(s.clutches)], ['ui.records.champions', fmt(s.champions)],
+      ...(DEMO ? [] : [['ui.records.ascents', fmt(s.descents)], ['ui.records.awakenings', fmt(s.awakens)], ['ui.records.boundEarned', fmt(s.boundEarned)]] as [UiKey, string][]), ['ui.records.trophies', `${s.trophies.length} / ${shownTrophies(g).length}`], ['ui.records.cards', fmt(g.cardsFound())],
+      ...(DEMO ? [] : [['ui.records.tripsSent', fmt(s.tripsSent)], ['ui.records.kills', fmt(s.tripKills), true], ['ui.records.cards', fmt(s.tripCards), true], ['ui.records.trades', fmt(s.trades)], ['ui.records.pets', fmt(s.pets)]] as [UiKey, string, boolean?][]),
       ['ui.records.runTime', duration(s.runTime)], ['ui.records.active', duration(s.runActive), true], ['ui.records.idle', duration(Math.max(0, s.runTime - s.runActive)), true],
       ['ui.records.playTime', duration(s.playTime)], ['ui.records.active', duration(s.activeTime), true], ['ui.records.idle', duration(Math.max(0, s.playTime - s.activeTime)), true],
     ];
-    return `<dl class="stats">${rows.map(([label, v, sub]) => `<div${sub ? ' class="sub"' : ''}><dt>${t(label)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+    return `<dl class="stats">${rows.map(([label, v, sub]) => `<div${sub ? ' class="rec-sub"' : ''}><dt>${t(label)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   }
 
   private tabs(on: 'abyss' | 'marks') {

@@ -1912,7 +1912,8 @@ export class Game {
     const others = this.cleave() > 0 ? this.monsters.filter((m) => m !== target && m.arrive <= 0) : [];
     this.damage(target, amount, auto ? (crit ? 'autoCrit' : 'auto') : crit ? 'crit' : fever ? 'fever' : 'click', x, y, tier);
     for (const m of others) if (this.monsters.includes(m)) this.damage(m, amount.times(this.cleave()), 'cleave');
-    if (crit) this.s.crits++;
+    // (Your own: the Phantom Blade's aren't attacks of yours, so they'd outnumber Attacks.)
+    if (crit && !auto) this.s.crits++;
     if (!auto) {
       this.s.clicks++;
       this.events.push({ t: 'click', crit, x, y });

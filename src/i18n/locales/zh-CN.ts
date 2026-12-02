@@ -521,6 +521,13 @@ export default {
     'ui.records.active': '操作',
     'ui.records.idle': '挂机',
     'ui.records.playTime': '游戏时长',
+    'ui.records.deepestEver': '历史最深楼层',
+    'ui.records.rainbowGoblins': '彩虹',
+    'ui.records.goblinsMissed': '逃走',
+    'ui.records.boundEarned': '获得的缚魂',
+    'ui.records.tripsSent': '远征次数',
+    'ui.records.trades': '交易次数',
+    'ui.records.pets': '摸可可次数',
     'ui.marks.tab': '心印{n}',
 
     'ui.trips.withYou': '在你身边',
