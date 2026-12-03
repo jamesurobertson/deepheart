@@ -124,6 +124,8 @@ export const SET_BONUS = 0.25;
 export const GOLD_SET_BONUS = 0.5;
 /** Hours a hunter stays out at most (real time); then it comes home on its own. */
 export const TRIP_HOURS = 24;
+/** Hunters out at once without the Navigator. */
+export const TRIPS_OUT = 5;
 /** Candle sizes: the hours of time each burns through at once. */
 export const CANDLE_HOURS = [1, 2, 4, 8, 24, 72] as const;
 /** How often each size turns up, out of 100. */
@@ -403,6 +405,8 @@ export interface SaveState {
   tripReady: number[];
   /** Expeditions ever sent, and the cards they've brought home. */
   tripsSent: number;
+  /** The most hunters ever out at once. */
+  tripsMost: number;
   tripCards: number;
   tripKills: number;
   /** Candles you hold, by size (CANDLE_HOURS). */
@@ -565,7 +569,7 @@ export function newSave(): SaveState {
     descents: 0, raids: 0, missed: 0, fevers: 0, fervor: 0, buffs: [], raidTimer: 40,
     floor: 1, maxFloor: 1, bestFloor: 1, bestCleared: 0, floorKills: 0, peakKills: 0, auto: true, revealed: 0,
     bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, candleTime: 0, runCandleTime: 0, candlesBurned: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
-    roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, candles: CANDLE_HOURS.map(() => 0), satchelOpen: false, satchelSlots: [], pets: 0, heartTeased: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
+    roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripsMost: 0, tripCards: 0, tripKills: 0, candles: CANDLE_HOURS.map(() => 0), satchelOpen: false, satchelSlots: [], pets: 0, heartTeased: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
     settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, legendBuy: 1, blood: true, cinematics: true, hideUi: false, cursor: 'auto', autoUpg: true, autoHire: false },
   };
 }
@@ -1002,6 +1006,7 @@ export class Game {
       s.satchelSlots = (s.satchelSlots ?? []).map((key) => key.replace('b', '')).map((key, k, all) => (all.indexOf(key) === k ? key : ''));
     }
     delete (s as unknown as { blackBurned?: number }).blackBurned;
+    s.tripsMost = Math.max(s.tripsMost ?? 0, s.expeditions?.length ?? 0);
     for (const e of s.expeditions ?? []) if (e.candles) e.candles = e.candles.map((found) => (typeof found === 'number' ? found : (found as { size: number }).size));
     const fresh = newSave();
     for (const k of Object.keys(fresh) as (keyof SaveState)[]) if (s[k] === undefined) (s as unknown as Record<string, unknown>)[k] = fresh[k];
@@ -2744,7 +2749,16 @@ export class Game {
   }
 
   canSend(i: number) {
-    return this.s.tripsOpen && this.s.owned[i] >= EXPEDITION_LEVEL && !this.s.expeditions.some((e) => e.comp === i);
+    return this.s.tripsOpen && this.s.owned[i] >= EXPEDITION_LEVEL && !this.s.expeditions.some((e) => e.comp === i) && !this.tripsFull();
+  }
+
+  /** Hunters that can be out at once: TRIPS_OUT, and one more a level of the Navigator. */
+  tripCap() {
+    return TRIPS_OUT + this.legendLv('navigator');
+  }
+
+  tripsFull() {
+    return this.s.expeditions.length >= this.tripCap();
   }
 
   /** Send a companion to hunt a floor you've reached; it leaves the party (and takes its own damage) until it's back. */
@@ -2755,6 +2769,7 @@ export class Game {
     const dps = this.compDps(i);
     this.s.expeditions.push({ comp: i, floor, dps: dps.toString(), start: this.now() });
     this.s.tripsSent++;
+    this.s.tripsMost = Math.max(this.s.tripsMost, this.s.expeditions.length);
     this.events.push({ t: 'tripSend', comp: i, floor });
     this.invalidate();
     return true;
@@ -3378,6 +3393,7 @@ export class Game {
       case 'boundAll': return BOUND.every((b) => (s.bound[b.id] ?? 0) >= r.n);
       case 'boundEarned': return s.boundEarned >= r.n;
       case 'trips': return s.tripsSent >= r.n;
+      case 'tripsAtOnce': return s.tripsMost >= r.n;
       case 'tripCards': return s.tripCards >= r.n;
       case 'tripKills': return s.tripKills >= r.n;
       case 'pets': return s.pets >= r.n;

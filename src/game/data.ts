@@ -623,7 +623,7 @@ export type LegendId =
   | 'sleeper' | 'fist' | 'breaker' | 'needle' | 'hoard' | 'patient' | 'goblinking' | 'unbroken' | 'engraver'
   | 'hourglass' | 'wither' | 'thinning' | 'haggler' | 'restless' | 'soulcaller' | 'lure' | 'collector' | 'ronin'
   | 'lingering' | 'whirl' | 'headsman' | 'magpie' | 'drummer' | 'host'
-  | 'hungry';
+  | 'hungry' | 'navigator';
 
 /** Power grows steadily (level n costs n souls), utility steeply (2^n; most close in on a cap), the sink costs 1. */
 export type LegendKind = 'power' | 'utility' | 'sink';
@@ -661,6 +661,8 @@ export function sleeperBoost(lv: number) {
 /** Souls to raise a Legend from `lv` to lv + 1. */
 export function legendCost(def: LegendDef, lv: number) {
   if (def.kind === 'sink') return 1;
+  // (The Navigator's next hunter costs ten times the last: level L is 10^L souls.)
+  if (def.id === 'navigator') return 10 ** (lv + 1);
   if (def.kind === 'utility') return 2 ** lv;
   return def.id === 'unbroken' ? Math.ceil((lv + 1) ** 1.5) : lv + 1;
 }
@@ -668,6 +670,7 @@ export function legendCost(def: LegendDef, lv: number) {
 /** Souls to raise a Legend `count` levels from `lv`: closed forms, since a Max buy can run to billions of levels. */
 export function legendRunCost(def: LegendDef, lv: number, count: number) {
   if (def.kind === 'sink') return count;
+  if (def.id === 'navigator') return (10 ** (lv + 1) * (10 ** count - 1)) / 9;
   if (def.kind === 'utility') return 2 ** lv * (2 ** count - 1);
   if (def.id === 'unbroken') {
     if (count <= 2000) {
@@ -737,6 +740,7 @@ export const LEGENDS: LegendDef[] = DEMO ? [] : [
   o({ id: 'drummer', name: 'The Drummer', kind: 'utility', sprite: 'cr_nutcracker', what: 'War Drums duration', ...longer('drums', 2) }),
   o({ id: 'host', name: 'The Host', kind: 'utility', sprite: 'ef_tallcleric', what: 'Phantom Legion duration', ...longer('legion', 2) }),
   o({ id: 'hungry', name: 'The Hungry Dark', kind: 'sink', sprite: 'sm_oni_king', what: 'All damage', value: (lv) => `+${plain(lv * 11)}%` }),
+  o({ id: 'navigator', name: 'The Navigator', kind: 'utility', sprite: 'cr_deckhand', what: 'Hunters out at once', value: (lv) => `+${plain(lv)}` }),
 ];
 export const LEGEND_BY_ID = new Map(LEGENDS.map((d) => [d.id, d]));
 
@@ -878,6 +882,7 @@ export type TrophyReq =
   | { t: 'boundAll'; n: number }
   | { t: 'boundEarned'; n: number }
   | { t: 'trips'; n: number }
+  | { t: 'tripsAtOnce'; n: number }
   | { t: 'tripCards'; n: number }
   | { t: 'tripKills'; n: number }
   | { t: 'pets'; n: number }
@@ -986,6 +991,8 @@ function buildTrophies(): TrophyDef[] {
     // The Heart's trophies stay secret until earned, so they don't spoil it.
     for (const trophy of out.slice(heartFrom)) trophy.hidden = true;
     single('trip-1', 'Gone Hunting', 'Send a companion on an expedition.', { sprite: 'floor_ladder', tier: 1 }, { t: 'trips', n: 1 });
+    tiers('tripout', [[5, 'Search Party'], [10, 'Expedition Force'], [20, 'Grand Voyage'], [30, 'Every Road']],
+      (n) => t('data.trophy.tripsAtOnce', { count: n }), 'floor_ladder', (n) => ({ t: 'tripsAtOnce', n }), 2);
     tiers('tripcard', [[25, 'Spoils'], [250, 'Postcards']],
       (n) => t('data.trophy.tripCards', { count: n }), 'floor_ladder', (n) => ({ t: 'tripCards', n }), 2);
     tiers('tripkill', [[1e4, 'Pest Control'], [1e6, 'Hired Muscle']],

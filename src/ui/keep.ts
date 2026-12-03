@@ -16,6 +16,38 @@ import { t, type UiKey } from '../i18n/index.ts';
  *  (`offer:<id>`), one of yours in the Great Hall (`legend:<id>`) or one of the Bound (`bound:<id>`). */
 export type KeepStation = 'stairs' | 'dan' | 'victor' | 'trips' | 'heart' | 'koko' | 'shrine' | `offer:${LegendId}` | `legend:${LegendId}` | `bound:${BoundId}`;
 
+/** The rune stone in the shrine once every Spirit has joined you: an arched standing stone, lit from the left, cracked,
+ *  a spirit sigil carved in it (r: it glows), on a stepped plinth. */
+const RUNE_STONE = [
+  '.....oooooooo.....',
+  '...oollbbbbbsoo...',
+  '..ollbbbbbbbbsso..',
+  '..olbbbbbbbbbbso..',
+  '.olbbbbbbbbbbbbso.',
+  '.olbbbbbbrbbbbbso.',
+  '.olbbbbbrrrbbbbso.',
+  '.olbbbbrbrbrbbbso.',
+  '.olbbbbbbrbbbbcso.',
+  '.olbbbbbbrbbbcbso.',
+  '.olbbbrbbrbbrbbso.',
+  '.olbbbbrbrbrbbbso.',
+  '.olbbbbbrrrbbbbso.',
+  '.olbcbbbbrbbbbbso.',
+  '.olbbcbbbrbbbbbso.',
+  '.olbbcbbrbrbbbbso.',
+  '.olbbbbrbbbrbbbso.',
+  '.olbbbbbbbbbbbbso.',
+  '.olbbbbbbbbbbcbso.',
+  '.olbbbbbbbbbcbbso.',
+  '.olbbbbbbbbbbbbso.',
+  '.olbbbbbbbbbbbbso.',
+  'oooooooooooooooooo',
+  'oppppppppppppppqqo',
+  'oqqqqqqqqqqqqqqqqo',
+  'oooooooooooooooooo',
+];
+const RUNE_STONE_COLORS: Record<string, string> = { o: '#1a1216', l: '#8a7a92', b: '#5a4a64', s: '#3e3248', c: '#2a2030', p: '#6b5e73', q: '#3e3248' };
+
 /** Floor rectangles (x, y, w, h) for the rooms and the halls between them; the walls grow around them. The first room
  *  is the Heart's. */
 const ROOMS: [number, number, number, number][] = [[1, 2, 13, 10], [16, 2, 15, 10], [1, 16, 9, 8], [12, 15, 22, 9], [36, 15, 34, 9], [17, 27, 12, 9]];
@@ -559,7 +591,7 @@ export class KeepView {
     const reachable = this.game.s.awakens ? STATIONS : STATIONS.filter((st) => st.id !== 'heart');
     const fixed = [...reachable, ...(this.game.tripsOpen() ? [TRIPS] : [])].map((st): Station => ({ ...st, label: t(st.label) }));
     // Every Spirit summoned: a stone in the middle of the shrine, for the Spirits window.
-    const plaque = this.allSummoned() ? [figure('shrine', t('keep.station.shrine'), SPIRITS[1], 1)] : [];
+    const plaque = this.allSummoned() ? [figure('shrine', t('keep.station.shrine'), SPIRITS[1], 2)] : [];
     return [...fixed, ...offer, ...plaque, ...mine, ...bound];
   }
 
@@ -971,26 +1003,32 @@ export class KeepView {
         spirit(LEGEND_BY_ID.get(id)!.sprite, SPIRITS[k], k, 2, `offer:${id}`, fx);
       });
     }
-    // With every Spirit summoned, a stone stands where they were offered.
+    // With every Spirit summoned, a rune stone stands where they were offered.
     if (this.allSummoned()) {
       const [x, y] = SPIRITS[1];
       standing.push({ y: y + 1, draw: () => {
-        shadow(x + 0.5, y + 1, 9);
-        const left = Math.round((x + 0.5) * 16 - 10);
-        const top = Math.round((y + 1) * 16 - 16);
+        shadow(x + 0.5, y + 1, 11);
+        const left = Math.round((x + 0.5) * 16 - RUNE_STONE[0].length / 2);
+        const top = Math.round((y + 1) * 16 - RUNE_STONE.length + 2);
+        const glow = 0.65 + 0.3 * Math.sin(this.time * 2);
+        const halo = g.createRadialGradient(left + 9, top + 13, 0, left + 9, top + 13, 22);
+        halo.addColorStop(0, `rgba(179, 140, 255, ${0.28 * glow})`);
+        halo.addColorStop(1, 'rgba(179, 140, 255, 0)');
+        g.fillStyle = halo;
+        g.fillRect(left - 14, top - 10, 46, 46);
+        const pixels = (paint: (px: number, py: number, key: string) => void) => RUNE_STONE.forEach((row, py) => [...row].forEach((key, px) => key !== '.' && paint(px, py, key)));
         if (this.hover === 'shrine' && !this.held) {
           g.fillStyle = '#fff4d6';
-          g.fillRect(left - 1, top - 1, 22, 18);
+          pixels((px, py) => g.fillRect(left + px - 1, top + py - 1, 3, 3));
         }
-        g.fillStyle = '#1a1216';
-        g.fillRect(left, top, 20, 16);
-        g.fillStyle = '#5a4a5e';
-        g.fillRect(left + 1, top + 1, 18, 14);
-        g.fillStyle = '#7a6a80';
-        g.fillRect(left + 1, top + 1, 18, 2);
+        pixels((px, py, key) => {
+          if (key === 'r') return;
+          g.fillStyle = RUNE_STONE_COLORS[key];
+          g.fillRect(left + px, top + py, 1, 1);
+        });
+        g.globalAlpha = glow;
         g.fillStyle = '#c9a6ff';
-        g.globalAlpha = 0.65 + 0.25 * Math.sin(this.time * 2);
-        for (const [dx, dy, w] of [[4, 5, 12], [3, 8, 14], [5, 11, 10]]) g.fillRect(left + dx, top + dy, w, 1);
+        pixels((px, py, key) => key === 'r' && g.fillRect(left + px, top + py, 1, 1));
         g.globalAlpha = 1;
       } });
     }

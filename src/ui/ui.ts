@@ -3085,7 +3085,7 @@ export class Ui {
         <div class="legend-panel">${legendDetail(d, g.legendLv(d.id))}</div>`;
     } else if (!DEMO && name === 'trips') {
       const out = g.s.expeditions.length;
-      html = head(t('ui.trips.title'), out ? t('ui.trips.out', { count: out }) : '', this.tripsBar()) + this.tripsHtml();
+      html = head(t('ui.trips.title'), out ? t('ui.trips.out', { count: out, cap: g.tripCap() }) : '', this.tripsBar()) + this.tripsHtml();
     } else if (!DEMO && name === 'satchel') {
       html = head(t('ui.satchel.title')) + this.satchelHtml();
     } else if (!DEMO && name === 'heart') {
@@ -3904,7 +3904,7 @@ export class Ui {
       return `<div class="trip trip-idle${chosen ? ' chosen' : ''}" data-hunter="${i}" data-act="tripChoose" role="button" aria-pressed="${chosen}"><span class="trip-ico">${charFit(c.sprite, 34)}</span>
         <span class="trip-mid"><b>${esc(c.name)} <small>${t('ui.party.lv', { level: g.s.owned[i] })}</small></b></span>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-${i}" min="1" max="${g.s.maxFloor}" value="${floor}" data-trip="${i}"></label>
-        <button class="btn small primary" data-act="tripGo">${t('ui.trips.send')}</button></div>`;
+        <button class="btn small primary" data-act="tripGo" ${g.tripsFull() ? 'disabled' : ''}>${t('ui.trips.send')}</button></div>`;
     }).join('');
     return `<div class="trips">${rows || `<p class="muted">${t('ui.trips.none', { level: EXPEDITION_LEVEL })}</p>`}</div>`;
   }
@@ -4005,7 +4005,7 @@ export class Ui {
     const pick = chosen.length
       ? `<b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)}</small></b><button class="btn small" data-act="tripClear">${t('ui.trips.clear')}</button>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-all" min="1" max="${g.s.maxFloor}" value="${Math.min(g.s.maxFloor, this.tripAllPick ?? this.tripAllFloor())}" data-trip="all"></label>
-        <button class="btn small primary" data-act="tripChosen">${t('ui.trips.send')}</button>`
+        <button class="btn small primary" data-act="tripChosen" ${g.tripsFull() ? 'disabled' : ''}>${t('ui.trips.send')}</button>`
       : waiting > 1 ? `<button class="btn small" data-act="tripPickAll">${t('ui.trips.pickAll')}</button>` : '';
     const calling = [...this.homeChosen].filter((i) => g.s.expeditions.some((e) => e.comp === i));
     const home = calling.length

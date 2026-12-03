@@ -47,6 +47,7 @@ export const DATA = {
   'data.trophy.awaken': { one: 'Awaken the Heart once.', other: 'Awaken the Heart {count} times.' },
   'data.trophy.boundEarned': { one: 'Earn {count} bound soul in total.', other: 'Earn {count} bound souls in total.' },
   'data.trophy.tripCards': { one: 'Find {count} card on expeditions.', other: 'Find {count} cards on expeditions.' },
+  'data.trophy.tripsAtOnce': { one: 'Have {count} hunter out at once.', other: 'Have {count} hunters out at once.' },
   'data.trophy.tripKills': { one: 'Defeat {count} monster on expeditions.', other: 'Defeat {count} monsters on expeditions.' },
   'data.trophy.pets': { one: 'Pet Koko once.', other: 'Pet Koko {count} times.' },
   'data.trophy.candles': { one: 'Burn a candle.', other: 'Burn {count} candles.' },

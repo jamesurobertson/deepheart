@@ -328,7 +328,7 @@ export const UI = {
   'ui.souls.title': 'Souls',
   'ui.spirits.title': 'Spirits',
   'ui.trips.title': 'Expeditions',
-  'ui.trips.out': { one: '{count} out', other: '{count} out' },
+  'ui.trips.out': { one: '{count} / {cap} out', other: '{count} / {cap} out' },
   'ui.heart.title': 'The Heart',
   'ui.stats.title': 'Stats',
   'ui.trade.danOffer': { one: 'Trade {count} card for a random card', other: 'Trade {count} cards for a random card' },
