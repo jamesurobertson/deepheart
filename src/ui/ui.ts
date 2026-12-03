@@ -1,7 +1,7 @@
 import { morph } from './morph.ts';
 import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, legendCost, legendShare, hourglassSeconds, witherShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
 import Decimal from 'break_infinity.js';
-import { duration, fmt, setNotation } from '../game/format.ts';
+import { duration, fmt, fmtShort, setNotation } from '../game/format.ts';
 import { AWAKEN_ON, AWAKEN_TEASE, GOLD_SET_BONUS, SET_BONUS, DAN_GIVES, VICTOR_GIVES, DESCEND_FLOOR, EXPEDITION_LEVEL, MARK_MOVE, MARK_REROLL, TRIP_HOURS, TUNE, buffName, giftVia, isBossFloor, type BankedBy, type Buff, type Game, type GameEvent, type OfflineSummary, CANDLE_HOURS } from '../game/game.ts';
 import { floorTilesFor, floorTintFor, zoneBackdrop, type Drop, type Scene } from '../render/scene.ts';
 import { KeepView, type KeepStation } from './keep.ts';
@@ -3206,7 +3206,7 @@ export class Ui {
     const lv = g.legendLv(d.id);
     const { levels, price } = g.legendBuy(d.id, g.s.settings.legendBuy);
     const priceHtml = `<span class="lc-price">${G.soul(1.5)} ${fmt(price)}</span>`;
-    const label = levels > 1 ? t('ui.lcard.levelUpCount', { count: fmt(levels), price: priceHtml }) : t('ui.lcard.levelUp', { price: priceHtml });
+    const label = levels > 1 ? t('ui.lcard.levelUpCount', { count: fmtShort(levels), price: priceHtml }) : t('ui.lcard.levelUp', { price: priceHtml });
     const next = g.legendMaxed(d.id)
       ? `<span class="lc-max" data-tip="legend:${d.id}">${t('ui.lcard.max')}</span>`
       : `<span>${t('ui.lcard.next', { value: esc(d.value(lv + levels)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= price ? '' : 'disabled'}>${label}</button></span>`;

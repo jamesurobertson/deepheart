@@ -390,7 +390,7 @@ export default {
     'ui.lcard.max': '已满级',
     'ui.lcard.next': '下一级：{value}',
     'ui.lcard.levelUp': '升级 · {price}',
-    'ui.lcard.levelUpCount': '升级 +{count} · {price}',
+    'ui.lcard.levelUpCount': '+{count} · {price}',
     'ui.lcard.level': '等级',
 
     'ui.marks.away': '送走一枚 · {icon} {cost}',

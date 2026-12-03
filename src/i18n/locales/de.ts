@@ -401,7 +401,7 @@ export default {
     'ui.lcard.max': 'Max. Stufe',
     'ui.lcard.next': 'Nächste: {value}',
     'ui.lcard.levelUp': 'Stufe erhöhen · {price}',
-    'ui.lcard.levelUpCount': 'Stufe erhöhen +{count} · {price}',
+    'ui.lcard.levelUpCount': '+{count} · {price}',
     'ui.lcard.level': 'Stufe',
 
     'ui.marks.away': 'Eins wegschicken · {icon} {cost}',

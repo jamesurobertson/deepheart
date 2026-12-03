@@ -390,7 +390,7 @@ export default {
     'ui.lcard.max': '最大レベル',
     'ui.lcard.next': '次：{value}',
     'ui.lcard.levelUp': 'レベルアップ · {price}',
-    'ui.lcard.levelUpCount': 'レベルアップ +{count} · {price}',
+    'ui.lcard.levelUpCount': '+{count} · {price}',
     'ui.lcard.level': 'レベル',
 
     'ui.marks.away': 'よそへ移す · {icon} {cost}',

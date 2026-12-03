@@ -448,7 +448,7 @@ export default {
     'ui.lcard.max': 'Макс. уровень',
     'ui.lcard.next': 'Далее: {value}',
     'ui.lcard.levelUp': 'Повысить уровень · {price}',
-    'ui.lcard.levelUpCount': 'Повысить уровень +{count} · {price}',
+    'ui.lcard.levelUpCount': '+{count} · {price}',
     'ui.lcard.level': 'Уровень',
 
     'ui.marks.away': 'Отдать одну · {icon} {cost}',

@@ -372,7 +372,7 @@ export const UI = {
   'ui.lcard.max': 'Max level',
   'ui.lcard.next': 'Next: {value}',
   'ui.lcard.levelUp': 'Level up · {price}',
-  'ui.lcard.levelUpCount': 'Level up +{count} · {price}',
+  'ui.lcard.levelUpCount': '+{count} · {price}',
   'ui.lcard.level': 'Level',
 
   'ui.marks.away': 'Send one away · {icon} {cost}',

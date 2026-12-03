@@ -402,7 +402,7 @@ export default {
     'ui.lcard.max': 'Nivel máx.',
     'ui.lcard.next': 'Siguiente: {value}',
     'ui.lcard.levelUp': 'Subir de nivel · {price}',
-    'ui.lcard.levelUpCount': 'Subir de nivel +{count} · {price}',
+    'ui.lcard.levelUpCount': '+{count} · {price}',
     'ui.lcard.level': 'Nivel',
 
     'ui.marks.away': 'Ceder una · {icon} {cost}',

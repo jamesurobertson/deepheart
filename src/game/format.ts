@@ -52,6 +52,15 @@ export function fmt(value: number | Decimal): string {
   return suffix === null ? sci(mantissa, exponent, 2) : fixed(lead, lead < 10 ? 2 : lead < 100 ? 1 : 0) + suffix;
 }
 
+/** Like fmt, but shortened from ten thousand (260K, not 260,150), for tight spots. */
+export function fmtShort(value: number) {
+  if (value < 1e4) return fmt(value);
+  const words = numberWords();
+  const { lead, step, mantissa, exponent } = stepOf(value, words.group);
+  const suffix = suffixAt(step, words.group, words.short);
+  return suffix === null ? sci(mantissa, exponent, 2) : fixed(lead, lead < 10 ? 2 : lead < 100 ? 1 : 0) + suffix;
+}
+
 /** Big number with the unit spelled out, for the main counter: "1.234 million" (past the named words, its suffix). */
 export function fmtLong(value: number | Decimal): { value: string; unit: string } {
   if (value instanceof Decimal && value.lt(HUGE)) return fmtLong(snap(value.toNumber()));
