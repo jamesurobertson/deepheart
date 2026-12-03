@@ -319,7 +319,6 @@
 :root:not(:has(#wiki)) .tr-from { font-family: 'DH CJK 8571', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .tr-odds { font-family: 'DH CJK 8571', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .heart-box p { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .heart-rows { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .bshades-note { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .set-check { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .trip-mid b { font-family: 'DH CJK 8000', var(--f-text), monospace; }
@@ -337,13 +336,6 @@
 :root:not(:has(#wiki)) .aw-face > i { font-family: 'DH CJK 8000', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .aw-kept { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .aw-away { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .awk-text b { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .awk-gain em { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .awk-gain small { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .awk-bound b { font-family: 'DH CJK 7059', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .awk-bound > i { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .awk-tap { font-family: 'DH CJK 10000', 'Silkscreen', monospace; }
-:root:not(:has(#wiki)) body.compact .awk-text b { font-family: 'DH CJK 9474', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .sp-lv th { font-family: 'DH CJK 12000', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .crash h1 { font-family: 'DH CJK 5625', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .crash p { font-family: 'DH CJK 9231', 'Silkscreen', monospace; }

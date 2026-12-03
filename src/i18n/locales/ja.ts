@@ -557,8 +557,6 @@ export default {
     'ui.trips.none': 'レベル{level}の仲間が行けます',
 
     'ui.heart.deepest': '最深階 <b>{floor} / {target}</b>',
-    'ui.heart.thisCycle': 'このサイクル',
-    'ui.heart.nextBound': '次の束縛の魂',
     'ui.heart.await': '覚醒すると縛られし者が待っています',
     'ui.heart.bound': '縛られし者',
 
@@ -582,6 +580,8 @@ export default {
     'ui.awaken.title': '心臓を覚醒させる',
     'ui.awaken.gain': '得るもの',
     'ui.awaken.boundSouls': '束縛の魂',
+    'ui.awaken.first': '心臓が目覚める',
+    'ui.scene.skip': 'スキップ',
     'ui.awaken.boundSoulsAll': '束縛の魂 · 累計{total}',
     'ui.awaken.boundWake': '縛られし者が目覚める',
     'ui.awaken.lose': '失うもの',
@@ -591,10 +591,6 @@ export default {
     'ui.awaken.kept': '残るもの：カード、トロフィー、仲間',
     'ui.awaken.respec': '縛られし者を振り直す',
     'ui.awaken.go': '覚醒',
-    'ui.awaken.first': '心臓が目覚める',
-    'ui.awaken.continuePad': '{button}で続ける',
-    'ui.awaken.continueTouch': 'タップで続ける',
-    'ui.awaken.continueClick': 'クリックで続ける',
     'ui.respec.title': '振り直しますか？',
     'ui.respec.back': { other: '{icon} 魂+{amount}が戻る' },
     'ui.respec.spiritsLeave': 'すべての英霊が去ります。',

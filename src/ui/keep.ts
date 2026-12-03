@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Atlas, Rect } from '../render/atlas.ts';
 import { BOUND, COMPS, LEGENDS, LEGEND_BY_ID, ZONES, boundName, type BoundId, type LegendId } from '../game/data.ts';
 import type { Game } from '../game/game.ts';
+import { fmt } from '../game/format.ts';
 import { KOKO_EYE, KOKO_FUR, KOKO_ROWS, KOKO_TAIL } from './koko.ts';
 import { spiritForm, spriteFrames, uiAtlas } from './px.ts';
 import { t, type UiKey } from '../i18n/index.ts';
@@ -118,6 +119,20 @@ const KOKO_HEART = ['xx.xx', 'xxxxx', '.xxx.', '..x..'];
 /** Seconds a pet lasts (her tail swishing), and how long the little heart floats up for. */
 const PET_TIME = 2.5;
 const HEART_TIME = 1.6;
+/** The first awakening as it plays in the Heart's room, in scene seconds: the Heart lights, the Bound rise one a zone
+ *  (riseGap apart) as columns of light strike down on them; a hush, the room dark but for the Heart, as the camera
+ *  pushes in; the burst, in slow motion for `slow` seconds; they kneel, the title lands, and you're left standing there. */
+const AWAKEN_SCENE = { light: 2.4, souls: [1.8, 4], rise: 3.6, riseGap: 0.5, hush: 7.9, burst: 9.1, slow: 0.7, kneel: 9.9, words: 10.4, end: 14.2 };
+const easeOut = (p: number) => 1 - (1 - Math.min(1, Math.max(0, p))) ** 3;
+const easeInOut = (p: number) => {
+  const x = Math.min(1, Math.max(0, p));
+  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+};
+/** A repeatable random number from 0 to 1 for a seed: the scene's sparks fly the same way every frame. */
+const seeded = (seed: number) => {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
 /** Seconds between pets while the key or button is held on Koko. */
 const PET_REPEAT = 0.25;
 /** What each station is, where it's used from (cells you stand on), where its label floats, and (spirits, which you
@@ -238,6 +253,11 @@ export class KeepView {
   keyed = false;
   /** Called when you reach a station you clicked, or click the one you're at. */
   onUse: (id: KeepStation) => void = () => {};
+  /** The scene's sounds as they come: each of the Bound rising (its zone), each heartbeat (how many so far), the hush,
+   *  the burst and the title. */
+  onSceneSound: (cue: 'step' | 'rise' | 'beat' | 'hush' | 'burst' | 'title', k: number) => void = () => {};
+  /** The first awakening playing out (seconds in), the bound souls it brought, and what to do when it ends. */
+  private awakening: { t: number; gain: number; beat: number; steps: number; stepAt: number; onEnd: () => void } | null = null;
   private pettedUntil = 0;
   /** A heart floating up for each pet: when it set off, where it started beside her head, and seconds per pixel up. */
   private hearts: { at: number; dx: number; dy: number; pace: number }[] = [];
@@ -363,6 +383,8 @@ export class KeepView {
   /** Click (or tap) a spot: walk there by the shortest way round. Click a station and you walk up and use it. Hold
    *  the button down and the hero follows the pointer, as in the dungeon. */
   private onPointer = (e: PointerEvent) => {
+    // (The first awakening plays through: it's the moment you've been building to.)
+    if (this.awakening) return;
     this.keyed = false;
     const [tx, ty] = this.cellAt(e);
     const station = this.stationAt(tx, ty);
@@ -445,6 +467,37 @@ export class KeepView {
     this.goal = id;
   }
 
+  /** The first awakening: in through the Heart room's door and up to the Heart, which wakes and binds the Bound. */
+  playAwakening(gain: number, onEnd: () => void) {
+    const door = HEART_DOOR[0] + 1;
+    this.hero.x = door;
+    this.hero.y = HEART_DOOR[1] + 1.5;
+    this.hero.left = false;
+    // The party strung out down the hall behind you.
+    this.trail = Array.from({ length: 200 }, (_, k) => ({ x: door, y: this.hero.y + k * TRAIL_STEP }));
+    this.party.clear();
+    this.path = [{ x: door, y: HEART[1] + 6.5 }, { x: HEART[0] + 0.5, y: HEART[1] + 2.6 }];
+    this.goal = null;
+    this.held = null;
+    this.cam = { x: HEART[0] + 0.5, y: HEART[1] + 3.2 };
+    this.awakening = { t: 0, gain, beat: 0, steps: 0, stepAt: 0, onEnd };
+  }
+
+  get inScene() {
+    return !!this.awakening;
+  }
+
+  /** The Skip button: straight to the end, everyone in place, the HUD back. */
+  skipScene() {
+    const scene = this.awakening;
+    if (!scene) return;
+    this.hero.x = HEART[0] + 0.5;
+    this.hero.y = HEART[1] + 2.6;
+    this.path = [];
+    this.awakening = null;
+    scene.onEnd();
+  }
+
   /** Arrive in front of the Heart instead of on the stairs (after an awakening), the party gathered round. */
   arriveAtHeart() {
     this.hero.x = HEART[0] + 0.5;
@@ -521,6 +574,34 @@ export class KeepView {
         const then = this.leaving.then;
         this.leaving.then = () => {};
         then();
+      }
+    }
+    const scene = this.awakening;
+    if (scene) {
+      const was = scene.t;
+      // The burst plays out in slow motion.
+      const slow = scene.t >= AWAKEN_SCENE.burst && scene.t < AWAKEN_SCENE.burst + AWAKEN_SCENE.slow ? 0.3 : 1;
+      scene.t += dt * slow;
+      const crossed = (at: number) => was < at && scene.t >= at;
+      keys = { x: 0, y: 0 };
+      this.held = null;
+      // The Heart's beat quickens as the Bound rise, races in the hush, and calms after the burst.
+      const rate = scene.t < AWAKEN_SCENE.light ? 0 : scene.t < AWAKEN_SCENE.rise ? 1.1 : scene.t < AWAKEN_SCENE.hush ? 1.1 + (scene.t - AWAKEN_SCENE.rise) * 0.35 : scene.t < AWAKEN_SCENE.burst ? 3.4 : 0.9;
+      const beats = Math.floor(scene.beat);
+      scene.beat += dt * slow * rate;
+      if (Math.floor(scene.beat) > beats && scene.t < AWAKEN_SCENE.burst) this.onSceneSound('beat', beats);
+      for (const { b } of this.bound()) if (crossed(AWAKEN_SCENE.rise + b.zone * AWAKEN_SCENE.riseGap)) this.onSceneSound('rise', b.zone);
+      if (crossed(AWAKEN_SCENE.hush)) this.onSceneSound('hush', 0);
+      if (crossed(AWAKEN_SCENE.burst)) this.onSceneSound('burst', 0);
+      if (crossed(AWAKEN_SCENE.words)) this.onSceneSound('title', 0);
+      // Your hero's footsteps on the way up to the Heart.
+      if (this.hero.moving && scene.t - scene.stepAt >= 0.32) {
+        scene.stepAt = scene.t;
+        this.onSceneSound('step', scene.steps++);
+      }
+      if (scene.t >= AWAKEN_SCENE.end) {
+        this.awakening = null;
+        scene.onEnd();
       }
     }
     if (this.petHeld && this.near === 'koko' && this.time >= this.nextPet) this.pet();
@@ -638,6 +719,8 @@ export class KeepView {
   /** A Spirit's name hangs just below its feet. Your own Spirits and the traders only show theirs when you're at them or
    *  pointing at them. */
   labels(): { id: KeepStation; label: string; verb: string; x: number; y: number; below: boolean; shown: boolean; tip?: string }[] {
+    // (None while the first awakening plays: the scene has the screen to itself.)
+    if (this.awakening) return [];
     const r = this.canvas.getBoundingClientRect();
     const s = 16 * this.zoom;
     return this.stations().map((st) => {
@@ -806,6 +889,14 @@ export class KeepView {
     const want = { x: Math.max(halfW - 1.5, Math.min(CASTLE_W + 1.5 - halfW, this.hero.x)), y: Math.max(halfH - 3.5, Math.min(H + 1.5 - halfH, this.hero.y)) };
     if (CASTLE_W + 3 < halfW * 2) want.x = CASTLE_W / 2;
     if (H + 5 < halfH * 2) want.y = H / 2 - 1;
+    const scene = this.awakening;
+    // In the awakening the camera holds on the room, and pushes in on the Heart through the hush to the burst.
+    const push = scene ? easeInOut((scene.t - AWAKEN_SCENE.hush) / (AWAKEN_SCENE.burst - AWAKEN_SCENE.hush)) * (1 - easeInOut((scene.t - AWAKEN_SCENE.kneel) / 1.4)) : 0;
+    if (scene) {
+      want.x = HEART[0] + 0.5;
+      // (A little high, so the Heart clears the letterbox's top bar.)
+      want.y = HEART[1] + 3.2 - push * 2.8;
+    }
     this.cam.x += (want.x - this.cam.x) * Math.min(1, dt * 6);
     this.cam.y += (want.y - this.cam.y) * Math.min(1, dt * 6);
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -813,7 +904,18 @@ export class KeepView {
     g.fillStyle = '#100c0d';
     g.fillRect(0, 0, c.width, c.height);
     // World to screen: one atlas pixel is `zoom` screen pixels; the camera sits in the middle of the view.
-    g.setTransform(dpr * this.zoom, 0, 0, dpr * this.zoom, Math.round(dpr * (w / 2 - this.cam.x * s)), Math.round(dpr * (h / 2 - this.cam.y * s)));
+    // (Each of the Bound landing jolts the room; the hush trembles; the burst shakes it hard.)
+    let shake = 0;
+    if (scene) {
+      const since = scene.t - AWAKEN_SCENE.rise;
+      const landing = since >= 0 && since < 8 * AWAKEN_SCENE.riseGap + 0.3 ? since % AWAKEN_SCENE.riseGap : 99;
+      if (landing < 0.25) shake = (0.25 - landing) * 8;
+      if (scene.t > AWAKEN_SCENE.hush && scene.t < AWAKEN_SCENE.burst) shake = 0.4 + (scene.t - AWAKEN_SCENE.hush) * 0.6;
+      if (scene.t > AWAKEN_SCENE.burst && scene.t < AWAKEN_SCENE.burst + 1.2) shake = (AWAKEN_SCENE.burst + 1.2 - scene.t) * 7;
+    }
+    const jolt = () => (Math.random() - 0.5) * shake * this.zoom * dpr;
+    const lens = this.zoom * (1 + 0.45 * push);
+    g.setTransform(dpr * lens, 0, 0, dpr * lens, Math.round(dpr * (w / 2 - this.cam.x * 16 * lens) + jolt()), Math.round(dpr * (h / 2 - this.cam.y * 16 * lens) + jolt()));
     const rect = (name: string, frame = 0): Rect | null => {
       if (!atlas.has(name)) return null;
       const anim = atlas.anim(name);
@@ -1050,13 +1152,21 @@ export class KeepView {
       const column = atlas.rect('column');
       stand(img, column, HEART[0] + 0.5, HEART[1] + 1, false, 'sepia(1) hue-rotate(-50deg) saturate(2.4) brightness(0.8)');
       const heart = atlas.rect('ui_heart_full');
-      const beat = ready || awake ? 1 + 0.12 * Math.max(0, Math.sin(this.time * (ready ? 6 : 3))) ** 8 : 1;
+      // In the awakening it starts grey, lights, and beats faster and faster (and swells as it bursts).
+      const lit = scene ? easeOut((scene.t - AWAKEN_SCENE.light) / 1.2) : 1;
+      const pulse = scene ? Math.max(0, Math.sin(scene.beat * Math.PI * 2)) ** 8 * lit : 0;
+      const swell = scene && scene.t > AWAKEN_SCENE.burst && scene.t < AWAKEN_SCENE.burst + 0.4 ? 1.6 - (scene.t - AWAKEN_SCENE.burst) * 1.5 : 1;
+      const beat = scene ? (1 + (scene.t > AWAKEN_SCENE.hush && scene.t < AWAKEN_SCENE.burst ? 0.32 : 0.16) * pulse) * swell : ready || awake ? 1 + 0.12 * Math.max(0, Math.sin(this.time * (ready ? 6 : 3))) ** 8 : 1;
       const size = 2 * beat;
       g.save();
       g.translate((HEART[0] + 0.5) * 16, (HEART[1] - 1.1) * 16 + Math.sin(this.time * 1.4) * 1.5);
       g.scale(size, size);
-      const look = !ready && !awake ? 'grayscale(0.85) brightness(0.55)' : `drop-shadow(0 0 ${ready ? 3 : 1.5}px rgba(255, 90, 126, 0.9))`;
-      blit(img, heart, -heart.w / 2, -heart.h / 2, look, 2);
+      const grey = 'grayscale(0.85) brightness(0.55)';
+      const look = !ready && !awake ? grey : `drop-shadow(0 0 ${ready ? 3 : 1.5}px rgba(255, 90, 126, 0.9))`;
+      if (lit < 1) blit(img, heart, -heart.w / 2, -heart.h / 2, grey, 2);
+      g.globalAlpha = lit;
+      if (lit > 0) blit(img, heart, -heart.w / 2, -heart.h / 2, look, 2);
+      g.globalAlpha = 1;
       g.restore();
     } });
     // The Bound, with red sparks rising round them: in the Heart's red until you buy a level, as Spirits on offer are
@@ -1068,13 +1178,28 @@ export class KeepView {
       const frame = (tick + k) % src.frames.length;
       const r = src.frames[frame];
       const unbought = this.game.boundLv(b.id) === 0;
+      // In the awakening each rises out of the floor in zone order, a ghost until the burst, and kneels after it.
+      const rise = scene ? easeOut((scene.t - AWAKEN_SCENE.rise - b.zone * AWAKEN_SCENE.riseGap) / 0.7) : 1;
+      if (rise <= 0) return;
+      const ghost = scene ? Math.min(1, rise * 1.2) * (0.55 + 0.45 * easeOut((scene.t - AWAKEN_SCENE.burst - 0.6) / 0.5)) : 1;
+      const kneel = scene && scene.t > AWAKEN_SCENE.kneel ? 1 - 0.18 * Math.sin(Math.min(1, (scene.t - AWAKEN_SCENE.kneel) / 2.2) * Math.PI) : 1;
+      const feet = (at[1] + 1) * 16;
       standing.push({ y: at[1] + 1, draw: () => {
-        shadow(at[0] + 0.5, at[1] + 1, 7);
+        if (rise >= 1) shadow(at[0] + 0.5, at[1] + 1, 7);
+        g.save();
+        if (rise < 1 || kneel < 1) {
+          g.beginPath();
+          g.rect(at[0] * 16 - 40, feet - 80, 96, 80);
+          g.clip();
+          g.translate(0, (1 - rise) * r.h + feet * (1 - kneel));
+          g.scale(1, kneel);
+        }
         const look = unbought ? 'grayscale(1) sepia(1) hue-rotate(308deg) saturate(2.6) brightness(1.15) drop-shadow(0 0 3px rgba(255, 90, 126, 0.9))' : '';
-        if (unbought) g.globalAlpha = 0.86;
+        g.globalAlpha = (unbought ? 0.86 : 1) * ghost;
         const tinted = boss.tint !== undefined ? this.tinted(src.img, r, boss.tint) : null;
         if (tinted) standLit(`bound:${b.id}`, tinted, { x: 0, y: 0, w: r.w, h: r.h } as Rect, at[0] + 0.5, at[1] + 1, at[0] > HEART[0], look);
         else standLit(`bound:${b.id}`, src.img, r, at[0] + 0.5, at[1] + 1, at[0] > HEART[0], look);
+        g.restore();
         g.globalAlpha = 1;
         for (let w = 0; w < 6; w++) {
           const phase = (this.time * 0.3 + w / 6 + k * 0.21) % 1;
@@ -1224,5 +1349,158 @@ export class KeepView {
     glow.addColorStop(1, 'rgba(179, 140, 255, 0)');
     g.fillStyle = glow;
     g.fillRect(cx - 70, cy - 70, 140, 140);
+    if (scene) this.drawAwakening(scene, g, w, h, dpr);
+  }
+
+  /** The awakening over the room: the dark lifting, souls streaming into the Heart, the Bound's columns of light, the
+   *  hush closing in on the Heart, the burst (rings, sparks), embers, and the title landing. */
+  private drawAwakening(scene: NonNullable<KeepView['awakening']>, g: CanvasRenderingContext2D, w: number, h: number, dpr: number) {
+    const time = scene.t;
+    const S = AWAKEN_SCENE;
+    const hx = (HEART[0] + 0.5) * 16, hy = (HEART[1] - 1.1) * 16;
+    const lit = easeOut((time - S.light) / 1.2);
+    const pulse = Math.max(0, Math.sin(scene.beat * Math.PI * 2)) ** 8 * lit;
+    const sinceBurst = time - S.burst;
+    // Souls off the hero into the Heart.
+    if (time > S.souls[0] && time < S.souls[1]) {
+      const fx = this.hero.x * 16, fy = this.hero.y * 16 - 12;
+      for (let i = 0; i < 36; i++) {
+        const p = ((time - S.souls[0]) * 0.9 + i / 36) % 1;
+        g.fillStyle = i % 3 ? '#b38cff' : '#efe4ff';
+        g.globalAlpha = Math.sin(p * Math.PI) * Math.min(1, (S.souls[1] - time) * 2);
+        const size = i % 4 ? 1 : 2;
+        g.fillRect(Math.round(fx + (hx - fx) * p + Math.sin(i * 2.3 + time * 3) * 12 * (1 - p)), Math.round(fy + (hy - fy) * p), size, size);
+      }
+      g.globalAlpha = 1;
+    }
+    // The room in the Heart's red, breathing with it.
+    if (lit > 0) {
+      const red = g.createRadialGradient(hx, hy + 30, 0, hx, hy + 30, 130 + pulse * 30);
+      red.addColorStop(0, `rgba(255, 90, 126, ${0.3 * lit + pulse * 0.28})`);
+      red.addColorStop(1, 'rgba(255, 90, 126, 0)');
+      g.fillStyle = red;
+      g.fillRect(hx - 170, hy - 140, 340, 340);
+    }
+    // A column of light strikes down on each of the Bound as it rises, and fades as it stands.
+    for (const { b, at } of this.bound()) {
+      const p = (time - S.rise - b.zone * S.riseGap) / 0.9;
+      if (p < 0 || p > 1) continue;
+      const bx = (at[0] + 0.5) * 16, feet = (at[1] + 1) * 16;
+      const reach = easeOut(p / 0.12);
+      const top = feet - 160;
+      const beam = g.createLinearGradient(0, top, 0, feet);
+      beam.addColorStop(0, 'rgba(255, 90, 126, 0)');
+      beam.addColorStop(0.6, `rgba(255, 90, 126, ${0.6 * (1 - p)})`);
+      beam.addColorStop(1, `rgba(255, 240, 245, ${0.95 * (1 - p)})`);
+      g.fillStyle = beam;
+      const wide = 10 + 14 * (1 - p);
+      g.fillRect(bx - wide / 2, top, wide, (feet - top) * reach);
+      g.fillStyle = `rgba(255, 220, 230, ${0.8 * (1 - p)})`;
+      g.beginPath();
+      g.ellipse(bx, feet, 10 + p * 18, 3 + p * 5, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // The hush: the room closes in until only the Heart is lit.
+    const hush = easeInOut((time - S.hush) / (S.burst - S.hush)) * (1 - easeOut(sinceBurst / 0.3));
+    if (hush > 0) {
+      const dark = g.createRadialGradient(hx, hy, 18, hx, hy, 150);
+      dark.addColorStop(0, 'rgba(6, 3, 5, 0)');
+      dark.addColorStop(1, `rgba(6, 3, 5, ${0.88 * hush})`);
+      g.fillStyle = dark;
+      g.fillRect(hx - 400, hy - 300, 800, 700);
+    }
+    if (sinceBurst > 0) {
+      // Rings out of the Heart, one after another.
+      for (let ring = 0; ring < 3; ring++) {
+        const p = (sinceBurst - ring * 0.12) / 1.3;
+        if (p <= 0 || p >= 1) continue;
+        g.strokeStyle = ring === 1 ? `rgba(255, 255, 255, ${1 - p})` : `rgba(255, 120, 150, ${1 - p})`;
+        g.lineWidth = 4 - ring;
+        g.beginPath();
+        g.ellipse(hx, hy + 20, p * (200 + ring * 40), p * (110 + ring * 20), 0, 0, Math.PI * 2);
+        g.stroke();
+      }
+      // Sparks bursting out of the Heart.
+      const fly = Math.min(sinceBurst, 2.2);
+      for (let i = 0; i < 170; i++) {
+        const angle = seeded(i) * Math.PI * 2, speed = 50 + seeded(i + 500) * 170;
+        const life = 1 - fly / (1 + seeded(i + 900) * 1.2);
+        if (life <= 0) continue;
+        g.globalAlpha = life;
+        g.fillStyle = i % 5 === 0 ? '#ffffff' : i % 2 ? '#ff5a7e' : '#ffb3c4';
+        const size = i % 7 === 0 ? 3 : i % 3 === 0 ? 2 : 1;
+        g.fillRect(Math.round(hx + Math.cos(angle) * speed * fly), Math.round(hy + Math.sin(angle) * speed * fly * 0.7 + 40 * fly * fly), size, size);
+      }
+      for (const { at } of this.bound()) {
+        const bx = (at[0] + 0.5) * 16, by = (at[1] + 1) * 16 - 12;
+        // Each of the Bound flashes white as the Heart takes them.
+        const flash = Math.max(0, 1 - sinceBurst / 0.5);
+        if (flash > 0) {
+          g.globalAlpha = flash * 0.7;
+          const glow = g.createRadialGradient(bx, by, 0, bx, by, 26);
+          glow.addColorStop(0, '#ffffff');
+          glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          g.fillStyle = glow;
+          g.fillRect(bx - 26, by - 26, 52, 52);
+        }
+      }
+      g.globalAlpha = 1;
+      // Embers drift up through the room for the rest of the scene.
+      for (let i = 0; i < 60; i++) {
+        const rise = ((sinceBurst * (0.18 + seeded(i + 40) * 0.2) + seeded(i + 80)) % 1);
+        g.globalAlpha = Math.sin(rise * Math.PI) * 0.8 * Math.min(1, (S.end - time) / 1);
+        g.fillStyle = i % 4 ? '#ff5a7e' : '#ffd0dc';
+        g.fillRect(Math.round(16 + seeded(i) * 13 * 16 + Math.sin(time * 1.5 + i) * 3), Math.round(12 * 16 - rise * 10 * 16), 1, 1);
+      }
+      g.globalAlpha = 1;
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // The dark it opens out of.
+    const dark = Math.max(0, 0.92 - easeOut((time - 0.2) / 1.6) * 0.92 + (lit < 1 ? 0.35 * (1 - lit) * easeOut(time / 1.8) : 0));
+    if (dark > 0) {
+      g.fillStyle = `rgba(6, 3, 5, ${dark})`;
+      g.fillRect(0, 0, w, h);
+    }
+    // The white-out.
+    if (sinceBurst > 0 && sinceBurst < 1.2) {
+      g.fillStyle = `rgba(255, 255, 255, ${sinceBurst < 0.12 ? 1 : Math.max(0, 1 - (sinceBurst - 0.12) / 1.08)})`;
+      g.fillRect(0, 0, w, h);
+    }
+    // The title slams in low on the screen, the bound souls count up under it, and both fade as the scene ends.
+    const since = time - S.words;
+    if (since > 0) {
+      const fade = Math.max(0, Math.min(1, (S.end - time) / 0.8));
+      const big = Math.round(Math.min(w / 18, h / 11));
+      // (A soft dark under the words, so they read over the room.)
+      const under = g.createLinearGradient(0, h - big * 3.2, 0, h);
+      under.addColorStop(0, 'rgba(6, 3, 5, 0)');
+      under.addColorStop(1, `rgba(6, 3, 5, ${0.7 * Math.min(1, since * 3) * fade})`);
+      g.fillStyle = under;
+      g.fillRect(0, h - big * 3.2, w, big * 3.2);
+      const slam = since < 0.35 ? 2.4 - 1.5 * easeOut(since / 0.35) : 1 + 0.08 * Math.max(0, Math.sin((since - 0.35) * 18)) * Math.max(0, 1 - (since - 0.35) * 3);
+      const y = h - big * 1.5;
+      g.globalAlpha = Math.min(1, since * 5) * fade;
+      g.textAlign = 'center';
+      g.save();
+      g.translate(w / 2, y);
+      g.scale(slam, slam);
+      g.font = `${big}px 'Jersey 10', monospace`;
+      g.fillStyle = '#000';
+      g.fillText(t('ui.awaken.first'), 3, 3);
+      g.fillStyle = '#ffd0dc';
+      g.fillText(t('ui.awaken.first'), 0, 0);
+      g.restore();
+      const count = easeOut((since - 0.5) / 1.4);
+      if (count > 0) {
+        g.globalAlpha = Math.min(1, (since - 0.5) * 4) * fade;
+        g.font = `${Math.round(big * 0.6)}px 'Jersey 10', monospace`;
+        const gained = `+${fmt(Math.round(scene.gain * count))} ${t('ui.awaken.boundSouls')}`;
+        g.fillStyle = '#000';
+        g.fillText(gained, w / 2 + 2, y + big * 0.72 + 2);
+        g.fillStyle = '#ff5a7e';
+        g.fillText(gained, w / 2, y + big * 0.72);
+      }
+      g.globalAlpha = 1;
+    }
   }
 }

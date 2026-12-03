@@ -615,8 +615,6 @@ export default {
     'ui.trips.none': 'Идти могут соратники от уровня {level}',
 
     'ui.heart.deepest': 'Глубочайший этаж <b>{floor} / {target}</b>',
-    'ui.heart.thisCycle': 'Этот цикл',
-    'ui.heart.nextBound': 'Следующая скованная душа',
     'ui.heart.await': 'Скованные ждут вас после пробуждения',
     'ui.heart.bound': 'Скованные',
 
@@ -640,6 +638,8 @@ export default {
     'ui.awaken.title': 'Пробудить Сердце',
     'ui.awaken.gain': 'Получите',
     'ui.awaken.boundSouls': 'скованные души',
+    'ui.awaken.first': 'Сердце пробуждается',
+    'ui.scene.skip': 'Пропустить',
     'ui.awaken.boundSoulsAll': 'скованные души · всего {total}',
     'ui.awaken.boundWake': 'Скованные пробуждаются',
     'ui.awaken.lose': 'Потеряете',
@@ -649,10 +649,6 @@ export default {
     'ui.awaken.kept': 'Останутся: карты, трофеи, соратники',
     'ui.awaken.respec': 'Сбросить Скованных',
     'ui.awaken.go': 'Пробудить',
-    'ui.awaken.first': 'Сердце пробуждается',
-    'ui.awaken.continuePad': 'Нажмите {button}, чтобы продолжить',
-    'ui.awaken.continueTouch': 'Коснитесь, чтобы продолжить',
-    'ui.awaken.continueClick': 'Кликните, чтобы продолжить',
     'ui.respec.title': 'Сбросить?',
     'ui.respec.back': {
       one: 'Возврат: {icon} +{amount} душа',

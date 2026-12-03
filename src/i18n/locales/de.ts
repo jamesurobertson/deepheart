@@ -568,8 +568,6 @@ export default {
     'ui.trips.none': 'Gefährten ab Stufe {level} können los',
 
     'ui.heart.deepest': 'Tiefste Ebene <b>{floor} / {target}</b>',
-    'ui.heart.thisCycle': 'Dieser Zyklus',
-    'ui.heart.nextBound': 'Nächste gebundene Seele',
     'ui.heart.await': 'Die Gebundenen warten nach deiner Erweckung',
     'ui.heart.bound': 'Die Gebundenen',
 
@@ -593,6 +591,8 @@ export default {
     'ui.awaken.title': 'Das Herz erwecken',
     'ui.awaken.gain': 'Gewinn',
     'ui.awaken.boundSouls': 'gebundene Seelen',
+    'ui.awaken.first': 'Das Herz erwacht',
+    'ui.scene.skip': 'Überspringen',
     'ui.awaken.boundSoulsAll': 'gebundene Seelen · {total} insgesamt',
     'ui.awaken.boundWake': 'Die Gebundenen erwachen',
     'ui.awaken.lose': 'Verlust',
@@ -602,10 +602,6 @@ export default {
     'ui.awaken.kept': 'Bleibt: Karten, Trophäen, Gefährten',
     'ui.awaken.respec': 'Gebundene neu verteilen',
     'ui.awaken.go': 'Erwecken',
-    'ui.awaken.first': 'Das Herz erwacht',
-    'ui.awaken.continuePad': 'Drücke {button}, um fortzufahren',
-    'ui.awaken.continueTouch': 'Tippe, um fortzufahren',
-    'ui.awaken.continueClick': 'Klicke, um fortzufahren',
     'ui.respec.title': 'Neu verteilen?',
     'ui.respec.back': { one: '{icon} +{amount} Seele zurück', other: '{icon} +{amount} Seelen zurück' },
     'ui.respec.spiritsLeave': 'Alle Geister gehen.',

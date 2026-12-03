@@ -557,8 +557,6 @@ export default {
     'ui.trips.none': '{level}级的同伴可以出发',
 
     'ui.heart.deepest': '最深楼层<b>{floor} / {target}</b>',
-    'ui.heart.thisCycle': '本轮',
-    'ui.heart.nextBound': '下一缚魂',
     'ui.heart.await': '唤醒之后，被缚者在此等候',
     'ui.heart.bound': '被缚者',
 
@@ -582,6 +580,8 @@ export default {
     'ui.awaken.title': '唤醒心脏',
     'ui.awaken.gain': '获得',
     'ui.awaken.boundSouls': '缚魂',
+    'ui.awaken.first': '心脏觉醒了',
+    'ui.scene.skip': '跳过',
     'ui.awaken.boundSoulsAll': '缚魂 · 共{total}',
     'ui.awaken.boundWake': '被缚者苏醒',
     'ui.awaken.lose': '失去',
@@ -591,10 +591,6 @@ export default {
     'ui.awaken.kept': '保留：卡牌、奖杯、同伴',
     'ui.awaken.respec': '重置被缚者',
     'ui.awaken.go': '唤醒',
-    'ui.awaken.first': '心脏觉醒了',
-    'ui.awaken.continuePad': '按{button}继续',
-    'ui.awaken.continueTouch': '点按继续',
-    'ui.awaken.continueClick': '点击继续',
     'ui.respec.title': '重置？',
     'ui.respec.back': { other: '返还{icon} +{amount}灵魂' },
     'ui.respec.spiritsLeave': '所有英灵都会离开。',

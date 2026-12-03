@@ -583,8 +583,6 @@ export default {
     'ui.trips.none': 'Companheiros no nível {level} podem ir',
 
     'ui.heart.deepest': 'Andar mais fundo <b>{floor} / {target}</b>',
-    'ui.heart.thisCycle': 'Este ciclo',
-    'ui.heart.nextBound': 'Próxima alma acorrentada',
     'ui.heart.await': 'Os Acorrentados esperam depois que você despertar',
     'ui.heart.bound': 'Os Acorrentados',
 
@@ -608,6 +606,8 @@ export default {
     'ui.awaken.title': 'Despertar o Coração',
     'ui.awaken.gain': 'Ganha',
     'ui.awaken.boundSouls': 'almas acorrentadas',
+    'ui.awaken.first': 'O Coração desperta',
+    'ui.scene.skip': 'Pular',
     'ui.awaken.boundSoulsAll': 'almas acorrentadas · {total} no total',
     'ui.awaken.boundWake': 'Os Acorrentados despertam',
     'ui.awaken.lose': 'Perde',
@@ -617,10 +617,6 @@ export default {
     'ui.awaken.kept': 'Mantidos: cartas, troféus, companheiros',
     'ui.awaken.respec': 'Redistribuir os Acorrentados',
     'ui.awaken.go': 'Despertar',
-    'ui.awaken.first': 'O Coração desperta',
-    'ui.awaken.continuePad': 'Pressione {button} para continuar',
-    'ui.awaken.continueTouch': 'Toque para continuar',
-    'ui.awaken.continueClick': 'Clique para continuar',
     'ui.respec.title': 'Redistribuir?',
     'ui.respec.back': { one: '{icon} +{amount} alma de volta', many: '{icon} +{amount} almas de volta', other: '{icon} +{amount} almas de volta' },
     'ui.respec.spiritsLeave': 'Todos os Espíritos vão embora.',

@@ -191,11 +191,6 @@ const GOLD_DAZZLE = `<span class="cr-dazzle"><i class="cr-aura"></i>${Array.from
 }).join('')}${Array.from({ length: 22 }, (_, k) =>
   `<i class="cr-mote" style="--x:${8 + ((k * 37) % 84)}%;--d:${(1.6 + ((k * 11) % 12) / 10).toFixed(1)}s;--w:${(0.6 + ((k * 19) % 20) / 10).toFixed(1)}s;--s:${(1 + ((k * 3) % 3) * 0.5).toFixed(1)}"></i>`).join('')}</span>`;
 
-/** The red glitter on each Bound in the awakening: motes rising off it and a few stars twinkling over it. */
-const GLINT = `${Array.from({ length: 9 }, (_, k) =>
-  `<i class="glint-mote" style="--x:${10 + ((k * 37) % 80)}%;--d:${(1.2 + ((k * 13) % 10) / 10).toFixed(1)}s;--w:${-((k * 29) % 20) / 10}s;--s:${1 + (k % 2)}"></i>`).join('')}${Array.from({ length: 3 }, (_, k) =>
-  `<i class="glint-star" style="--x:${[18, 78, 50][k]}%;--y:${[30, 45, 8][k]}%;--d:${(1.1 + k * 0.4).toFixed(1)}s;--w:${(k * 0.5).toFixed(1)}s">${STAR}</i>`).join('')}`;
-
 /** The cursor's badge over something you can use: a little speech bubble. */
 const ACT_GLYPH = '<svg viewBox="0 0 9 8" width="27" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#140a12" d="M1 0h7v1H1zM0 1h1v4H0zM8 1h1v4H8zM1 5h2v1H1zM5 5h3v1H5zM2 6h1v2H2zM3 6h2v1H3z"/><path fill="#fff4d6" d="M1 1h7v4H1zM3 5h2v1H3z"/><path fill="#140a12" d="M2 3h1v1H2zM4 3h1v1H4zM6 3h1v1H6z"/></svg>';
 
@@ -757,6 +752,12 @@ export class Ui {
       this.el.blade.hidden = true;
       document.body.classList.remove('blade-on');
     });
+    // Keys do nothing while the first awakening plays (it plays through; nothing else should hear them).
+    addEventListener('keydown', (e) => {
+      if (!this.keepView?.inScene) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
     // In the Keep, Space, Enter or E uses whatever you're standing at.
     addEventListener('keydown', (e) => {
       const near = this.keepView?.near;
@@ -1109,7 +1110,7 @@ export class Ui {
     el.classList.remove('shake');
     void el.offsetWidth;
     el.classList.add('shake');
-    this.hooks.sound('close', { vol: 0.3, rate: 1.4 });
+    this.hooks.sound('nope', { vol: 0.3, rate: 1.4 });
   }
 
   private action(act: string, el: HTMLElement) {
@@ -1445,10 +1446,11 @@ export class Ui {
       case 'bank': this.bankCoins(ev.id, ev.by); break;
       case 'ability': {
         const a = ABILITY_BY_ID.get(ev.id)!;
-        if (ev.unlocked) {
+        // (Only the first time ever: a later run unlocking it again needs no telling.)
+        if (ev.unlocked && ev.first) {
           this.toast(`<b>${t('ui.toast.abilityUnlocked', { name: esc(a.name) })}</b><small>${esc(g.abilityText(a.id))}</small>`, 'flask_big_yellow', 'trophy');
           this.hooks.sound('levelup', { vol: 0.6 });
-        } else this.hooks.sound('awaken', { vol: 0.5 });
+        } else if (!ev.unlocked) this.hooks.sound('awaken', { vol: 0.5 });
         break;
       }
       case 'sweep': {
@@ -1513,7 +1515,7 @@ export class Ui {
         this.rowCache[ev.comp] = '';
         this.bump(this.rows[ev.comp]);
         break;
-      case 'reveal': this.toast(t('ui.toast.newCompanion', { name: COMPS[ev.comp].name }), COMPS[ev.comp].sprite); break;
+      case 'reveal': if (ev.first) this.toast(t('ui.toast.newCompanion', { name: COMPS[ev.comp].name }), COMPS[ev.comp].sprite); break;
       case 'trophy': {
         // A card trophy waits for its card: the card is collected when you've seen it, not when it drops.
         const req = TROPHIES.find((x) => x.id === ev.id)!.req.t;
@@ -1851,6 +1853,7 @@ export class Ui {
       this.keepView.onUse = (id) => this.station(id);
       if (this.arriveAtHeart) this.keepView.arriveAtHeart();
       this.arriveAtHeart = false;
+      this.awakeningScene?.start(this.keepView);
     } else if (!g.s.inKeep && this.keepView) {
       this.keepView.destroy();
       this.keepView = null;
@@ -1859,7 +1862,9 @@ export class Ui {
       const keys = this.modal ? { x: 0, y: 0 } : { x: (this.keys.has('right') ? 1 : 0) - (this.keys.has('left') ? 1 : 0), y: (this.keys.has('down') ? 1 : 0) - (this.keys.has('up') ? 1 : 0) };
       // The Legend picked in the menu is the one lit in the shrine behind it.
       if ((this.modal === 'abyss' || this.modal === 'spirits') && this.legendPick) this.keepView.pinned = `offer:${this.legendPick}`;
-      this.keepView.frame(dt, keys, this.field.w, this.field.h, this.field.shownW);
+      // (The first awakening has the whole screen: the HUD is out of its way.)
+      const whole = this.keepView.inScene;
+      this.keepView.frame(dt, keys, whole ? innerWidth : this.field.w, whole ? innerHeight : this.field.h, this.field.shownW);
     }
     this.keepLabelsFrame();
     // A held attack keeps to whatever is under the cursor, which changes as monsters move and die even when the mouse
@@ -4040,7 +4045,7 @@ export class Ui {
     if (DEMO) return '';
     const g = this.game;
     const cycle = g.cycleSouls();
-    let bar: string;
+    let bar = '';
     if (g.canAwaken()) {
       const pay = `<div class="as-gain">${boundGlyph(3.6)}<b>+${fmt(g.pendingBound())}</b><span>${t('ui.awaken.boundSouls')}</span></div>`;
       bar = `${pay}<div class="as-go"><button class="btn primary" data-act="awaken">${t('ui.awaken.go')}</button></div>`;
@@ -4048,16 +4053,13 @@ export class Ui {
     } else if (Math.max(g.s.cycleBest, g.s.maxFloor) < TUNE.awakenFloor && (!g.s.awakens || cycle >= g.nextBoundAt())) {
       const best = Math.max(g.s.cycleBest, g.s.maxFloor);
       bar = `<div class="as-go locked"><p>${t('ui.heart.deepest', { floor: fmt(best), target: fmt(TUNE.awakenFloor) })}</p><div class="bar heart-bar"><i style="width:${Math.min(100, (best / TUNE.awakenFloor) * 100)}%"></i></div></div>`;
-    } else {
-      const at = g.nextBoundAt();
-      bar = `<div class="as-go locked"><dl class="heart-rows"><dt>${t('ui.heart.thisCycle')}</dt><dd>${fmt(cycle)}</dd><dt>${t('ui.heart.nextBound')}</dt><dd>${fmt(at)}</dd></dl></div>`;
     }
     // Before the first awakening the Bound wait as shadows, as the Spirits do before the first ascent.
     if (!g.s.awakens) {
       const shades = BOUND.map((b) => `<span class="bshade">${silhouette(ZONES[b.zone].boss.sprite, 56, '#0b0710')}</span>`).join('');
       return `<div class="ascend heart-box">${bar}</div><div class="bshades">${shades}</div><p class="bshades-note">${t('ui.heart.await')}</p>`;
     }
-    return `<div class="ascend heart-box">${bar}</div>
+    return `${bar ? `<div class="ascend heart-box">${bar}</div>` : ''}
       <div class="lc-head"><h3>${t('ui.heart.bound')}</h3></div>
       <div class="lcards">${BOUND.map((b) => this.boundCard(b)).join('')}</div>`;
   }
@@ -4206,9 +4208,9 @@ export class Ui {
   cutscene = false;
 
   /**
-   * The awakening as a scene: the room goes dark, the Heart beats faster and faster as your souls stream into it, bursts,
-   * the bound souls count up and the Bound rise round it (out of the dark, the first time). A click skips ahead; the
-   * end is the Heart's room in the Keep, with the Bound open.
+   * The awakening. The first plays out in the Heart's room (see KeepView.playAwakening): out of the dark, the hero walks
+   * up to the Heart, it wakes and binds the Bound, and you're left standing there as the HUD slides back. After that,
+   * a curtain like an ascent's: the awakening's number and the bound souls it brought, then you're before the Heart.
    */
   private playAwakening(respec: boolean) {
     if (DEMO) return;
@@ -4216,113 +4218,92 @@ export class Ui {
     if (!g.canAwaken() || this.descending) return;
     const first = !g.s.awakens;
     const gain = g.pendingBound();
-    const title = first ? t('ui.awaken.first') : t('ui.awakening', { n: g.s.awakens + 1 });
     this.descending = true;
-    this.cutscene = true;
+    // (Later awakenings hush the music under their curtain, as before; the first plays over the Keep's tune.)
+    this.cutscene = !first;
     this.modal = null;
     this.el.modalWrap.hidden = true;
     this.hideTip();
-    // Red sparks fill the dark: drifting up all through, bursting out from the Heart when it wakes.
-    const embers = Array.from({ length: 140 }, (_, k) =>
-      `<i style="--x:${(k * 37) % 100}%;--d:${(2.6 + ((k * 13) % 40) / 10).toFixed(1)}s;--w:${-((k * 29) % 70) / 10}s;--s:${1 + ((k * 7) % 4)};--dx:${((k * 23) % 80) - 40}px"></i>`).join('');
-    const sparks = Array.from({ length: 48 }, (_, k) => {
-      const a = (k / 48) * 360 + ((k * 31) % 17);
-      return `<i style="--a:${a}deg;--r:${30 + ((k * 41) % 45)}vmin;--t:${(0.8 + ((k * 7) % 9) / 10).toFixed(1)}s;--s:${1 + ((k * 3) % 3)}"></i>`;
-    }).join('');
-    const souls = Array.from({ length: 40 }, (_, k) => {
-      const angle = (k / 40) * 360 + ((k * 47) % 23);
-      return `<i style="--a:${angle}deg;--r:${55 + ((k * 29) % 30)}vmin;--d:${(0.9 + ((k * 37) % 230) / 100).toFixed(2)}s;--t:${(0.9 + ((k * 13) % 7) / 10).toFixed(1)}s;--s:${1 + ((k * 5) % 3)}"></i>`;
-    }).join('');
-    const ring = BOUND.map((b, k) => {
-      const angle = (k / BOUND.length) * Math.PI * 2 - Math.PI / 2;
-      const lv = g.boundLv(b.id);
-      return `<span class="awk-bound" style="--x:${(Math.cos(angle) * 34).toFixed(1)}vmin;--y:${(Math.sin(angle) * 30).toFixed(1)}vmin;--k:${k}">
-        <span class="awk-glint">${GLINT}</span><span class="awk-fig">${bossFig(b, 72, 84)}</span>
-        <b>${esc(boundName(b))}</b>${!first && lv && !respec ? `<i>${lv}</i>` : ''}</span>`;
-    }).join('');
-    const el = document.createElement('div');
-    el.className = `awk${first ? ' first' : ''}`;
-    el.innerHTML = `<div class="awk-embers">${embers}</div><div class="awk-souls">${souls}</div><div class="awk-sparks">${sparks}</div><div class="awk-ring">${ring}</div>
-      <div class="awk-heart">${G.heart(18)}<i class="awk-wave"></i></div><div class="awk-flash"></div>
-      <div class="awk-text"><b>${esc(title)}</b><span class="awk-gain">${boundGlyph(3)}<em>0</em><small>${t('ui.awaken.boundSouls')}</small></span></div>
-      <span class="awk-tap">${this.byInput('ui.awaken.continuePad', 'ui.awaken.continueTouch', 'ui.awaken.continueClick', { button: padGlyph('a', 18) })}</span>`;
-    this.root.appendChild(el);
-    const timers: number[] = [];
-    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
-    let awoken = false;
+    const c = this.el.curtain;
+    c.hidden = false;
+    c.className = 'curtain in';
+    c.querySelector('b')!.textContent = first ? '' : t('ui.awakening', { n: g.s.awakens + 1 });
+    c.querySelector('span')!.textContent = first ? '' : `+${fmt(gain)} ${t('ui.awaken.boundSouls')}`;
+    // (The first has its music and no effects; later ones sound as an ascent does.)
+    if (!first) this.hooks.sound('descend', { vol: 0.6, rate: 0.7 });
     const awaken = () => {
-      if (awoken) return;
-      awoken = true;
       g.awaken(respec);
       this.shown = new Decimal(0);
       this.rowCache.fill('');
       this.floorKey = '';
       this.hooks.save();
     };
-    // Once the dark has closed over wherever you were, up to the Keep behind it: the dungeon stops (no fighting under
-    // the scene), and you come out in front of the Heart.
-    let moved = false;
-    const toKeep = () => {
-      if (moved) return;
-      moved = true;
-      // (Already up there: just step over to the Heart.)
-      if (g.s.inKeep) this.keepView?.arriveAtHeart();
-      else {
-        this.arriveAtHeart = true;
-        g.enterKeep();
-      }
-    };
-    at(750, toKeep);
-    // The Heart beats faster and faster as the souls pour in.
-    this.hooks.sound('descend', { vol: 0.6, rate: 0.7 });
-    [900, 1700, 2350, 2850, 3200, 3450, 3650].forEach((ms, k) => at(ms, () => {
-      el.classList.remove('thump');
-      void el.offsetWidth;
-      el.classList.add('thump');
-      this.hooks.sound('boss', { vol: 0.25 + k * 0.06, rate: 0.55 + k * 0.03 });
-    }));
-    at(3900, () => {
-      awaken();
-      el.classList.add('burst');
-      this.hooks.sound('awaken', { vol: 1 });
-      this.hooks.sound('drop4', { vol: 0.8, rate: 0.7 });
-    });
-    at(4500, () => {
-      el.classList.add('told');
-      const num = el.querySelector('.awk-gain em')!;
-      const t0 = performance.now();
-      const count = () => {
-        const p = Math.min(1, (performance.now() - t0) / 900);
-        num.textContent = fmt(Math.round(gain * (1 - (1 - p) ** 3)));
-        if (p < 1 && el.isConnected) requestAnimationFrame(count);
-      };
-      count();
-    });
-    at(5600, () => {
-      el.classList.add('rise');
-      // A chime as each one rises (the first time, as each comes into its colors).
-      BOUND.forEach((_, k) => at((first ? 1500 : 0) + k * 180, () => this.hooks.sound('card', { vol: 0.35, rate: 0.8 + k * 0.05 })));
-    });
-    at(first ? 8900 : 7400, () => el.classList.add('done'));
-    let ending = false;
-    const end = () => {
-      if (ending) return;
-      ending = true;
-      timers.forEach(clearTimeout);
-      toKeep();
-      awaken();
-      el.classList.add('out');
+    if (!first) {
       setTimeout(() => {
-        el.remove();
+        awaken();
+        if (g.s.inKeep) this.keepView?.arriveAtHeart();
+        else {
+          this.arriveAtHeart = true;
+          g.enterKeep();
+        }
+      }, 1100);
+      setTimeout(() => {
+        c.className = 'curtain out';
         this.descending = false;
         this.cutscene = false;
-        this.hooks.sound('drop4', { vol: 0.6 });
-        this.openModal('heart');
-      }, 700);
+        this.hooks.sound('awaken', { vol: 0.7 });
+      }, 2600);
+      setTimeout(() => (c.hidden = true), 3600);
+      return;
+    }
+    // Under the dark: the awakening itself, up to the Keep, the HUD out of the way; then the scene.
+    setTimeout(() => {
+      awaken();
+      document.body.classList.add('in-scene');
+      this.awakeningScene = { gain, start: (view) => this.startAwakeningScene(view, gain) };
+      if (!g.s.inKeep) g.enterKeep();
+      else if (this.keepView) this.awakeningScene.start(this.keepView);
+      c.className = '';
+      c.hidden = true;
+    }, 700);
+  }
+
+  /** The first awakening's scene waiting for the Keep to be there to play it in. */
+  private awakeningScene: { gain: number; start: (view: KeepView) => void } | null = null;
+
+  /** The scene in the Keep: your footsteps, the Bound landing, the Heart pounding, a hush, the burst and the title,
+   *  over the Keep's tune until the hush. Then the HUD slides back in. */
+  private startAwakeningScene(view: KeepView, gain: number) {
+    this.awakeningScene = null;
+    // The Keep's tune plays under the build-up, cuts out for the hush, and is back after.
+    view.onSceneSound = (cue, k) => {
+      if (cue === 'step') this.hooks.sound(`step${k % 5}` as 'step0', { vol: 0.5, rate: 0.85 + Math.random() * 0.1 });
+      else if (cue === 'rise') this.hooks.sound('hurt2', { vol: 0.9, rate: 0.5 + k * 0.03 });
+      else if (cue === 'beat') this.hooks.sound('heartbeat', { vol: Math.min(1, 0.6 + k * 0.04), rate: 1 + Math.min(k, 12) * 0.03 });
+      else if (cue === 'hush') this.cutscene = true; else if (cue === 'burst') {
+        this.hooks.sound('mega', { vol: 1, rate: 0.55 });
+        this.hooks.sound('hurt0', { vol: 1, rate: 0.4 });
+        this.hooks.sound('burst', { vol: 1 });
+      } else this.hooks.sound('crit1', { vol: 0.8, rate: 0.7 });
     };
-    // A click before the end skips to it; once everything's shown, it carries on.
-    el.addEventListener('pointerdown', (e) => e.stopPropagation());
-    el.addEventListener('click', end);
+    // A Skip button in the corner (a click anywhere else does nothing: it's not to be missed by accident).
+    const skip = document.createElement('button');
+    skip.className = 'btn small scene-skip';
+    skip.textContent = t('ui.scene.skip');
+    skip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      view.skipScene();
+    });
+    this.root.appendChild(skip);
+    view.playAwakening(gain, () => {
+      skip.remove();
+      document.body.classList.add('scene-move');
+      document.body.classList.remove('in-scene');
+      setTimeout(() => document.body.classList.remove('scene-move'), 900);
+      this.descending = false;
+      this.cutscene = false;
+      this.hooks.save();
+    });
   }
 
   /** The floor number turns into a box: type any floor you've reached and go there (going back turns Auto off). */

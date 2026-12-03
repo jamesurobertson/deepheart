@@ -582,8 +582,6 @@ export default {
     "ui.trips.none": "Les compagnons de niveau {level} peuvent partir",
 
     "ui.heart.deepest": "Étage max <b>{floor} / {target}</b>",
-    "ui.heart.thisCycle": "Ce cycle",
-    "ui.heart.nextBound": "Prochaine âme liée",
     "ui.heart.await": "Les Liés vous attendent après l'éveil",
     "ui.heart.bound": "Les Liés",
 
@@ -607,6 +605,8 @@ export default {
     "ui.awaken.title": "Éveiller le Cœur",
     "ui.awaken.gain": "Gain",
     "ui.awaken.boundSouls": "âmes liées",
+    "ui.awaken.first": "Le Cœur s'éveille",
+    "ui.scene.skip": "Passer",
     "ui.awaken.boundSoulsAll": "âmes liées · {total} au total",
     "ui.awaken.boundWake": "Les Liés s'éveillent",
     "ui.awaken.lose": "Perte",
@@ -616,10 +616,6 @@ export default {
     "ui.awaken.kept": "Conservé : cartes, trophées, compagnons",
     "ui.awaken.respec": "Réattribuer les Liés",
     "ui.awaken.go": "Éveiller",
-    "ui.awaken.first": "Le Cœur s'éveille",
-    "ui.awaken.continuePad": "Appuyez sur {button} pour continuer",
-    "ui.awaken.continueTouch": "Touchez pour continuer",
-    "ui.awaken.continueClick": "Cliquez pour continuer",
     "ui.respec.title": "Réattribuer ?",
     "ui.respec.back": { one: "{icon} +{amount} âme rendue", many: "{icon} +{amount} âmes rendues", other: "{icon} +{amount} âmes rendues" },
     "ui.respec.spiritsLeave": "Tous les Esprits s'en vont.",

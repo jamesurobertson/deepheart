@@ -561,8 +561,6 @@ export default {
     'ui.trips.none': '레벨 {level} 동료부터 갈 수 있어요',
 
     'ui.heart.deepest': '최고 층 <b>{floor} / {target}</b>',
-    'ui.heart.thisCycle': '이번 주기',
-    'ui.heart.nextBound': '다음 속박된 영혼',
     'ui.heart.await': '각성하면 속박된 자들이 기다려요',
     'ui.heart.bound': '속박된 자들',
 
@@ -587,6 +585,8 @@ export default {
     'ui.awaken.title': '심장 각성',
     'ui.awaken.gain': '획득',
     'ui.awaken.boundSouls': '속박된 영혼',
+    'ui.awaken.first': '심장이 각성합니다',
+    'ui.scene.skip': '건너뛰기',
     'ui.awaken.boundSoulsAll': '속박된 영혼 · 총 {total}',
     'ui.awaken.boundWake': '속박된 자들이 깨어남',
     'ui.awaken.lose': '잃음',
@@ -596,10 +596,6 @@ export default {
     'ui.awaken.kept': '유지: 카드, 트로피, 동료',
     'ui.awaken.respec': '속박된 자들 초기화',
     'ui.awaken.go': '각성',
-    'ui.awaken.first': '심장이 각성합니다',
-    'ui.awaken.continuePad': '{button} 버튼으로 계속',
-    'ui.awaken.continueTouch': '탭해서 계속',
-    'ui.awaken.continueClick': '클릭해서 계속',
     'ui.respec.title': '초기화할까요?',
     'ui.respec.back': { other: '{icon} 영혼 +{amount} 반환' },
     'ui.respec.spiritsLeave': '모든 영령이 떠나요.',

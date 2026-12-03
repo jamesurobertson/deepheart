@@ -604,7 +604,7 @@ async function boot() {
       stage(() => ui.update());
     }
     // The Keep and the title screen share their own tune (the demo has neither the Keep nor its tune: its menu plays the
-    // floor's); the awakening plays in silence.
+    // floor's); a later awakening's curtain hushes it.
     if (ui.cutscene) sfx.hush();
     else sfx.music(!DEMO && (game.s.inKeep || atMenu) ? 'keep' : trackFor(game));
   };
@@ -664,7 +664,7 @@ function playSound(sfx: Sfx, ev: GameEvent) {
       sfx.play('chest', { vol: 0.7 });
       setTimeout(() => sfx.play('drop3', { vol: 0.7 }), 550);
       break;
-    case 'raidEscape': sfx.play('close', { vol: 0.5, rate: 0.8 }); break;
+    case 'raidEscape': sfx.play('nope', { vol: 0.5, rate: 0.8 }); break;
     case 'fever': if (ev.on) sfx.play('awaken', { vol: 0.8 }); break;
     case 'bound': sfx.play('awaken', { vol: 0.6, rate: 0.8 }); break;
     case 'expedition': sfx.play('jackpot', { vol: 0.5 }); break;

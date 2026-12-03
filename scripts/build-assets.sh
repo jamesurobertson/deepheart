@@ -25,10 +25,12 @@ sfx chest     "$R/creak1.ogg" 20
 sfx coins     "$R/handleCoins.ogg" 20
 sfx equip     "$R/drawKnife1.ogg" 18
 sfx salvage   "$U/glass_002.ogg" 22
-sfx click     "$U/click_002.ogg" 22
-sfx toggle    "$U/toggle_002.ogg" 22
-sfx open      "$U/open_002.ogg" 22
-sfx close     "$U/close_002.ogg" 22
+# Windows open and close like a book, tabs turn like its pages.
+sfx click     "$R/beltHandle1.ogg" 22
+sfx toggle    "$R/bookFlip3.ogg" 22
+sfx open      "$R/bookPlace1.ogg" 22
+sfx close     "$R/bookClose.ogg" 22
+sfx nope      "$U/close_002.ogg" 22
 sfx levelup   "$U/maximize_006.ogg" 22
 sfx descend   "$R/doorOpen_1.ogg" 22
 sfx death     "$J/Hit jingles/jingles_HIT03.ogg" 20
@@ -39,6 +41,10 @@ sfx drop4     "$J/8-Bit jingles/jingles_NES00.ogg" 17
 sfx awaken    "$J/Steel jingles/jingles_STEEL07.ogg" 17
 sfx boss      "$J/Hit jingles/jingles_HIT15.ogg" 17
 sfx bosskill  "$J/Hit jingles/jingles_HIT11.ogg" 17
+# The first awakening's burst.
+sfx burst     "$J/8-Bit jingles/jingles_NES13.ogg" 17
+# The Heart's beat (Independent.nu, "Heartbeat (single sound)", CC0, OpenGameArt): its one beat, not the silence after.
+ffmpeg -v error -y -i "$SRC/heartbeat/heartbeat.flac" -af "atrim=0:1.7,afade=t=out:st=1.5:d=0.2,loudnorm=I=-20:TP=-1.5,aresample=44100" -ac 1 -b:a 96k "$OUT/sfx/heartbeat.mp3"
 # The card drop "tink" is synthesized, not from a pack.
 node scripts/card-sound.ts
 # Background music (Juhani Junkala, "Chiptune Adventures", CC0). Seamless loops; kept quieter than SFX.

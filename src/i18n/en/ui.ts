@@ -539,8 +539,6 @@ export const UI = {
   'ui.trips.none': 'Companions at level {level} can go',
 
   'ui.heart.deepest': 'Deepest floor <b>{floor} / {target}</b>',
-  'ui.heart.thisCycle': 'This cycle',
-  'ui.heart.nextBound': 'Next bound soul',
   'ui.heart.await': 'The Bound await after you awaken',
   'ui.heart.bound': 'The Bound',
 
@@ -565,6 +563,8 @@ export const UI = {
   'ui.awaken.title': 'Awaken the Heart',
   'ui.awaken.gain': 'Gain',
   'ui.awaken.boundSouls': 'bound souls',
+  'ui.awaken.first': 'The Heart awakens',
+  'ui.scene.skip': 'Skip',
   'ui.awaken.boundSoulsAll': 'bound souls · {total} in all',
   'ui.awaken.boundWake': 'The Bound wake',
   'ui.awaken.lose': 'Lose',
@@ -574,10 +574,6 @@ export const UI = {
   'ui.awaken.kept': 'Kept: cards, trophies, companions',
   'ui.awaken.respec': 'Respec the Bound',
   'ui.awaken.go': 'Awaken',
-  'ui.awaken.first': 'The Heart awakens',
-  'ui.awaken.continuePad': 'Press {button} to continue',
-  'ui.awaken.continueTouch': 'Tap to continue',
-  'ui.awaken.continueClick': 'Click to continue',
   'ui.respec.title': 'Respec?',
   'ui.respec.back': { one: '{icon} +{amount} soul back', other: '{icon} +{amount} souls back' },
   'ui.respec.spiritsLeave': 'Every Spirit leaves.',

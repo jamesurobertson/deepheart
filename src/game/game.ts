@@ -625,10 +625,10 @@ export type GameEvent =
   | { t: 'legend'; id: LegendId; lv: number; summoned: boolean }
   | { t: 'mark'; comp: number; from?: number; moved?: boolean }
   | { t: 'buyComp'; comp: number; n: number; auto?: boolean }
-  | { t: 'reveal'; comp: number }
+  | { t: 'reveal'; comp: number; first: boolean }
   | { t: 'buyUpg'; id: string; auto?: boolean }
   | { t: 'tripSend'; comp: number; floor: number }
-  | { t: 'ability'; id: AbilityId; unlocked?: boolean }
+  | { t: 'ability'; id: AbilityId; unlocked?: boolean; first?: boolean }
   /** A kill's gold lands on the floor (`from` is the monster), and later goes to the bank. */
   | { t: 'drop'; id: number; from: number; gold: Decimal; big: boolean }
   | { t: 'bank'; id: number; by: BankedBy }
@@ -2119,8 +2119,9 @@ export class Game {
     }
     const ability = ABILITY_BY_UPGRADE.get(id);
     if (ability) {
-      if (!this.s.abilitiesFound.includes(ability.id)) this.s.abilitiesFound.push(ability.id);
-      this.events.push({ t: 'ability', id: ability.id, unlocked: true });
+      const first = !this.s.abilitiesFound.includes(ability.id);
+      if (first) this.s.abilitiesFound.push(ability.id);
+      this.events.push({ t: 'ability', id: ability.id, unlocked: true, first });
     }
     this.invalidate();
     this.events.push({ t: 'buyUpg', id, ...(this.autoBuying ? { auto: true } : {}) });
@@ -3599,7 +3600,7 @@ export class Game {
       if (!this.compUnlocked(i)) break;
       if (s.owned[i] > 0 || s.runGold.gte(COMPS[i].cost * REVEAL_AT)) {
         s.revealed = i + 1;
-        if (i > 0) this.events.push({ t: 'reveal', comp: i });
+        if (i > 0) this.events.push({ t: 'reveal', comp: i, first: !(s.bestLevel[i] ?? 0) });
       } else break;
     }
 

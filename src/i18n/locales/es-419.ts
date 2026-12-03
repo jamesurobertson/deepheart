@@ -59,7 +59,6 @@ export default {
     'ui.records.clutches': 'Victorias por un pelo',
     'ui.toast.trophy': 'Trofeo: <b>{name}</b><small>{desc} +1% de daño</small>',
     'ui.reveal.collectPad': 'Presiona {button} para recoger',
-    'ui.awaken.continuePad': 'Presiona {button} para continuar',
     'ui.demo.thanks': '¡Gracias por jugar la demo!',
     'ui.demo.wishlist': 'Agregar a la lista de deseados de Steam',
     'ui.offline.okay': 'Aceptar',

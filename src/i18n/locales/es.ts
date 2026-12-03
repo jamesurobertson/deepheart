@@ -569,8 +569,6 @@ export default {
     'ui.trips.none': 'Pueden ir los compañeros de nivel {level}',
 
     'ui.heart.deepest': 'Piso más profundo <b>{floor} / {target}</b>',
-    'ui.heart.thisCycle': 'Este ciclo',
-    'ui.heart.nextBound': 'Siguiente alma encadenada',
     'ui.heart.await': 'Los Encadenados te esperan cuando despiertes',
     'ui.heart.bound': 'Los Encadenados',
 
@@ -594,6 +592,8 @@ export default {
     'ui.awaken.title': 'Despertar el Corazón',
     'ui.awaken.gain': 'Ganas',
     'ui.awaken.boundSouls': 'almas encadenadas',
+    'ui.awaken.first': 'El Corazón despierta',
+    'ui.scene.skip': 'Saltar',
     'ui.awaken.boundSoulsAll': 'almas encadenadas · {total} en total',
     'ui.awaken.boundWake': 'Los Encadenados despiertan',
     'ui.awaken.lose': 'Pierdes',
@@ -603,10 +603,6 @@ export default {
     'ui.awaken.kept': 'Se conservan: cartas, trofeos, compañeros',
     'ui.awaken.respec': 'Redistribuir a los Encadenados',
     'ui.awaken.go': 'Despertar',
-    'ui.awaken.first': 'El Corazón despierta',
-    'ui.awaken.continuePad': 'Pulsa {button} para continuar',
-    'ui.awaken.continueTouch': 'Toca para continuar',
-    'ui.awaken.continueClick': 'Haz clic para continuar',
     'ui.respec.title': '¿Redistribuir?',
     'ui.respec.back': { one: 'Recuperas {icon} +{amount} alma', many: 'Recuperas {icon} +{amount} almas', other: 'Recuperas {icon} +{amount} almas' },
     'ui.respec.spiritsLeave': 'Todos los Espíritus se van.',
