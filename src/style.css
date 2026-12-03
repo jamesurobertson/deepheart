@@ -1655,6 +1655,11 @@ body.in-keep .modal-wrap:has(> .m-legend, > .m-bound) { background: rgba(6, 3, 5
 .trip-idle:hover { filter: brightness(1.1); }
 .trip-idle.chosen { outline: 3px solid var(--gold); outline-offset: -3px; }
 .trip-idle.chosen :is(.trip-floor, .btn) { visibility: hidden; }
+.trip.away { cursor: pointer; user-select: none; }
+.trip.away:hover { filter: brightness(1.1); }
+.trip.away.chosen { opacity: 1; outline: 3px solid var(--gold); outline-offset: -3px; }
+.trip.away.chosen .btn { visibility: hidden; }
+.trip-bar.on [data-act="tripHomeChosen"] { margin-left: auto; }
 /* Each value in its own column, so a count gaining a digit doesn't push the rest along. */
 .trip-mid > .trip-stats { display: grid; grid-template-columns: 5.4em 7.6em 5.2em auto; white-space: nowrap; }
 .trip-stats span + span::before { content: '· '; color: var(--faint); }

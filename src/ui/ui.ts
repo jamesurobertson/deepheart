@@ -1318,9 +1318,34 @@ export class Ui {
         break;
       case 'tripHome': {
         const i = Number(el.closest<HTMLElement>('[data-hunter]')!.dataset.hunter);
-        if (this.game.callHome(i)) this.renderModal();
+        if (this.callHunterHome(i)) this.renderModal();
         break;
       }
+      case 'tripChooseAway': {
+        const i = Number(el.closest<HTMLElement>('[data-hunter]')!.dataset.hunter);
+        const away = (k: number) => this.game.s.expeditions.some((e) => e.comp === k);
+        if (this.shiftClick && this.homeAnchor !== null) {
+          const [from, to] = [Math.min(this.homeAnchor, i), Math.max(this.homeAnchor, i)];
+          for (let k = from; k <= to; k++) if (away(k)) this.homeChosen.add(k);
+        } else if (!this.homeChosen.delete(i)) this.homeChosen.add(i);
+        this.homeAnchor = i;
+        this.renderModal(true);
+        break;
+      }
+      case 'tripHomeChosen': {
+        let called = 0;
+        for (const i of [...this.homeChosen]) if (this.callHunterHome(i)) called++;
+        this.homeChosen.clear();
+        this.homeAnchor = null;
+        if (called) this.renderModal();
+        else this.deny(el);
+        break;
+      }
+      case 'tripHomeClear':
+        this.homeChosen.clear();
+        this.homeAnchor = null;
+        this.renderModal(true);
+        break;
       case 'candlePick': {
         const size = Number(el.dataset.size);
         this.candlePick = this.candlePick?.size === size ? null : { size, count: 1 };
@@ -1347,7 +1372,8 @@ export class Ui {
         break;
       case 'tripHomeAll': {
         let called = 0;
-        for (const e of [...this.game.s.expeditions]) if (this.game.callHome(e.comp)) called++;
+        for (const e of [...this.game.s.expeditions]) if (this.callHunterHome(e.comp)) called++;
+        this.homeChosen.clear();
         if (called) this.renderModal();
         else this.deny(el);
         break;
@@ -3837,6 +3863,19 @@ export class Ui {
   private shiftClick = false;
   private tripAllPick: number | null = null;
 
+  /** Hunters ticked to be called home together, and the last one clicked (a shift-click's range starts there). */
+  private homeChosen = new Set<number>();
+  private homeAnchor: number | null = null;
+
+  /** Call a hunter home, its floor back in its box for the next time it's sent. */
+  private callHunterHome(i: number) {
+    const floor = this.game.s.expeditions.find((e) => e.comp === i)?.floor;
+    if (!this.game.callHome(i)) return false;
+    if (floor !== undefined) this.tripPick[i] = floor;
+    this.homeChosen.delete(i);
+    return true;
+  }
+
   /** The ticked companions who could still be sent. */
   private chosenHunters() {
     return [...this.tripChosen].filter((i) => this.game.canSend(i)).sort((a, b) => a - b);
@@ -3854,7 +3893,8 @@ export class Ui {
       if (trip) {
         const left = TRIP_HOURS * 3600 - g.tripSeconds(trip);
         const time = trip.pausedAt !== undefined ? t('ui.trips.withYou') : t('ui.trips.left', { time: duration(Math.max(0, left)) });
-        return `<div class="trip away" data-hunter="${i}"><span class="trip-ico">${charFit(c.sprite, 34)}</span>
+        const picked = this.homeChosen.has(i);
+        return `<div class="trip away${picked ? ' chosen' : ''}" data-hunter="${i}" data-act="tripChooseAway" role="button" aria-pressed="${picked}"><span class="trip-ico">${charFit(c.sprite, 34)}</span>
           <span class="trip-mid"><b>${esc(c.name)}</b><small class="trip-stats"><span>${t('ui.floor', { floor: fmt(trip.floor) })}</span><span>${t('ui.trips.kills', { count: g.tripKills(trip), n: fmt(g.tripKills(trip)) })}</span><span>${t('ui.trips.cards', { count: trip.found?.length ?? 0, n: fmt(trip.found?.length ?? 0) })}</span><span>${time}</span></small></span>
           <button class="btn small" data-act="tripHome">${t('ui.trips.callHome')}</button></div>`;
       }
@@ -3967,8 +4007,12 @@ export class Ui {
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-all" min="1" max="${g.s.maxFloor}" value="${Math.min(g.s.maxFloor, this.tripAllPick ?? this.tripAllFloor())}" data-trip="all"></label>
         <button class="btn small primary" data-act="tripChosen">${t('ui.trips.send')}</button>`
       : waiting > 1 ? `<button class="btn small" data-act="tripPickAll">${t('ui.trips.pickAll')}</button>` : '';
-    const home = g.s.expeditions.length > 1 ? `<button class="btn small trip-home-all" data-act="tripHomeAll">${t('ui.trips.callAllHome')}</button>` : '';
-    return pick || home ? `<div class="trip-bar${chosen.length ? ' on' : ''}">${pick}${home}</div>` : '';
+    const calling = [...this.homeChosen].filter((i) => g.s.expeditions.some((e) => e.comp === i));
+    const home = calling.length
+      ? `<b>${t('ui.trips.chosen')} <small>${fmt(calling.length)}</small></b><button class="btn small" data-act="tripHomeClear">${t('ui.trips.clear')}</button>
+        <button class="btn small primary trip-home-all" data-act="tripHomeChosen">${t('ui.trips.callHome')}</button>`
+      : g.s.expeditions.length > 1 ? `<button class="btn small trip-home-all" data-act="tripHomeAll">${t('ui.trips.callAllHome')}</button>` : '';
+    return pick || home ? `<div class="trip-bar${chosen.length || calling.length ? ' on' : ''}">${pick}${home}</div>` : '';
   }
 
   private heartHtml(): string {
