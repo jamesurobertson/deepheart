@@ -1,5 +1,5 @@
 import { morph } from './morph.ts';
-import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, legendCost, legendShare, hourglassSeconds, witherShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
+import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, RESPEC_REFUND, legendCost, legendShare, hourglassSeconds, witherShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
 import Decimal from 'break_infinity.js';
 import { duration, fmt, fmtShort, setNotation } from '../game/format.ts';
 import { AWAKEN_ON, AWAKEN_TEASE, GOLD_SET_BONUS, SET_BONUS, DAN_GIVES, VICTOR_GIVES, DESCEND_FLOOR, EXPEDITION_LEVEL, MARK_MOVE, MARK_REROLL, TRIP_HOURS, TUNE, buffName, giftVia, isBossFloor, type BankedBy, type Buff, type Game, type GameEvent, type OfflineSummary, CANDLE_HOURS } from '../game/game.ts';
@@ -1211,7 +1211,7 @@ export class Ui {
         const id = this.legendPick;
         if (id && this.game.summonLegend(id)) {
           this.renderModal();
-          this.flareLegend(id);
+          this.flareLegend(id, false);
         } else this.deny(el);
         break;
       }
@@ -1288,10 +1288,18 @@ export class Ui {
       case 'tripChoose': {
         const i = Number(el.closest<HTMLElement>('[data-hunter]')!.dataset.hunter);
         // Shift-click picks everyone waiting from the last one clicked to this one, as in a file list.
+        // (No more can be picked than there are places left under the limit.)
+        const room = () => this.chosenHunters().length < this.tripRoom();
         if (this.shiftClick && this.tripAnchor !== null) {
           const [from, to] = [Math.min(this.tripAnchor, i), Math.max(this.tripAnchor, i)];
-          for (let k = from; k <= to; k++) if (this.game.canSend(k)) this.tripChosen.add(k);
-        } else if (!this.tripChosen.delete(i)) this.tripChosen.add(i);
+          for (let k = from; k <= to && room(); k++) if (this.game.canSend(k)) this.tripChosen.add(k);
+        } else if (!this.tripChosen.delete(i)) {
+          if (!room() || !this.game.canSend(i)) {
+            this.deny(el);
+            break;
+          }
+          this.tripChosen.add(i);
+        }
         this.tripAnchor = i;
         this.renderModal(true);
         break;
@@ -1362,7 +1370,7 @@ export class Ui {
       }
       case 'candleBurn': this.burnCandle(); break;
       case 'tripPickAll':
-        for (let i = 0; i < COMPS.length; i++) if (this.game.canSend(i)) this.tripChosen.add(i);
+        for (let i = 0; i < COMPS.length && this.chosenHunters().length < this.tripRoom(); i++) if (this.game.canSend(i)) this.tripChosen.add(i);
         this.renderModal(true);
         break;
       case 'tripClear':
@@ -3085,7 +3093,7 @@ export class Ui {
         <div class="legend-panel">${legendDetail(d, g.legendLv(d.id))}</div>`;
     } else if (!DEMO && name === 'trips') {
       const out = g.s.expeditions.length;
-      html = head(t('ui.trips.title'), out ? t('ui.trips.out', { count: out, cap: g.tripCap() }) : '', this.tripsBar()) + this.tripsHtml();
+      html = head(t('ui.trips.title'), t('ui.trips.out', { count: out, cap: g.tripCap() }), this.tripsBar()) + this.tripsHtml();
     } else if (!DEMO && name === 'satchel') {
       html = head(t('ui.satchel.title')) + this.satchelHtml();
     } else if (!DEMO && name === 'heart') {
@@ -3131,12 +3139,16 @@ export class Ui {
     this.modalKey = html;
     this.el.modal.className = `modal pnl m-${name}`;
     // A tick's refresh changes only what moved; a click (or a new panel) builds it fresh.
-    if (soft) return morph(this.el.modal, html);
-    // A keyboard press redraws the window under the focus: put it back on the same button.
-    const was = document.activeElement as HTMLElement | null;
-    const key = was && this.el.modal.contains(was) && was.matches(':focus-visible') ? keyOf(was) : '';
-    this.el.modal.innerHTML = html;
-    if (key) this.el.modal.querySelector<HTMLElement>(`${was!.tagName.toLowerCase()}${key}`)?.focus({ preventScroll: true });
+    if (soft) morph(this.el.modal, html);
+    else {
+      // A keyboard press redraws the window under the focus: put it back on the same button.
+      const was = document.activeElement as HTMLElement | null;
+      const key = was && this.el.modal.contains(was) && was.matches(':focus-visible') ? keyOf(was) : '';
+      this.el.modal.innerHTML = html;
+      if (key) this.el.modal.querySelector<HTMLElement>(`${was!.tagName.toLowerCase()}${key}`)?.focus({ preventScroll: true });
+    }
+    // Rows that stick as the window scrolls sit just under its (sticky) title.
+    this.el.modal.style.setProperty('--m-top-h', `${this.el.modal.querySelector<HTMLElement>('.m-top')?.offsetHeight ?? 0}px`);
   }
 
   /** The Ascend strip atop the window: what an ascent pays now, and either the floors left to go or the Ascend button. */
@@ -3251,9 +3263,11 @@ export class Ui {
   private boundFocus: BoundId | null = null;
 
   /** A Spirit just summoned or levelled: jump its card into view, then let it flare. */
-  private flareLegend(id: string) {
+  private flareLegend(id: string, reveal = true) {
     const card = this.el.modal.querySelector<HTMLElement>(`[data-card="${id}"]`);
     if (!card) return;
+    // (A new summon's card lands at the bottom: the window stays where it is, and you scroll to it if you want.)
+    if (!reveal) return this.flare(card);
     const box = card.getBoundingClientRect();
     const view = this.el.modal.getBoundingClientRect();
     // Only the panel scrolls (scrollIntoView would also shift the game's own clipped layers sideways). Not smoothly:
@@ -3876,6 +3890,11 @@ export class Ui {
     return true;
   }
 
+  /** Places left under the limit on hunters out at once. */
+  private tripRoom() {
+    return Math.max(0, this.game.tripCap() - this.game.s.expeditions.length);
+  }
+
   /** The ticked companions who could still be sent. */
   private chosenHunters() {
     return [...this.tripChosen].filter((i) => this.game.canSend(i)).sort((a, b) => a - b);
@@ -4003,7 +4022,7 @@ export class Ui {
     const chosen = this.chosenHunters();
     const waiting = COMPS.filter((_, i) => g.canSend(i)).length;
     const pick = chosen.length
-      ? `<b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)}</small></b><button class="btn small" data-act="tripClear">${t('ui.trips.clear')}</button>
+      ? `<b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)} / ${fmt(this.tripRoom())}</small></b><button class="btn small" data-act="tripClear">${t('ui.trips.clear')}</button>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-all" min="1" max="${g.s.maxFloor}" value="${Math.min(g.s.maxFloor, this.tripAllPick ?? this.tripAllFloor())}" data-trip="all"></label>
         <button class="btn small primary" data-act="tripChosen" ${g.tripsFull() ? 'disabled' : ''}>${t('ui.trips.send')}</button>`
       : waiting > 1 ? `<button class="btn small" data-act="tripPickAll">${t('ui.trips.pickAll')}</button>` : '';
@@ -4358,7 +4377,11 @@ export class Ui {
       <div class="confirm">
         <p class="respec-back">${t('ui.respec.back', { count: back, icon: G.soul(3), amount: fmt(back) })}</p>
         ${!DEMO && g.legendsOwned() ? `<p>${t('ui.respec.spiritsLeave')}</p>` : ''}
-        <p>${g.respecFree() ? `<b>${t('ui.respec.free')}</b>` : t('ui.respec.lost', { icon: G.soul(), amount: fmt(lost) })}</p>
+        ${g.respecFree() ? `<p><b>${t('ui.respec.free')}</b></p>` : `<dl class="respec-sums">
+          <div><dt>${t('ui.respec.spent')}</dt><dd>${G.soul()} ${fmt(g.s.legendSpent)}</dd></div>
+          <div><dt>${t('ui.respec.backShare', { percent: percent(RESPEC_REFUND) })}</dt><dd>${G.soul()} ${fmt(back)}</dd></div>
+          <div class="lost"><dt>${t('ui.respec.lostShare', { percent: percent(1 - RESPEC_REFUND) })}</dt><dd>${G.soul()} ${fmt(lost)}</dd></div>
+        </dl>`}
         <div class="set-row"><button class="btn" data-act="close">${t('ui.confirm.notYet')}</button><button class="btn primary big" data-act="respecGo">${t('ui.respec.go')}</button></div>
       </div>`;
   }

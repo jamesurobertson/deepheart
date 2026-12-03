@@ -161,6 +161,8 @@ export const CONTENT = {
   "legend.magpie.name": "The Magpie",
   "legend.magpie.what": "Treasure Sense duration",
   "legend.navigator.name": "The Navigator",
+  "legend.navigator.note": "Companions out on expeditions. A companion can go once it reaches level 1,000.",
+  "legend.navigator.term": "Hunters",
   "legend.navigator.what": "Hunters out at once",
   "legend.needle.name": "The Needle",
   "legend.needle.what": "Critical hit chance",

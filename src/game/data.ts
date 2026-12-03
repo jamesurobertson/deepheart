@@ -740,7 +740,7 @@ export const LEGENDS: LegendDef[] = DEMO ? [] : [
   o({ id: 'drummer', name: 'The Drummer', kind: 'utility', sprite: 'cr_nutcracker', what: 'War Drums duration', ...longer('drums', 2) }),
   o({ id: 'host', name: 'The Host', kind: 'utility', sprite: 'ef_tallcleric', what: 'Phantom Legion duration', ...longer('legion', 2) }),
   o({ id: 'hungry', name: 'The Hungry Dark', kind: 'sink', sprite: 'sm_oni_king', what: 'All damage', value: (lv) => `+${plain(lv * 11)}%` }),
-  o({ id: 'navigator', name: 'The Navigator', kind: 'utility', sprite: 'cr_deckhand', what: 'Hunters out at once', value: (lv) => `+${plain(lv)}` }),
+  o({ id: 'navigator', name: 'The Navigator', kind: 'utility', sprite: 'cr_deckhand', what: 'Hunters out at once', term: 'Hunters', note: 'Companions out on expeditions. A companion can go once it reaches level 1,000.', value: (lv) => `+${plain(lv)}` }),
 ];
 export const LEGEND_BY_ID = new Map(LEGENDS.map((d) => [d.id, d]));
 

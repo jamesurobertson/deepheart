@@ -831,6 +831,12 @@ body.compact .m-top { top: -8px; margin: -8px -8px 0 -12px; padding: 8px 8px 0 1
 .legend-why em { font-style: normal; color: var(--green); }
 .legend-why i { font: 400 15px/1 var(--f-text); font-style: normal; color: var(--faint); }
 .legend-why .glyph { color: var(--soul); }
+.lc-modes { position: sticky; top: calc(var(--m-top-h, 12px) - 12px); z-index: 2; margin: 0 -12px 8px -18px; padding: 8px 12px 8px 18px; background: #1c1517; }
+.respec-sums { display: grid; gap: 4px; width: min(100%, 300px); margin: 0 auto 12px; font-size: 14px; }
+.respec-sums > div { display: flex; justify-content: space-between; gap: 12px; }
+.respec-sums dt { color: var(--dim); }
+.respec-sums dd { margin: 0; display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
+.respec-sums .lost dd { color: #e0705a; }
 .respec-back { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 10px !important; font: 400 34px/1 'Jersey 10'; color: var(--soul) !important; text-shadow: 0 0 14px rgba(179, 140, 255, 0.45); }
 .legend-reroll { display: flex; justify-content: center; align-items: center; gap: 10px; margin: -2px 0 10px; }
 .legend-panel { padding: 10px 12px; margin-bottom: 8px; background: rgba(0, 0, 0, 0.25); box-shadow: inset 0 0 0 2px #3b2b2e; }
@@ -1569,6 +1575,9 @@ body.card-up .keep-labels { visibility: hidden; }
 .lcards.one { grid-template-columns: 1fr; margin-bottom: 10px; }
 /* A Legend's own panel (from the Keep): as wide as its card. */
 .modal.m-legend { width: min(400px, calc(100vw - 24px)); }
+/* Narrow panels: the souls line goes under the title, as on a phone. */
+:is(.m-legend, .m-bound) .m-head { position: relative; flex-wrap: wrap; gap: 6px 8px; }
+:is(.m-legend, .m-bound) .m-head span { order: 3; flex-basis: 100%; }
 .lcards.one .lc-nm b { display: none; }
 
 /* ---------- trading with Dan and Victor ---------- */

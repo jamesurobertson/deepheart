@@ -157,6 +157,7 @@
 :root:not(:has(#wiki)) .legend-why { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .legend-why small { font-family: 'DH CJK 10909', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .legend-why i { font-family: 'DH CJK 8000', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .respec-sums { font-family: 'DH CJK 8571', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .respec-back { font-family: 'DH CJK 7059', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .od-val b { font-family: 'DH CJK 7059', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .od-val span { font-family: 'DH CJK 6000', 'Jersey 10', monospace; }
