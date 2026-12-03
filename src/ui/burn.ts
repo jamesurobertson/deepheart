@@ -70,7 +70,7 @@ export interface Burn {
 export interface BurnFloor { tiles: string[]; tint: [number, number, number] }
 
 /** Plays a candle burning down on `canvas` (sized to fill its parent), calling `onDone` once it's out and the smoke has cleared. */
-export function playBurn(canvas: HTMLCanvasElement, where: BurnFloor, black: boolean, size: number, onDone: () => void): Burn {
+export function playBurn(canvas: HTMLCanvasElement, where: BurnFloor, size: number, onDone: () => void): Burn {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const box = (canvas.parentElement ?? canvas).getBoundingClientRect();
   const scale = Math.max(3, Math.min(10, Math.floor(Math.min(box.height / 96, box.width / 56))));
@@ -83,13 +83,13 @@ export function playBurn(canvas: HTMLCanvasElement, where: BurnFloor, black: boo
   const g = canvas.getContext('2d')!;
   const frame = g.createImageData(w, h);
 
-  const colors = candleColors(black, size);
+  const colors = candleColors(false, size);
   // A bigger candle than its sprite, so its burn has room to show: the same wax, two pixels wider.
   const width = candleShape(size).width + 2;
   const cx = Math.floor(w / 2);
   const dishY = Math.round(h * 0.7);
   const startRows = Math.max(8, Math.min(26, dishY - 26));
-  const random = seeded(size * 2 + (black ? 1 : 0) + 7);
+  const random = seeded(size * 2 + 7);
   const floor = floorPixels(where.tiles, w, h, cx - 8, dishY - 8, random);
   const light = colors.light.split(',').map(Number);
   const reach = Math.min(58, Math.max(30, h * 0.5));

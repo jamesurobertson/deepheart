@@ -312,8 +312,6 @@ export const CONTENT = {
   "trophy.awk-100.name": "Pacemaker",
   "trophy.awk-25.name": "Snooze Button",
   "trophy.awk-5.name": "Heartbeat",
-  "trophy.bburn-1.name": "Into the Dark",
-  "trophy.bburn-25.name": "Night Owl",
   "trophy.boss-10.name": "Kingsbane",
   "trophy.boss-100.name": "Tyrant Killer",
   "trophy.boss-1000.name": "Boss Rush",

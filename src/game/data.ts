@@ -368,7 +368,7 @@ export function levelBonuses(level: number): [number, number] {
 /** Each companion level costs this much more than the last. */
 export const COST_GROWTH = 1.07;
 /** What each companion's traits do, in order: own (×2 to them), party (+50% to every companion), click (+1% of party
- *  damage per click), gold (+50%), boss (+25% to bosses), blade (Phantom Blade +1/s), crit2/crit3 (+2/3% crit chance),
+ *  damage per click), gold (+50%), boss (+25% to bosses), blade (Phantom Blade +1/s), crit2/crit3 (+1/1.5% crit chance),
  *  critx1/critx2 (+1×/+2× crit damage), cleave25/cleave50 (Cleave +25%/+50%), fevfill (Rampage fills 25% faster),
  *  fevdur (Rampage lasts 50% longer), fevpow (Rampage +1 on both tiers), or skill (unlocks the ability listed in
  *  ABILITIES at that trait). Companions and their traits are the whole shop.
@@ -514,7 +514,7 @@ function traitEffect(kind: string, comp: number): { effect: Effect; desc: string
   if (kind === 'fevdur') return { effect: { t: 'fever', dur: 1.5 }, desc: t('data.trait.fevdur') };
   if (kind === 'fevpow') return { effect: { t: 'fever', power: 1 }, desc: t('data.trait.fevpow') };
   if (kind.startsWith('critx')) return { effect: { t: 'crit', add: num }, desc: t('data.trait.critx', { mult: num }) };
-  if (kind.startsWith('crit')) return { effect: { t: 'crit', chance: num / 100 }, desc: t('data.trait.crit', { pct: num }) };
+  if (kind.startsWith('crit')) return { effect: { t: 'crit', chance: num / 200 }, desc: t('data.trait.crit', { pct: plain(num / 2, 1) }) };
   return { effect: { t: 'skill' }, desc: '' };
 }
 
@@ -667,7 +667,13 @@ export const SUMMON_COST = [1, 2, 4, 8, 16, 35, 70, 125, 250, 500, 800, 1200, 17
 export const summonCost = (owned: number) => SUMMON_COST[Math.min(owned, SUMMON_COST.length - 1)];
 export const rerollCost = (owned: number) => Math.ceil(summonCost(owned) / 3);
 /** The most crit chance The Needle can add (it closes in on this, a level at a time). */
-export const NEEDLE_CRIT = 0.5;
+export const NEEDLE_CRIT = 0.1;
+/** The Hourglass's seconds on every boss timer: closing in on HOURGLASS_SECONDS at Clicker Heroes' Chronos pace. */
+export const HOURGLASS_SECONDS = 5;
+export const hourglassSeconds = (lv: number, boost = 1) => HOURGLASS_SECONDS * (1 - Math.exp(-0.034 * lv)) * boost;
+/** The Wither's share off every boss's health: closing in on WITHER_SHARE at Clicker Heroes' Bubos pace. */
+export const WITHER_SHARE = 0.1;
+export const witherShare = (lv: number, boost = 1) => WITHER_SHARE * (1 - Math.exp(-0.002 * lv)) * boost;
 /** Legends offered at a time, and the share of souls a respec gives back. */
 export const OFFER_SIZE = 3;
 export const RESPEC_REFUND = 0.75;
@@ -695,8 +701,8 @@ export const LEGENDS: LegendDef[] = DEMO ? [] : [
   o({ id: 'patient', name: 'The Patient', kind: 'power', sprite: 'sm_sohei', what: 'Gold while idle', value: per(0.5) }),
   o({ id: 'goblinking', name: 'The Wish', kind: 'power', sprite: 'ef_fairy', what: 'Goblin and vault gold', value: per(0.5) }),
   o({ id: 'unbroken', name: 'The Unbroken', kind: 'power', sprite: 'sm_large_samurai', what: 'Damage per streak attack', term: 'streak', value: (lv) => `+${plain(0.01 * lv, 2)}%`, note: 'A streak ends 2 seconds after your last attack, and counts up to 2,000 attacks.' }),
-  o({ id: 'hourglass', name: 'The Hourglass', kind: 'utility', sprite: 'sd_magic_shopkeeper', what: 'Time to beat a boss', value: share(30, (n) => seconds(plain(n, 1))) }),
-  o({ id: 'wither', name: 'The Wither', kind: 'utility', sprite: 'sd_bishop', what: 'Boss health', value: share(0.5, (n) => `−${pct(n)}`) }),
+  o({ id: 'hourglass', name: 'The Hourglass', kind: 'utility', sprite: 'sd_magic_shopkeeper', what: 'Time to beat a boss', value: (lv) => seconds(plain(hourglassSeconds(lv), 1)) }),
+  o({ id: 'wither', name: 'The Wither', kind: 'utility', sprite: 'sd_bishop', what: 'Boss health', value: (lv) => `−${pct(witherShare(lv))}` }),
   o({ id: 'thinning', name: 'The Thinning', kind: 'utility', sprite: 'sd_butcher', what: 'Kills to clear a floor', value: (lv) => `−${plain(lv)}`, maxLv: 10 }),
   o({ id: 'haggler', name: 'The Haggler', kind: 'utility', sprite: 'sm_merchant', what: 'Companion level costs', value: (lv) => `−${pct(1 - 0.95 ** lv)}` }),
   o({ id: 'restless', name: 'The Restless', kind: 'utility', sprite: 'sm_kabuki', what: 'Ability cooldowns', value: share(0.75, (n) => `−${pct(n)}`) }),
@@ -856,7 +862,6 @@ export type TrophyReq =
   | { t: 'tripKills'; n: number }
   | { t: 'pets'; n: number }
   | { t: 'candlesBurned'; n: number }
-  | { t: 'blackBurned'; n: number }
   | { t: 'candleHours'; n: number }
   | { t: 'clutches'; n: number }
   | { t: 'champions'; n: number }
@@ -967,9 +972,7 @@ function buildTrophies(): TrophyDef[] {
       (n) => t('data.trophy.tripKills', { count: n }), 'floor_ladder', (n) => ({ t: 'tripKills', n }), 2);
     tiers('burn', [[1, 'Light a Candle'], [25, 'Wax Collector'], [250, 'Candlemaker']],
       (n) => t('data.trophy.candles', { count: n }), 'candle_0', (n) => ({ t: 'candlesBurned', n }));
-    tiers('bburn', [[1, 'Into the Dark'], [25, 'Night Owl']],
-      (n) => t('data.trophy.blackCandles', { count: n }), 'candle_black_3', (n) => ({ t: 'blackBurned', n }), 2);
-    tiers('skip', [[24, 'A Day Skipped'], [168, 'Lost Week'], [1000, 'Time Thief']],
+      tiers('skip', [[24, 'A Day Skipped'], [168, 'Lost Week'], [1000, 'Time Thief']],
       (n) => t('data.trophy.candleHours', { count: n }), 'candle_4', (n) => ({ t: 'candleHours', n }), 1);
     single('pet-1', 'Good Kitty', 'Pet Koko.', { sprite: 'koko', tier: 0 }, { t: 'pets', n: 1 });
     ([[10, 'Cat Person'], [100, 'Her Favorite'], [1000, "Koko's Human"]] as const).forEach(([n, name], k) =>

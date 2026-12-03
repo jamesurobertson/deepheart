@@ -388,18 +388,18 @@ async function boot() {
       skips.appendChild(hourButton);
     });
     document.body.appendChild(skips);
-    // A hundred of every candle, topped up each load, and dev candles in minutes (Shift: black).
+    // A hundred of every candle, topped up each load, and dev candles in minutes.
     game.s.satchelOpen = true;
-    for (const held of [game.s.candles.plain, game.s.candles.black]) held.forEach((n, size) => (held[size] = Math.max(n, 100)));
+    game.s.candles.forEach((n, size) => (game.s.candles[size] = Math.max(n, 100)));
     const candles = document.createElement('div');
     candles.style.cssText = 'position:fixed;left:12px;top:204px;z-index:50;display:flex;gap:4px';
     for (const minutes of [5, 10, 15, 30]) {
       const candleButton = document.createElement('button');
       candleButton.textContent = `🕯 ${minutes}m`;
-      candleButton.title = `Burn a ${minutes}-minute candle (Shift: black)`;
+      candleButton.title = `Burn a ${minutes}-minute candle`;
       candleButton.style.cssText = look;
       candleButton.addEventListener('pointerdown', (e) => e.stopPropagation());
-      candleButton.addEventListener('click', (e) => ui.devBurn(minutes, e.shiftKey));
+      candleButton.addEventListener('click', () => ui.devBurn(minutes));
       candles.appendChild(candleButton);
     }
     document.body.appendChild(candles);

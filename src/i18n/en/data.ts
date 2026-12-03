@@ -50,7 +50,6 @@ export const DATA = {
   'data.trophy.tripKills': { one: 'Defeat {count} monster on expeditions.', other: 'Defeat {count} monsters on expeditions.' },
   'data.trophy.pets': { one: 'Pet Koko once.', other: 'Pet Koko {count} times.' },
   'data.trophy.candles': { one: 'Burn a candle.', other: 'Burn {count} candles.' },
-  'data.trophy.blackCandles': { one: 'Burn a black candle.', other: 'Burn {count} black candles.' },
   'data.trophy.candleHours': { one: 'Skip an hour with candles.', other: 'Skip {count} hours with candles.' },
   'data.trophy.sets': { one: 'Finish a card set.', other: 'Finish {count} card sets.' },
   'data.trophy.goldSets': { one: 'Finish a gold card set.', other: 'Finish {count} gold card sets.' },

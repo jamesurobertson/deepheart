@@ -2360,7 +2360,7 @@ export class Scene {
       }
       case 'chest':
         this.openChestView(ev.id, ev.rainbow);
-        if (ev.candle) this.raiseCandle(ev.id, ev.candle.size, ev.candle.black);
+        if (ev.candle !== undefined) this.raiseCandle(ev.id, ev.candle);
         break;
       case 'vaultGoblin': {
         const g = this.vaultGoblins.get(ev.id);
@@ -3215,16 +3215,16 @@ export class Scene {
   }
 
   /** The vault's candle out of its chest: up in a burst of its rarity's color, where it hovers, lit. */
-  private raiseCandle(chestId: number, size: number, black: boolean) {
+  private raiseCandle(chestId: number, size: number) {
     const chest = this.vaultChests.get(chestId);
     if (!chest) return;
-    const sprite = new PixelSprite(this.atlas.texture, this.atlas.size, this.atlas.anim(`candle${black ? '_black' : ''}_${size}`), { fps: 8 });
+    const sprite = new PixelSprite(this.atlas.texture, this.atlas.size, this.atlas.anim(`candle_${size}`), { fps: 8 });
     const group = new THREE.Group();
     group.scale.setScalar(CANDLE_RISE.scale);
     group.add(sprite.mesh);
     group.position.copy(chest.group.position).setY(CANDLE_RISE.from);
     this.scene.add(group);
-    this.risingCandles.push({ group, sprite, t: 0, light: candleColors(black, size).light });
+    this.risingCandles.push({ group, sprite, t: 0, light: candleColors(false, size).light });
   }
 
   private updateRisingCandles(dt: number) {

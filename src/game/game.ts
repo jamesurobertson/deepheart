@@ -5,7 +5,7 @@ import Decimal from 'break_infinity.js';
 import {
   CARD_BY_ID, COST_GROWTH, AWAKEN_FLOOR, CLUTCH_SECONDS, COMPS, BOUND, BOUND_BY_ID, boundCost, TROPHIES, UPGRADES, UPG_BY_ID, bandFor, bossFor, featuredFor, modsFor, pickMonster,
   CARDS, CORRUPTION, ZONES, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade,
-  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, sleeperBoost, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
+  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, sleeperBoost, hourglassSeconds, witherShare, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
   type AbilityId, type LegendId, type BoundId,
   type Attack, type Effect, type ModId, type MonsterDef, type RaidReward, type Req, type TrophyReq, type UpgDef,
 } from './data.ts';
@@ -130,8 +130,6 @@ export const CANDLE_HOURS = [1, 2, 4, 8, 24, 72] as const;
 const CANDLE_WEIGHTS = [40, 25, 17, 10, 6, 2];
 /** A hunter finds a candle about once in this many kills (a month or so of one hunter's hunting). */
 const TRIP_CANDLE_ODDS = 100_000_000;
-/** The chance any candle that turns up (bar Victor's, always black) is a black one, its size rolled afresh. */
-const BLACK_CANDLE_CHANCE = 0.01;
 /** Seconds of game time between a candle's rounds of buying (longer burns take longer steps). */
 const CANDLE_STEP = 60;
 /** The real fight run on a copy to measure an idle kill rate: a moment for the first monsters to walk in, then this
@@ -379,9 +377,7 @@ export interface SaveState {
   runActive: number;
   /** Hours skipped by burning candles, in seconds: kept apart from playTime and runTime. */
   candleTime: number;
-  /** Candles burned, all of them, and of those the black ones. */
   candlesBurned: number;
-  blackBurned: number;
   runCandleTime: number;
   startedAt: number;
   lastSave: number;
@@ -407,11 +403,11 @@ export interface SaveState {
   tripsSent: number;
   tripCards: number;
   tripKills: number;
-  /** Candles you hold, by size (CANDLE_HOURS): plain ones, and black ones that also carry the party deeper. */
-  candles: { plain: number[]; black: number[] };
+  /** Candles you hold, by size (CANDLE_HOURS). */
+  candles: number[];
   /** You've had a candle: the Satchel is in the dock from then on. */
   satchelOpen: boolean;
-  /** Where each stack sits in the Satchel's grid, cell by cell: a size ('3'), or a black one ('3b'); '' for empty. */
+  /** Where each stack sits in the Satchel's grid, cell by cell: its size ('3'), or '' for empty. */
   satchelSlots: string[];
   /** Times you've petted Koko. */
   pets: number;
@@ -510,7 +506,7 @@ export interface Expedition {
   rolled?: number;
   found?: { id: string; gold: boolean; kill?: number }[];
   /** Candles found on the hunt (sizes), handed over when the hunter comes home. */
-  candles?: { size: number; black: boolean }[];
+  candles?: number[];
 }
 
 /** Every card set: one zone in one color, its monsters, mid-boss and boss (the goblins belong to no set). */
@@ -566,8 +562,8 @@ export function newSave(): SaveState {
     owned: COMPS.map(() => 0), upgrades: [], upgradesKnown: [], cooldowns: {}, abilitiesFound: [], bossSouls: 0, goldBosses: {}, legends: {}, legendOffer: [], legendSpent: 0, legendSeed: freshSeed(), legendRolls: 0, freeReroll: false, runSeed: freshSeed(), marks: COMPS.map(() => 0), markBest: 0, soulsLifetime: 0, trophies: [], souls: 0, spentSouls: 0,
     descents: 0, raids: 0, missed: 0, fevers: 0, fervor: 0, buffs: [], raidTimer: 40,
     floor: 1, maxFloor: 1, bestFloor: 1, bestCleared: 0, floorKills: 0, peakKills: 0, auto: true, revealed: 0,
-    bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, candleTime: 0, runCandleTime: 0, candlesBurned: 0, blackBurned: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
-    roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, candles: { plain: CANDLE_HOURS.map(() => 0), black: CANDLE_HOURS.map(() => 0) }, satchelOpen: false, satchelSlots: [], pets: 0, heartTeased: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
+    bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, candleTime: 0, runCandleTime: 0, candlesBurned: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
+    roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, candles: CANDLE_HOURS.map(() => 0), satchelOpen: false, satchelSlots: [], pets: 0, heartTeased: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
     settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, blood: true, cinematics: true, hideUi: false, cursor: 'auto', autoUpg: true, autoHire: false },
   };
 }
@@ -581,7 +577,7 @@ export interface VaultChest {
   gold: Decimal;
   open: boolean;
   /** The vault's candle, in one of its Rainbow Chests. */
-  candle?: { size: number; black: boolean };
+  candle?: number;
 }
 
 export interface Monster {
@@ -639,7 +635,7 @@ export type GameEvent =
   | { t: 'vaultCoin'; id: number; gold: Decimal }
   | { t: 'vaultGoblin'; id: number; gold: Decimal; rainbow: boolean }
   | { t: 'vaultPick' }
-  | { t: 'chest'; id: number; gold: Decimal; rainbow: boolean; candle?: { size: number; black: boolean } }
+  | { t: 'chest'; id: number; gold: Decimal; rainbow: boolean; candle?: number }
   | { t: 'raidCatch'; id: number; reward: RaidReward; amount?: Decimal; buff?: Buff }
   /** quiet: it left because you went up to the Keep, so there's nothing to tell. */
   | { t: 'raidEscape'; id: number; quiet?: boolean }
@@ -656,7 +652,7 @@ export type GameEvent =
   | { t: 'setStart'; floor: number; gold: Decimal }
   /** A hunter found cards out on its trip (kept with it until it's home). */
   | { t: 'tripFind'; comp: number; cards: number; gold: number }
-  | { t: 'candle'; size: number; black: boolean; from: 'vault' | 'trade' | 'trip' }
+  | { t: 'candle'; size: number; from: 'vault' | 'trip' }
   /** A hunter fights with the party on its floor (on), or goes back to hunting (off). */
   | { t: 'hunterHere'; comp: number; on: boolean }
   /** `src`: dropped by a monster just killed, on a swept floor (no body to drop from), or by a goblin caught. */
@@ -997,6 +993,14 @@ export class Game {
       }
       s.critSpirits = true;
     }
+    // Black candles are gone (every candle pushes deeper now): any held join the stacks of their size.
+    const oldCandles = s.candles as unknown as { plain: number[]; black: number[] } | number[] | undefined;
+    if (oldCandles && !Array.isArray(oldCandles)) {
+      s.candles = CANDLE_HOURS.map((_, size) => (oldCandles.plain[size] ?? 0) + (oldCandles.black[size] ?? 0));
+      s.satchelSlots = (s.satchelSlots ?? []).map((key) => key.replace('b', '')).map((key, k, all) => (all.indexOf(key) === k ? key : ''));
+    }
+    delete (s as unknown as { blackBurned?: number }).blackBurned;
+    for (const e of s.expeditions ?? []) if (e.candles) e.candles = e.candles.map((found) => (typeof found === 'number' ? found : (found as { size: number }).size));
     const fresh = newSave();
     for (const k of Object.keys(fresh) as (keyof SaveState)[]) if (s[k] === undefined) (s as unknown as Record<string, unknown>)[k] = fresh[k];
     s.settings = { ...fresh.settings, ...s.settings };
@@ -1491,7 +1495,7 @@ export class Game {
     const chests = this.makeChests(VAULT_CHESTS, Math.random() < 0.5 ? 3 : 2);
     if (!DEMO) {
       const rainbowChests = chests.filter((c) => c.rainbow);
-      rainbowChests[Math.floor(Math.random() * rainbowChests.length)].candle = this.findCandle(true);
+      rainbowChests[Math.floor(Math.random() * rainbowChests.length)].candle = this.rollCandle(true);
     }
     this.vault = { chests, coins, goblins, hero, gold: new Decimal(0) };
     this.addBuff({ id: 'vault', t: Infinity, dur: Infinity, dps: 1, click: 1, gold: 1 });
@@ -1531,7 +1535,7 @@ export class Game {
     this.earn(c.gold);
     v.gold = v.gold.plus(c.gold);
     this.events.push({ t: 'chest', id, gold: c.gold, rainbow: c.rainbow, candle: c.candle });
-    if (c.candle) this.giveCandle(c.candle.size, c.candle.black, 'vault');
+    if (c.candle !== undefined) this.giveCandle(c.candle, 'vault');
     if (v.chests.every((x) => x.open)) {
       const bonus = v.chests.reduce((sum, x) => sum.plus(x.gold), new Decimal(0)).times(VAULT_ALL_BONUS);
       this.earn(bonus);
@@ -1582,8 +1586,8 @@ export class Game {
     this.spawnT = 0.3;
     this.events.push({ t: 'vault', on: false, gold: this.vault?.gold ?? new Decimal(0), instant });
     // A candle still in a shut chest comes out with you.
-    const unopened = this.vault?.chests.find((c) => c.candle && !c.open)?.candle;
-    if (unopened) this.giveCandle(unopened.size, unopened.black, 'vault');
+    const unopened = this.vault?.chests.find((c) => c.candle !== undefined && !c.open)?.candle;
+    if (unopened !== undefined) this.giveCandle(unopened, 'vault');
     this.vault = null;
   }
 
@@ -1647,12 +1651,12 @@ export class Game {
 
   /** The Hourglass's extra seconds on every boss. */
   bossTimeBonus() {
-    return 30 * legendShare(this.legendLv('hourglass')) * this.boundBoost('ent');
+    return hourglassSeconds(this.legendLv('hourglass'), this.boundBoost('ent'));
   }
 
-  /** The Wither's share of boss health left (a boss always keeps a tenth). */
+  /** The Wither's share of boss health left. */
   witherMult() {
-    return Math.max(0.1, 1 - 0.5 * legendShare(this.legendLv('wither')) * this.boundBoost('troll'));
+    return 1 - witherShare(this.legendLv('wither'), this.boundBoost('troll'));
   }
 
   /** Share of companion damage an armored boss shrugs off. */
@@ -2790,7 +2794,7 @@ export class Game {
     const kills = this.tripKills(e);
     const before = this.events.length;
     for (const f of e.found ?? []) this.giveCard(f.id, f.gold, 'trip', e.floor, f.kill);
-    for (const found of e.candles ?? []) this.giveCandle(found.size, found.black, 'trip');
+    for (const size of e.candles ?? []) this.giveCandle(size, 'trip');
     const cards = this.events.slice(before).filter((ev): ev is Extract<GameEvent, { t: 'card' }> => ev.t === 'card');
     this.s.tripCards += cards.length;
     this.s.tripKills += kills;
@@ -2812,30 +2816,24 @@ export class Game {
     return lucky ? Math.max(roll(), roll()) : roll();
   }
 
-  /** A candle that turns up: BLACK_CANDLE_CHANCE of being black (its size rolled again for that), else plain. */
-  findCandle(lucky = false) {
-    return Math.random() < BLACK_CANDLE_CHANCE ? { size: this.rollCandle(), black: true } : { size: this.rollCandle(lucky), black: false };
-  }
-
-  giveCandle(size: number, black: boolean, from: 'vault' | 'trade' | 'trip') {
-    (black ? this.s.candles.black : this.s.candles.plain)[size]++;
+  giveCandle(size: number, from: 'vault' | 'trip') {
+    this.s.candles[size]++;
     this.s.satchelOpen = true;
-    this.events.push({ t: 'candle', size, black, from });
+    this.events.push({ t: 'candle', size, from });
   }
 
   /** The Satchel's cells (`row` to a row): stacks you've emptied leave their cell, new ones take the first free cell of their row. */
   satchelLayout(cells: number, row: number) {
     const slots = this.s.satchelSlots;
-    const held = (key: string) => (key.endsWith('b') ? this.s.candles.black : this.s.candles.plain)[parseInt(key, 10)] > 0;
+    const held = (key: string) => this.s.candles[parseInt(key, 10)] > 0;
     for (let k = 0; k < slots.length; k++) if (slots[k] && !held(slots[k])) slots[k] = '';
     while (slots.length < cells) slots.push('');
-    // Plain ones come in on the top row and black ones on the second, smallest first; a full row spills into any free cell.
-    for (const black of [false, true]) for (let size = 0; size < CANDLE_HOURS.length; size++) {
-      const key = `${size}${black ? 'b' : ''}`;
+    // New ones come in on the top row, smallest first; a full row spills into any free cell.
+    for (let size = 0; size < CANDLE_HOURS.length; size++) {
+      const key = `${size}`;
       if (!held(key) || slots.includes(key)) continue;
-      const start = black ? row : 0;
-      const inRow = slots.slice(start, start + row).indexOf('');
-      const free = inRow >= 0 ? start + inRow : slots.indexOf('');
+      const inRow = slots.slice(0, row).indexOf('');
+      const free = inRow >= 0 ? inRow : slots.indexOf('');
       if (free < 0) slots.push(key);
       else slots[free] = key;
     }
@@ -2850,15 +2848,15 @@ export class Game {
   }
 
   candlesHeld() {
-    return [...this.s.candles.plain, ...this.s.candles.black].reduce((a, b) => a + b, 0);
+    return this.s.candles.reduce((a, b) => a + b, 0);
   }
 
   /** Burn `count` candles of a size: that much time passes at once, as if you'd been away (gold, kills and cards on
-   *  your floor, and cooldowns; not expeditions), the auto-buyers spending as it goes. A black candle first carries the party
-   *  down floor after floor, as far as it can beat the bosses in time, then farms where it stops. Burned in the Keep, it
+   *  your floor, and cooldowns; not expeditions), the auto-buyers spending as it goes. It first carries the party down
+   *  floor after floor from your deepest, as far as it can beat the bosses in time, then farms where it stops. Burned in the Keep, it
    *  plays out on the floor you'll go back down to, and the Keep stays as it was. */
-  burnCandle(size: number, black: boolean, count = 1, devSeconds?: number): OfflineSummary | null {
-    const held = black ? this.s.candles.black : this.s.candles.plain;
+  burnCandle(size: number, count = 1, devSeconds?: number): OfflineSummary | null {
+    const held = this.s.candles;
     // (A dev candle, local testing only: any length, and none held or used up.)
     const dev = import.meta.env.DEV && devSeconds !== undefined;
     count = dev ? 1 : Math.min(Math.floor(count), held[size] ?? 0);
@@ -2879,7 +2877,7 @@ export class Game {
     if (this.s.lastAttack) this.s.lastAttack -= seconds * 1000;
     this.bankAllDrops();
     const clocks = { play: this.s.playTime, run: this.s.runTime };
-    let left = black ? this.pushDeeper(seconds) : seconds;
+    let left = this.pushDeeper(seconds);
     // (Long burns in bigger steps: a few thousand at most, each with a round of buying.)
     const step = Math.max(CANDLE_STEP, seconds / 3000);
     while (left > 0) {
@@ -2888,8 +2886,6 @@ export class Game {
       this.autoBuyAll();
       left -= dt;
     }
-    // With Auto on, a floor the burn cleared leads on to the next, as it would in play.
-    if (this.s.auto && this.s.floorKills >= this.killsNeeded() && this.s.floor < this.s.maxFloor) this.enterFloor(this.s.floor + 1, true);
     this.bankAllDrops();
     if (inKeep) {
       this.s.inKeep = true;
@@ -2903,7 +2899,6 @@ export class Game {
     this.s.candleTime += seconds;
     this.s.runCandleTime += seconds;
     this.s.candlesBurned += count;
-    if (black) this.s.blackBurned += count;
     this.checkTrophies();
     const cards = this.events.slice(before).filter((ev): ev is Extract<GameEvent, { t: 'card' }> => ev.t === 'card');
     const gold = this.burnGold;
@@ -2911,7 +2906,7 @@ export class Game {
     return { seconds, gold, kills: this.s.kills - start.kills, cards, floor: this.s.maxFloor > start.deepest ? this.s.maxFloor : undefined };
   }
 
-  /** A black candle's descent: from the deepest floor, clear floor after floor (bosses only if they'd fall before their
+  /** A candle's descent: from the deepest floor, clear floor after floor (bosses only if they'd fall before their
    *  timer), buying between them. Returns the seconds left over, to farm where it stopped. */
   private pushDeeper(seconds: number) {
     const s = this.s;
@@ -3055,7 +3050,7 @@ export class Game {
       cards++;
       if (isGold) gold++;
     });
-    for (let k = poisson(fresh / TRIP_CANDLE_ODDS); k > 0; k--) (e.candles ??= []).push(this.findCandle());
+    for (let k = poisson(fresh / TRIP_CANDLE_ODDS); k > 0; k--) (e.candles ??= []).push(this.rollCandle());
     // Said as it happens (not on the way home, where the cards themselves come in).
     if (cards && !quiet) this.events.push({ t: 'tripFind', comp: e.comp, cards, gold });
   }
@@ -3273,32 +3268,6 @@ export class Game {
     return this.receive(pool[Math.floor(Math.random() * pool.length)].id, true, 'Victor'); // i18n-ignore: saved as the card's `via`
   }
 
-  /** A candle for one card: a plain copy to Dan (now and then a black candle), or a gold copy to Victor for a black one. */
-  tradeForCandle(id: string, toVictor: boolean) {
-    if (DEMO || CARD_BY_ID.get(id)?.kind === 'goblin') return null;
-    if (toVictor ? !this.takeGold(id) : !this.takeCards([id])) return null;
-    this.s.trades++;
-    const found = toVictor ? { size: this.rollCandle(), black: true } : this.findCandle();
-    this.giveCandle(found.size, found.black, 'trade');
-    this.invalidate();
-    return found;
-  }
-
-  /** Gold copies of a card you hold, every color. */
-  goldHeld(id: string) {
-    return (this.s.cards[id]?.gold ?? []).reduce((sum, n) => sum + n, 0);
-  }
-
-  /** One gold copy, from the color you have most of. A last copy can go: its color stays found, as a plain one's does. */
-  private takeGold(id: string) {
-    const c = this.s.cards[id];
-    if (!c || this.goldHeld(id) < 1) return false;
-    const lap = c.gold.indexOf(Math.max(...c.gold));
-    c.gold[lap]--;
-    if (!c.gold[lap]) (c.goldFound ??= CORRUPTION.map(() => 0))[lap] = 1;
-    return true;
-  }
-
   /** Hand over these copies (an id twice means two copies), taken from whichever color you have most of. */
   private takeCards(give: string[]) {
     const want = new Map<string, number>();
@@ -3387,7 +3356,6 @@ export class Game {
       case 'tripKills': return s.tripKills >= r.n;
       case 'pets': return s.pets >= r.n;
       case 'candlesBurned': return s.candlesBurned >= r.n;
-      case 'blackBurned': return s.blackBurned >= r.n;
       case 'candleHours': return s.candleTime >= r.n * 3600;
       case 'goldCards': return this.goldCardsFound() >= r.n;
       case 'sets': return this.setsDone(false) >= r.n;
