@@ -1663,6 +1663,9 @@ body.in-keep .modal-wrap:has(> .m-legend, > .m-bound) { background: rgba(6, 3, 5
 .trip-idle { cursor: pointer; user-select: none; }
 .trip-idle:hover { filter: brightness(1.1); }
 .trip-idle.chosen { outline: 3px solid var(--gold); outline-offset: -3px; }
+.trip-idle.no-room { opacity: 0.45; cursor: not-allowed; }
+.trip-idle.no-room:hover { filter: none; }
+.trip-bar > b small.full { color: #e0705a; }
 .trip-idle.chosen :is(.trip-floor, .btn) { visibility: hidden; }
 .trip.away { cursor: pointer; user-select: none; }
 .trip.away:hover { filter: brightness(1.1); }

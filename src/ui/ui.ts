@@ -3920,7 +3920,9 @@ export class Ui {
       if (g.s.owned[i] < EXPEDITION_LEVEL) return '';
       const floor = Math.min(g.s.maxFloor, this.tripPick[i] ?? g.tripFloor(i));
       const chosen = this.tripChosen.has(i);
-      return `<div class="trip trip-idle${chosen ? ' chosen' : ''}" data-hunter="${i}" data-act="tripChoose" role="button" aria-pressed="${chosen}"><span class="trip-ico">${charFit(c.sprite, 34)}</span>
+      // (Every place under the limit taken by those picked, or by those out: no more can be picked.)
+      const noRoom = !chosen && this.chosenHunters().length >= this.tripRoom();
+      return `<div class="trip trip-idle${chosen ? ' chosen' : ''}${noRoom ? ' no-room' : ''}" data-hunter="${i}" data-act="tripChoose" role="button" aria-pressed="${chosen}"><span class="trip-ico">${charFit(c.sprite, 34)}</span>
         <span class="trip-mid"><b>${esc(c.name)} <small>${t('ui.party.lv', { level: g.s.owned[i] })}</small></b></span>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-${i}" min="1" max="${g.s.maxFloor}" value="${floor}" data-trip="${i}"></label>
         <button class="btn small primary" data-act="tripGo" ${g.tripsFull() ? 'disabled' : ''}>${t('ui.trips.send')}</button></div>`;
@@ -4022,7 +4024,7 @@ export class Ui {
     const chosen = this.chosenHunters();
     const waiting = COMPS.filter((_, i) => g.canSend(i)).length;
     const pick = chosen.length
-      ? `<b>${t('ui.trips.chosen')} <small>${fmt(chosen.length)} / ${fmt(this.tripRoom())}</small></b><button class="btn small" data-act="tripClear">${t('ui.trips.clear')}</button>
+      ? `<b>${t('ui.trips.chosen')} <small${chosen.length >= this.tripRoom() ? ' class="full"' : ''}>${fmt(chosen.length)} / ${fmt(this.tripRoom())}</small></b><button class="btn small" data-act="tripClear">${t('ui.trips.clear')}</button>
         <label class="trip-floor">${t('ui.trips.floor')} <input type="number" id="trip-floor-all" min="1" max="${g.s.maxFloor}" value="${Math.min(g.s.maxFloor, this.tripAllPick ?? this.tripAllFloor())}" data-trip="all"></label>
         <button class="btn small primary" data-act="tripChosen" ${g.tripsFull() ? 'disabled' : ''}>${t('ui.trips.send')}</button>`
       : waiting > 1 ? `<button class="btn small" data-act="tripPickAll">${t('ui.trips.pickAll')}</button>` : '';
