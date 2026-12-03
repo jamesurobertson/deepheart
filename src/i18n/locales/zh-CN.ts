@@ -637,6 +637,8 @@ export default {
     'ui.trips.foundCards': { other: '{n}张卡牌' },
     'ui.trips.foundGold': { other: '{n}张金卡' },
     'ui.trips.found': '<b>{name}</b>找到了{what}',
+    'ui.trips.foundAll': '<b>远征</b>找到了{what}',
+    'ui.trips.more': '还有{n}人',
     'ui.trips.backTitle': { other: '远征归来' },
     'ui.trips.backCards': '卡牌<b>{n}</b>',
     'ui.trips.noCards': '没有卡牌',

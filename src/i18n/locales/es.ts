@@ -649,6 +649,8 @@ export default {
     'ui.trips.foundCards': { one: 'una carta', many: '{n} cartas', other: '{n} cartas' },
     'ui.trips.foundGold': { one: 'una carta dorada', many: '{n} cartas doradas', other: '{n} cartas doradas' },
     'ui.trips.found': '<b>{name}</b> encontró {what}',
+    'ui.trips.foundAll': '<b>Las expediciones</b> encontraron {what}',
+    'ui.trips.more': '+{n} más',
     'ui.trips.backTitle': { one: 'De vuelta de una expedición', many: 'De vuelta de las expediciones', other: 'De vuelta de las expediciones' },
     'ui.trips.backCards': 'Cartas <b>{n}</b>',
     'ui.trips.noCards': 'Sin cartas',

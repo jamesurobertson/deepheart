@@ -63,6 +63,8 @@ const SATCHEL_CELLS = 40;
 const SATCHEL_ROW = 10;
 /** The most cards one candle trade takes (a candle each). */
 const CANDLE_TRADE_MAX = 20;
+/** Hunters named one a line in a toast of what expeditions found; the rest are a count. */
+const TRIP_TOAST_LINES = 4;
 /** How often a rare ticker line is in the running. */
 const RARE_NEWS = 0.15;
 /** The star tip waits until the pointer comes back onto a monster at least this long after someone to switch to is hired. */
@@ -4640,14 +4642,20 @@ export class Ui {
   private tellTripFinds() {
     if (DEMO) return;
     if (!this.tripFinds.size) return;
-    const parts = [...this.tripFinds].map(([comp, f]) => {
+    const found = (f: { cards: number; gold: number }) => {
       const plain = f.cards - f.gold;
-      const what = [plain ? t('ui.trips.foundCards', { count: plain, n: fmt(plain) }) : '', f.gold ? t('ui.trips.foundGold', { count: f.gold, n: fmt(f.gold) }) : ''].filter(Boolean);
-      return t('ui.trips.found', { name: esc(COMPS[comp].name), what: list(what) });
-    });
-    const first = [...this.tripFinds.keys()][0];
+      return list([plain ? t('ui.trips.foundCards', { count: plain, n: fmt(plain) }) : '', f.gold ? t('ui.trips.foundGold', { count: f.gold, n: fmt(f.gold) }) : ''].filter(Boolean));
+    };
+    const finds = [...this.tripFinds];
     this.tripFinds.clear();
-    this.toast(parts.join(' · '), COMPS[first].sprite);
+    const lines = finds.map(([comp, f]) => t('ui.trips.found', { name: esc(COMPS[comp].name), what: found(f) }));
+    if (finds.length === 1) this.toast(lines[0], COMPS[finds[0][0]].sprite);
+    else {
+      const total = finds.reduce((sum, [, f]) => ({ cards: sum.cards + f.cards, gold: sum.gold + f.gold }), { cards: 0, gold: 0 });
+      const shown = lines.slice(0, TRIP_TOAST_LINES).map((line) => `<small>${line}</small>`).join('');
+      const more = lines.length > TRIP_TOAST_LINES ? `<small>${t('ui.trips.more', { n: fmt(lines.length - TRIP_TOAST_LINES) })}</small>` : '';
+      this.toast(`${t('ui.trips.foundAll', { what: found(total) })}${shown}${more}`, COMPS[finds[0][0]].sprite);
+    }
     this.hooks.sound('card', { vol: 0.35, rate: 1.2 });
   }
 

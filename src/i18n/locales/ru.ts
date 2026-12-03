@@ -710,6 +710,8 @@ export default {
     'ui.trips.foundCards': { one: '{n} карту', few: '{n} карты', many: '{n} карт', other: '{n} карты' },
     'ui.trips.foundGold': { one: '{n} золотую карту', few: '{n} золотые карты', many: '{n} золотых карт', other: '{n} золотой карты' },
     'ui.trips.found': '<b>{name}</b> приносит {what}',
+    'ui.trips.foundAll': '<b>Экспедиции</b> приносят {what}',
+    'ui.trips.more': 'ещё {n}',
     'ui.trips.backTitle': { one: 'Возвращение с вылазки', few: 'Возвращение с вылазок', many: 'Возвращение с вылазок', other: 'Возвращение с вылазок' },
     'ui.trips.backCards': 'Карты <b>{n}</b>',
     'ui.trips.noCards': 'Нет карт',

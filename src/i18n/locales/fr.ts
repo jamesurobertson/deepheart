@@ -662,6 +662,8 @@ export default {
     "ui.trips.foundCards": { one: "une carte", many: "{n} cartes", other: "{n} cartes" },
     "ui.trips.foundGold": { one: "une carte dorée", many: "{n} cartes dorées", other: "{n} cartes dorées" },
     "ui.trips.found": "<b>{name}</b> a trouvé {what}",
+    "ui.trips.foundAll": "<b>Les expéditions</b> ont trouvé {what}",
+    "ui.trips.more": "+{n} de plus",
     "ui.trips.backTitle": { one: "Retour d'expédition", many: "Retours d'expédition", other: "Retours d'expédition" },
     "ui.trips.backCards": "Cartes <b>{n}</b>",
     "ui.trips.noCards": "Aucune carte",

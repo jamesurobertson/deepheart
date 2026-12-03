@@ -642,6 +642,8 @@ export default {
     'ui.trips.foundCards': { other: '카드 {n}장' },
     'ui.trips.foundGold': { other: '황금 카드 {n}장' },
     'ui.trips.found': '<b>{name}</b>: {what} 발견',
+    'ui.trips.foundAll': '<b>원정</b>: {what} 발견',
+    'ui.trips.more': '외 {n}명',
     'ui.trips.backTitle': { other: '원정에서 귀환' },
     'ui.trips.backCards': '카드 <b>{n}</b>',
     'ui.trips.noCards': '카드 없음',

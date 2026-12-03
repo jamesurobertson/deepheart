@@ -637,6 +637,8 @@ export default {
     'ui.trips.foundCards': { other: 'カード{n}枚' },
     'ui.trips.foundGold': { other: '金カード{n}枚' },
     'ui.trips.found': '<b>{name}</b>が{what}を見つけた',
+    'ui.trips.foundAll': '<b>遠征</b>で{what}を見つけた',
+    'ui.trips.more': 'ほか{n}人',
     'ui.trips.backTitle': { other: '遠征から帰還' },
     'ui.trips.backCards': 'カード <b>{n}</b>',
     'ui.trips.noCards': 'カードなし',

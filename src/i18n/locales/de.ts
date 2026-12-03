@@ -648,6 +648,8 @@ export default {
     'ui.trips.foundCards': { one: 'eine Karte', other: '{n} Karten' },
     'ui.trips.foundGold': { one: 'eine Goldkarte', other: '{n} Goldkarten' },
     'ui.trips.found': '<b>{name}</b> hat {what} gefunden',
+    'ui.trips.foundAll': '<b>Expeditionen</b> haben {what} gefunden',
+    'ui.trips.more': '+{n} weitere',
     'ui.trips.backTitle': { one: 'Zurück von einer Expedition', other: 'Zurück von Expeditionen' },
     'ui.trips.backCards': 'Karten <b>{n}</b>',
     'ui.trips.noCards': 'Keine Karten',

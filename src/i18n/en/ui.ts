@@ -620,6 +620,8 @@ export const UI = {
   'ui.trips.foundCards': { one: 'a card', other: '{n} cards' },
   'ui.trips.foundGold': { one: 'a gold card', other: '{n} gold cards' },
   'ui.trips.found': '<b>{name}</b> found {what}',
+  'ui.trips.foundAll': '<b>Expeditions</b> found {what}',
+  'ui.trips.more': '+{n} more',
   'ui.trips.backTitle': { one: 'Back from an expedition', other: 'Back from expeditions' },
   'ui.trips.backCards': 'Cards <b>{n}</b>',
   'ui.trips.noCards': 'No cards',
