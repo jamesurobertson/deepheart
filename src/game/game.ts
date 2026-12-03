@@ -5,7 +5,7 @@ import Decimal from 'break_infinity.js';
 import {
   CARD_BY_ID, COST_GROWTH, AWAKEN_FLOOR, CLUTCH_SECONDS, COMPS, BOUND, BOUND_BY_ID, boundCost, TROPHIES, UPGRADES, UPG_BY_ID, bandFor, bossFor, featuredFor, modsFor, pickMonster,
   CARDS, CORRUPTION, ZONES, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade,
-  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
+  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, sleeperBoost, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
   type AbilityId, type LegendId, type BoundId,
   type Attack, type Effect, type ModId, type MonsterDef, type RaidReward, type Req, type TrophyReq, type UpgDef,
 } from './data.ts';
@@ -379,6 +379,9 @@ export interface SaveState {
   runActive: number;
   /** Hours skipped by burning candles, in seconds: kept apart from playTime and runTime. */
   candleTime: number;
+  /** Candles burned, all of them, and of those the black ones. */
+  candlesBurned: number;
+  blackBurned: number;
   runCandleTime: number;
   startedAt: number;
   lastSave: number;
@@ -563,7 +566,7 @@ export function newSave(): SaveState {
     owned: COMPS.map(() => 0), upgrades: [], upgradesKnown: [], cooldowns: {}, abilitiesFound: [], bossSouls: 0, goldBosses: {}, legends: {}, legendOffer: [], legendSpent: 0, legendSeed: freshSeed(), legendRolls: 0, freeReroll: false, runSeed: freshSeed(), marks: COMPS.map(() => 0), markBest: 0, soulsLifetime: 0, trophies: [], souls: 0, spentSouls: 0,
     descents: 0, raids: 0, missed: 0, fevers: 0, fervor: 0, buffs: [], raidTimer: 40,
     floor: 1, maxFloor: 1, bestFloor: 1, bestCleared: 0, floorKills: 0, peakKills: 0, auto: true, revealed: 0,
-    bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, candleTime: 0, runCandleTime: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
+    bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, candleTime: 0, runCandleTime: 0, candlesBurned: 0, blackBurned: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
     roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, candles: { plain: CANDLE_HOURS.map(() => 0), black: CANDLE_HOURS.map(() => 0) }, satchelOpen: false, satchelSlots: [], pets: 0, heartTeased: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
     settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, blood: true, cinematics: true, hideUi: false, cursor: 'auto', autoUpg: true, autoHire: false },
   };
@@ -577,6 +580,8 @@ export interface VaultChest {
   rainbow: boolean;
   gold: Decimal;
   open: boolean;
+  /** The vault's candle, in one of its Rainbow Chests. */
+  candle?: { size: number; black: boolean };
 }
 
 export interface Monster {
@@ -634,7 +639,7 @@ export type GameEvent =
   | { t: 'vaultCoin'; id: number; gold: Decimal }
   | { t: 'vaultGoblin'; id: number; gold: Decimal; rainbow: boolean }
   | { t: 'vaultPick' }
-  | { t: 'chest'; id: number; gold: Decimal; rainbow: boolean }
+  | { t: 'chest'; id: number; gold: Decimal; rainbow: boolean; candle?: { size: number; black: boolean } }
   | { t: 'raidCatch'; id: number; reward: RaidReward; amount?: Decimal; buff?: Buff }
   /** quiet: it left because you went up to the Keep, so there's nothing to tell. */
   | { t: 'raidEscape'; id: number; quiet?: boolean }
@@ -1250,7 +1255,7 @@ export class Game {
 
   /** Everything that isn't your own clicking, per second: the party and the Phantom Blade (with its cleave). */
   dpsTotal() {
-    return this.dps().plus(this.clickTotal().times(this.autoRate() * this.sleeperMult()));
+    return this.dps().plus(this.clickTotal().times(this.autoRate()));
   }
 
   hasUpgrade(id: string) {
@@ -1483,7 +1488,12 @@ export class Game {
       const rainbow = k < rainbows;
       return { id: this.seq++, x: -6 + Math.random() * (VAULT_LENGTH - 12), z: -2.5 + Math.random() * 5, rainbow, gold: chest.times(rainbow ? VAULT_RAINBOW_GOBLIN_CHESTS : VAULT_GOBLIN_CHESTS), caught: false };
     });
-    this.vault = { chests: this.makeChests(VAULT_CHESTS, Math.random() < 0.5 ? 3 : 2), coins, goblins, hero, gold: new Decimal(0) };
+    const chests = this.makeChests(VAULT_CHESTS, Math.random() < 0.5 ? 3 : 2);
+    if (!DEMO) {
+      const rainbowChests = chests.filter((c) => c.rainbow);
+      rainbowChests[Math.floor(Math.random() * rainbowChests.length)].candle = this.findCandle(true);
+    }
+    this.vault = { chests, coins, goblins, hero, gold: new Decimal(0) };
     this.addBuff({ id: 'vault', t: Infinity, dur: Infinity, dps: 1, click: 1, gold: 1 });
     this.vaultOn = true;
     this.events.push({ t: 'vault', on: true, gold: new Decimal(0) });
@@ -1520,7 +1530,8 @@ export class Game {
     c.open = true;
     this.earn(c.gold);
     v.gold = v.gold.plus(c.gold);
-    this.events.push({ t: 'chest', id, gold: c.gold, rainbow: c.rainbow });
+    this.events.push({ t: 'chest', id, gold: c.gold, rainbow: c.rainbow, candle: c.candle });
+    if (c.candle) this.giveCandle(c.candle.size, c.candle.black, 'vault');
     if (v.chests.every((x) => x.open)) {
       const bonus = v.chests.reduce((sum, x) => sum.plus(x.gold), new Decimal(0)).times(VAULT_ALL_BONUS);
       this.earn(bonus);
@@ -1570,10 +1581,9 @@ export class Game {
     this.stash = [];
     this.spawnT = 0.3;
     this.events.push({ t: 'vault', on: false, gold: this.vault?.gold ?? new Decimal(0), instant });
-    if (this.vault && !DEMO) {
-      const found = this.findCandle(true);
-      this.giveCandle(found.size, found.black, 'vault');
-    }
+    // A candle still in a shut chest comes out with you.
+    const unopened = this.vault?.chests.find((c) => c.candle && !c.open)?.candle;
+    if (unopened) this.giveCandle(unopened.size, unopened.black, 'vault');
     this.vault = null;
   }
 
@@ -1942,7 +1952,7 @@ export class Game {
     const crit = Math.random() < this.critChance();
     const fever = this.s.buffs.some((b) => b.id === 'fever');
     const roll = damageRoll();
-    const amount = this.clickDamage().times((crit ? this.critMult() : 1) * (auto ? this.sleeperMult() : 1) * roll);
+    const amount = this.clickDamage().times((crit ? this.critMult() : 1) * roll);
     const tier = crit ? critTier(roll) : undefined;
     const others = this.cleave() > 0 ? this.monsters.filter((m) => m !== target && m.arrive <= 0) : [];
     this.damage(target, amount, auto ? (crit ? 'autoCrit' : 'auto') : crit ? 'crit' : fever ? 'fever' : 'click', x, y, tier);
@@ -2490,9 +2500,9 @@ export class Game {
     return this.sinceAttack >= IDLE_AFTER;
   }
 
-  /** The Sleeper's boost while idle: the party and the Phantom Blade alike. */
+  /** The Sleeper's boost to the party while idle. (Not the Phantom Blade: crits and the idle boost don't stack.) */
   sleeperMult() {
-    return this.idle() ? 1 + 0.25 * this.legendLv('sleeper') : 1;
+    return this.idle() ? 1 + sleeperBoost(this.legendLv('sleeper')) : 1;
   }
 
   /** The Unbroken's boost at the streak you're on. */
@@ -2844,7 +2854,7 @@ export class Game {
   }
 
   /** Burn `count` candles of a size: that much time passes at once, as if you'd been away (gold, kills and cards on
-   *  your floor, expeditions and cooldowns), the auto-buyers spending as it goes. A black candle first carries the party
+   *  your floor, and cooldowns; not expeditions), the auto-buyers spending as it goes. A black candle first carries the party
    *  down floor after floor, as far as it can beat the bosses in time, then farms where it stops. Burned in the Keep, it
    *  plays out on the floor you'll go back down to, and the Keep stays as it was. */
   burnCandle(size: number, black: boolean, count = 1, devSeconds?: number): OfflineSummary | null {
@@ -2865,7 +2875,7 @@ export class Game {
     const start = { kills: this.s.kills, deepest: this.s.maxFloor };
     this.burnGold = new Decimal(0);
     this.partKill = 0;
-    for (const e of this.s.expeditions) if (e.pausedAt === undefined) e.start -= seconds * 1000;
+    // (Not the expeditions: a burn sped them along, their cards traded for more candles, without end.)
     if (this.s.lastAttack) this.s.lastAttack -= seconds * 1000;
     this.bankAllDrops();
     const clocks = { play: this.s.playTime, run: this.s.runTime };
@@ -2892,6 +2902,9 @@ export class Game {
     this.s.runTime = clocks.run;
     this.s.candleTime += seconds;
     this.s.runCandleTime += seconds;
+    this.s.candlesBurned += count;
+    if (black) this.s.blackBurned += count;
+    this.checkTrophies();
     const cards = this.events.slice(before).filter((ev): ev is Extract<GameEvent, { t: 'card' }> => ev.t === 'card');
     const gold = this.burnGold;
     this.burnGold = null;
@@ -2904,7 +2917,7 @@ export class Game {
     const s = this.s;
     let left = seconds;
     // Away counts as idle, as in applyOffline: the Sleeper works through it.
-    const sleeper = 1 + 0.25 * this.legendLv('sleeper');
+    const sleeper = 1 + sleeperBoost(this.legendLv('sleeper'));
     if (s.floor !== s.maxFloor) this.enterFloor(s.maxFloor, true);
     s.auto = true;
     this.downed = 0;
@@ -2920,7 +2933,7 @@ export class Game {
         if (!this.monsters.some((m) => m.boss)) this.spawnBoss();
         const boss = this.monsters.find((m) => m.boss);
         if (!boss) break;
-        const took = this.secondsToBeat(boss, dps, this.idleBladeDps(sleeper));
+        const took = this.secondsToBeat(boss, dps, this.idleBladeDps());
         // The wall: this boss would outlast its timer. Back a floor, to farm there.
         if (!(took <= this.bossTimeMax) || took > left) {
           s.auto = false;
@@ -2984,14 +2997,14 @@ export class Game {
   }
 
   /** The Phantom Blade while idle (away, or a candle burning): swings a second, and what a plain hit and a crit deal. */
-  private idleBlade(sleeper: number) {
-    const hit = this.clickDamage().times(sleeper);
+  private idleBlade() {
+    const hit = this.clickDamage();
     return { rate: this.autoRate(), hit, crit: hit.times(this.critMult()), chance: this.critChance() };
   }
 
   /** The Phantom Blade's damage a second while idle, its crits averaged in. */
-  private idleBladeDps(sleeper: number) {
-    const blade = this.idleBlade(sleeper);
+  private idleBladeDps() {
+    const blade = this.idleBlade();
     return blade.hit.times(1 - blade.chance).plus(blade.crit.times(blade.chance)).times(blade.rate);
   }
 
@@ -2999,7 +3012,7 @@ export class Game {
    *  hit strong enough fells one outright, and the rest of its blows wear them down with the party's. */
   private idleKillRate(floor: number, sleeper: number) {
     const hp = floorHp(floor).times(TRASH);
-    const blade = this.idleBlade(sleeper);
+    const blade = this.idleBlade();
     const killing = blade.hit.gte(hp) ? 1 : blade.crit.gte(hp) ? blade.chance : 0;
     const glancing = killing === 1 ? new Decimal(0) : killing > 0 ? blade.hit.times(1 - blade.chance) : blade.hit.times(1 - blade.chance).plus(blade.crit.times(blade.chance));
     const worn = this.baseDps().times(sleeper).plus(glancing.times(blade.rate));
@@ -3373,6 +3386,9 @@ export class Game {
       case 'tripCards': return s.tripCards >= r.n;
       case 'tripKills': return s.tripKills >= r.n;
       case 'pets': return s.pets >= r.n;
+      case 'candlesBurned': return s.candlesBurned >= r.n;
+      case 'blackBurned': return s.blackBurned >= r.n;
+      case 'candleHours': return s.candleTime >= r.n * 3600;
       case 'goldCards': return this.goldCardsFound() >= r.n;
       case 'sets': return this.setsDone(false) >= r.n;
       case 'goldSets': return this.setsDone(true) >= r.n;
@@ -3743,7 +3759,7 @@ export class Game {
     this.invalidate();
     this.sinceAttack += seconds;
     // Away counts as idle: the Sleeper and the Patient work through it.
-    const sleeper = 1 + 0.25 * this.legendLv('sleeper');
+    const sleeper = 1 + sleeperBoost(this.legendLv('sleeper'));
     const before = this.events.length;
     const f = isBossFloor(this.s.floor) ? Math.max(1, this.s.floor - 1) : this.s.floor;
     const perSec = this.measuredKillRate(f);

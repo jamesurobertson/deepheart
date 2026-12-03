@@ -91,7 +91,7 @@ export default {
     'wiki.spirit.cap.soulcaller': '100%',
     'wiki.spirit.cap.lure': '+200%',
     'wiki.spirit.cap.collector': '+150%',
-    'wiki.spirit.how.sleeper': 'Multiplica el daño de tu grupo por 1 + 0.25 × nivel mientras estás inactivo (sin atacar a mano durante 60 segundos). El tiempo fuera cuenta como inactivo.',
+    'wiki.spirit.how.sleeper': 'Aumenta el daño de tu grupo mientras estás inactivo (sin atacar a mano durante 60 segundos): +25% por nivel, un punto menos cada 10 niveles, hasta +15% por nivel desde el nivel 100. No afecta a la Hoja fantasma. El tiempo fuera cuenta como inactivo.',
     'wiki.spirit.how.fist': 'Multiplica tu daño de clic, y con él el de la Hoja fantasma, por 1 + 0.1 × nivel.',
     'wiki.spirit.how.breaker': 'Multiplica el multiplicador de golpe crítico por 1 + 0.15 × nivel.',
     'wiki.spirit.how.needle': 'Suma probabilidad de crítico, acercándose a +50%: cada nivel suma una décima parte de lo que falta.',

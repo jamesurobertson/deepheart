@@ -647,6 +647,14 @@ export interface LegendDef {
 /** Utility effects close in on their cap: this share of it at level L is 1 − 0.9^L. */
 export const legendShare = (lv: number) => 1 - 0.9 ** lv;
 
+/** The Sleeper's boost at a level: +25% a level, a point less every 10 levels, down to +15% a level from level 100. */
+export function sleeperBoost(lv: number) {
+  const taperedLevels = Math.min(lv, 100);
+  const fullTens = Math.floor(taperedLevels / 10);
+  const fromFullTens = 10 * (0.25 * fullTens - 0.005 * fullTens * (fullTens - 1));
+  return fromFullTens + (taperedLevels - 10 * fullTens) * (0.25 - 0.01 * fullTens) + Math.max(0, lv - 100) * 0.15;
+}
+
 /** Souls to raise a Legend from `lv` to lv + 1. */
 export function legendCost(def: LegendDef, lv: number) {
   if (def.kind === 'sink') return 1;
@@ -678,7 +686,7 @@ const o = (d: LegendDef): LegendDef => ({
 const longer = (ability: AbilityId, secs: number) => ({ lengthens: { ability, secs }, value: (lv: number) => seconds(plain(secs * lv)) });
 
 export const LEGENDS: LegendDef[] = DEMO ? [] : [
-  o({ id: 'sleeper', name: 'The Sleeper', kind: 'power', sprite: 'sm_oldman', what: 'Damage while idle', value: per(0.25) }),
+  o({ id: 'sleeper', name: 'The Sleeper', kind: 'power', sprite: 'sm_oldman', what: 'Party damage while idle', value: (lv) => `+${plain(Math.round(sleeperBoost(lv) * 100))}%` }),
   o({ id: 'fist', name: 'The Fist', kind: 'power', sprite: 'sm_large_oni_red', what: 'Attack and Phantom Blade', value: per(0.1) }),
   o({ id: 'breaker', name: 'The Breaker', kind: 'power', sprite: 'sd_large_knight_elite', what: 'Critical hit damage', value: per(0.15) }),
   o({ id: 'needle', name: 'The Needle', kind: 'utility', sprite: 'sd_executioner', what: 'Critical hit chance', value: share(NEEDLE_CRIT, (n) => `+${pct(n)}`) }),
@@ -847,6 +855,9 @@ export type TrophyReq =
   | { t: 'tripCards'; n: number }
   | { t: 'tripKills'; n: number }
   | { t: 'pets'; n: number }
+  | { t: 'candlesBurned'; n: number }
+  | { t: 'blackBurned'; n: number }
+  | { t: 'candleHours'; n: number }
   | { t: 'clutches'; n: number }
   | { t: 'champions'; n: number }
   | { t: 'vaults'; n: number }
@@ -954,6 +965,12 @@ function buildTrophies(): TrophyDef[] {
       (n) => t('data.trophy.tripCards', { count: n }), 'floor_ladder', (n) => ({ t: 'tripCards', n }), 2);
     tiers('tripkill', [[1e4, 'Pest Control'], [1e6, 'Hired Muscle']],
       (n) => t('data.trophy.tripKills', { count: n }), 'floor_ladder', (n) => ({ t: 'tripKills', n }), 2);
+    tiers('burn', [[1, 'Light a Candle'], [25, 'Wax Collector'], [250, 'Candlemaker']],
+      (n) => t('data.trophy.candles', { count: n }), 'candle_0', (n) => ({ t: 'candlesBurned', n }));
+    tiers('bburn', [[1, 'Into the Dark'], [25, 'Night Owl']],
+      (n) => t('data.trophy.blackCandles', { count: n }), 'candle_black_3', (n) => ({ t: 'blackBurned', n }), 2);
+    tiers('skip', [[24, 'A Day Skipped'], [168, 'Lost Week'], [1000, 'Time Thief']],
+      (n) => t('data.trophy.candleHours', { count: n }), 'candle_4', (n) => ({ t: 'candleHours', n }), 1);
     single('pet-1', 'Good Kitty', 'Pet Koko.', { sprite: 'koko', tier: 0 }, { t: 'pets', n: 1 });
     ([[10, 'Cat Person'], [100, 'Her Favorite'], [1000, "Koko's Human"]] as const).forEach(([n, name], k) =>
       out.push({ id: `pet-${n}`, name, desc: t('data.trophy.pets', { count: n }), icon: { sprite: 'koko', tier: k + 1 }, req: { t: 'pets', n }, hidden: true }));

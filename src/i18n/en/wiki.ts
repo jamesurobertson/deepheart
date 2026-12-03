@@ -225,7 +225,7 @@ export const WIKI = {
   'wiki.spirit.cap.lure': '+200%',
   'wiki.spirit.cap.collector': '+150%',
   'wiki.spirit.cap.thinning': '−10 kills',
-  'wiki.spirit.how.sleeper': 'Multiplies your party\'s damage by 1 + 0.25 × level while you are idle (no attack by hand for 60 seconds). Time away counts as idle.',
+  'wiki.spirit.how.sleeper': 'Raises your party\'s damage while you are idle (no attack by hand for 60 seconds): +25% a level, a point less every 10 levels, down to +15% a level from level 100. It doesn\'t touch the Phantom Blade. Time away counts as idle.',
   'wiki.spirit.how.fist': 'Multiplies your click damage, and with it the Phantom Blade\'s, by 1 + 0.1 × level.',
   'wiki.spirit.how.breaker': 'Multiplies the critical hit multiplier by 1 + 0.15 × level.',
   'wiki.spirit.how.needle': 'Adds critical hit chance, closing in on +50%: each level adds a tenth of what\'s left.',

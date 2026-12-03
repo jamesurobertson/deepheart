@@ -12,6 +12,7 @@ import { eyeMask } from './eyes.ts';
 import { GradeShader, tiltShift } from './post.ts';
 import { buildStairwell, stairPoint } from './stairwell.ts';
 import { CARD_FRAME, CARD_H, CARD_W, cardBackTexture, cardTexture } from './cards.ts';
+import { candleColors } from '../ui/candle-art.ts';
 import { CARD_BY_ID, COMPS, ZONES, corruptionOf, tilesFor, zoneOf, type Attack, type CompDef, type Tiles } from '../game/data.ts';
 import { RISING_SPOT, TUNE, VAULT_LENGTH, type Game, type GameEvent, type Monster, type VaultChest } from '../game/game.ts';
 import { CLASSIC_LAYOUT, roomLayout, type RoomLayout } from './layout.ts';
@@ -193,6 +194,9 @@ export function zoneBackdrop(atlas: Atlas, zone: number) {
 const HERO_SPEED = 6.5;
 /** The rainbow's bands, outside in. */
 const RAINBOW = [0xff4a4a, 0xff9a3a, 0xffe14a, 0x5ae06a, 0x4ab8ff, 0x6a6aff, 0xc46aff];
+/** A vault candle's rise out of its chest: seconds rising, hovering and fading; heights it rises between; its size. */
+const CANDLE_RISE = { rise: 0.7, hover: 2.2, fade: 0.5, from: 0.3, to: 1.1, scale: 2.4 };
+
 /** How close your vault hero has to come to a chest to throw it open (world units). */
 const CHEST_REACH = 1.1;
 /** A kill this close to your hero (world units) counts as theirs: its blood and pieces fly away from them. */
@@ -355,6 +359,15 @@ interface ChestView {
   /** 0 → 1 as it pops up out of the floor (starts below 0 so they arrive one after another). */
   born: number;
   aura: THREE.Sprite | null;
+}
+
+/** A vault's candle, rising out of its chest, hovering a moment, then gone. */
+interface RisingCandle {
+  group: THREE.Group;
+  sprite: PixelSprite;
+  t: number;
+  /** Its rarity's light, as `r, g, b` (0-255). */
+  light: string;
 }
 
 interface Chest {
@@ -575,6 +588,7 @@ export class Scene {
   private vaultGoblins = new Map<number, { group: THREE.Group; sprite: PixelSprite; rainbow: boolean; goal: THREE.Vector3; caught: number }>();
   /** The vault's loose coins, spinning on the floor until the hero runs over them. */
   private vaultCoins = new Map<number, { sprite: PixelSprite; mesh: THREE.Object3D; up: number }>();
+  private risingCandles: RisingCandle[] = [];
   /** Rainbows that rise out of opened chests and fade. */
   private arcs: { group: THREE.Group; t: number; life: number }[] = [];
   /** The room's own rainbows, which shimmer while you're in it. */
@@ -795,6 +809,8 @@ export class Scene {
     if (!on) {
       for (const v of this.vaultChests.values()) this.disposeGroup(v.group);
       this.vaultChests.clear();
+      for (const c of this.risingCandles) this.disposeGroup(c.group);
+      this.risingCandles = [];
       for (const c of this.vaultCoins.values()) this.disposeGroup(c.mesh);
       this.vaultCoins.clear();
       for (const g of this.vaultGoblins.values()) this.disposeGroup(g.group);
@@ -1070,6 +1086,8 @@ export class Scene {
     home.x = x * this.squeeze;
     home.z = Math.max(WALL_Z + HOME_CLEAR, z * this.deep);
     body.position.copy(instant ? home : new THREE.Vector3(-16, 0, z));
+    // (One joining while you're in the vault, a hunter home or a hire, waits outside with the rest.)
+    body.visible = !this.inVaultRoom || i === this.vaultHero;
     this.scene.add(body);
     this.party.push({ comp: i, body, inner, sprite, idle, run, cd: Math.random(), home, homeX: x, homeZ: z, base, stretch: 0, act: null, rageGlow, burstAt: -Infinity });
     if (!instant) this.fx.light(home.clone().setY(1.5), 0xffd070, 12, 0.5, 6);
@@ -2342,6 +2360,7 @@ export class Scene {
       }
       case 'chest':
         this.openChestView(ev.id, ev.rainbow);
+        if (ev.candle) this.raiseCandle(ev.id, ev.candle.size, ev.candle.black);
         break;
       case 'vaultGoblin': {
         const g = this.vaultGoblins.get(ev.id);
@@ -3058,6 +3077,7 @@ export class Scene {
       v.inner.scale.y += ((v.inner.userData.base as number) * (1 + breathe) - v.inner.scale.y) * Math.min(1, dt * 10);
       v.sprite.update(dt);
     }
+    this.updateRisingCandles(dt);
     for (let i = this.arcs.length - 1; i >= 0; i--) {
       const a = this.arcs[i];
       a.t += dt;
@@ -3191,6 +3211,47 @@ export class Scene {
       this.fx.shockwave(at, 6);
       this.fx.beam(at.x, at.z, '#ffffff', 4);
       if (this.settings.cinematics) this.jackpotT = 0.7;
+    }
+  }
+
+  /** The vault's candle out of its chest: up in a burst of its rarity's color, where it hovers, lit. */
+  private raiseCandle(chestId: number, size: number, black: boolean) {
+    const chest = this.vaultChests.get(chestId);
+    if (!chest) return;
+    const sprite = new PixelSprite(this.atlas.texture, this.atlas.size, this.atlas.anim(`candle${black ? '_black' : ''}_${size}`), { fps: 8 });
+    const group = new THREE.Group();
+    group.scale.setScalar(CANDLE_RISE.scale);
+    group.add(sprite.mesh);
+    group.position.copy(chest.group.position).setY(CANDLE_RISE.from);
+    this.scene.add(group);
+    this.risingCandles.push({ group, sprite, t: 0, light: candleColors(black, size).light });
+  }
+
+  private updateRisingCandles(dt: number) {
+    const { rise, hover, fade, from, to, scale } = CANDLE_RISE;
+    for (let i = this.risingCandles.length - 1; i >= 0; i--) {
+      const c = this.risingCandles[i];
+      const wasRising = c.t < rise;
+      c.t += dt;
+      c.sprite.update(dt);
+      const risen = Math.min(1, c.t / rise);
+      c.group.position.y = from + (to - from) * (1 - (1 - risen) ** 3) + (risen === 1 ? Math.sin((c.t - rise) * 3) * 0.08 : 0);
+      if (wasRising && c.t >= rise) {
+        const color = `rgb(${c.light})`;
+        const top = c.group.position.clone().setY(to + 0.6);
+        if (this.settings.particles) this.fx.burst(top, color, 30, 4, 0.08, 10, true);
+        this.fx.light(top, color, 40, 1.2, 10);
+      }
+      const fading = (c.t - rise - hover) / fade;
+      if (fading > 0) {
+        c.sprite.mesh.material.transparent = true;
+        c.sprite.mesh.material.opacity = Math.max(0, 1 - fading);
+        c.group.scale.setScalar(scale * (1 - 0.4 * Math.min(1, fading)));
+      }
+      if (fading >= 1) {
+        this.disposeGroup(c.group);
+        this.risingCandles.splice(i, 1);
+      }
     }
   }
 
@@ -3481,7 +3542,7 @@ export class Scene {
     if (this.cine) this.updateCinematic(dt);
     if (this.trip) this.updateTrip(dt);
     if (this.inVaultRoom) this.updateVaultRoom(dt);
-    if (this.inVaultRoom || this.arcs.length) this.updateVaultChests(dt, game);
+    if (this.inVaultRoom || this.arcs.length || this.risingCandles.length) this.updateVaultChests(dt, game);
     const holding = (this.cine && this.cine.phase !== 'arrive') || this.trip?.phase === 'go';
     this.updateMonsters(dt, game);
     if (!holding) {
