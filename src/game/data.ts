@@ -5,6 +5,7 @@
 
 import { DEMO } from '../demo.ts';
 import { fixed, int, numberWord, numberWords, t, tc } from '../i18n/index.ts';
+import { fmt } from './format.ts';
 
 /** The demo's stand-in for the full game's names. */
 const BLANK = '???';
@@ -13,6 +14,8 @@ const text = (key: string, english: string) => (english === BLANK || !english ? 
 
 /** A number as toFixed(digits) shows it, trailing zeros dropped and no grouping, with the language's decimal mark. */
 export function plain(n: number, digits = 0): string {
+  // (Big ones grouped, and shortened past a million, as every other number is: a Spirit's value can run to billions.)
+  if (Math.abs(n) >= 1000) return fmt(n);
   const rounded = Number(n.toFixed(digits));
   return fixed(rounded, (String(rounded).split('.')[1] ?? '').length);
 }
@@ -660,6 +663,23 @@ export function legendCost(def: LegendDef, lv: number) {
   if (def.kind === 'sink') return 1;
   if (def.kind === 'utility') return 2 ** lv;
   return def.id === 'unbroken' ? Math.ceil((lv + 1) ** 1.5) : lv + 1;
+}
+
+/** Souls to raise a Legend `count` levels from `lv`: closed forms, since a Max buy can run to billions of levels. */
+export function legendRunCost(def: LegendDef, lv: number, count: number) {
+  if (def.kind === 'sink') return count;
+  if (def.kind === 'utility') return 2 ** lv * (2 ** count - 1);
+  if (def.id === 'unbroken') {
+    if (count <= 2000) {
+      let sum = 0;
+      for (let n = lv + 1; n <= lv + count; n++) sum += Math.ceil(n ** 1.5);
+      return sum;
+    }
+    // Euler-Maclaurin for the sum of n^1.5, and half a soul a level for the rounding up.
+    const integral = (x: number) => 0.4 * x ** 2.5 + 0.5 * x ** 1.5;
+    return Math.ceil(integral(lv + count) - integral(lv) + count / 2);
+  }
+  return count * lv + (count * (count + 1)) / 2;
 }
 
 /** Souls to summon your next Legend, by how many you have; a reroll of the offer costs a third of it. */

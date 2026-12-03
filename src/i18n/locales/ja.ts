@@ -386,9 +386,11 @@ export default {
     'ui.spirits.summon': '召喚 · {price}',
     'ui.spirits.allJoined': 'すべての英霊が加わりました。',
     'ui.spirits.yours': '召喚済みの英霊',
+    'ui.spirits.levels': 'レベル',
     'ui.lcard.max': '最大レベル',
     'ui.lcard.next': '次：{value}',
     'ui.lcard.levelUp': 'レベルアップ · {price}',
+    'ui.lcard.levelUpCount': 'レベルアップ +{count} · {price}',
     'ui.lcard.level': 'レベル',
 
     'ui.marks.away': 'よそへ移す · {icon} {cost}',

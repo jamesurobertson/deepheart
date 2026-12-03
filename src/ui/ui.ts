@@ -903,6 +903,13 @@ export class Ui {
         this.renderModal();
         return;
       }
+      const legendMode = t.closest<HTMLElement>('[data-legend-buy]');
+      if (legendMode) {
+        this.game.s.settings.legendBuy = Number(legendMode.dataset.legendBuy) as 1 | 10 | 100 | 1000 | -1;
+        this.hooks.sound('toggle', { vol: 0.5 });
+        this.renderModal(true);
+        return;
+      }
       const mode = t.closest<HTMLElement>('[data-mode]');
       if (mode) {
         this.game.s.settings.buyMode = mode.dataset.mode === 'next' ? 'next' : (Number(mode.dataset.mode) as 1 | 10 | 25 | 100 | -1);
@@ -942,7 +949,7 @@ export class Ui {
       const old = t.closest<HTMLElement>('[data-legend]');
       if (old) {
         const id = old.dataset.legend as LegendId;
-        if (this.game.levelLegend(id)) {
+        if (this.game.levelLegend(id, this.game.s.settings.legendBuy)) {
           this.renderModal(true);
           this.refreshTip();
           this.flareLegend(id);
@@ -3048,7 +3055,7 @@ export class Ui {
         <div class="legend-panel">${boundDetail(b, g.boundLv(b.id))}</div>`;
     } else if (!DEMO && name === 'legend' && this.legendFocus) {
       const d = LEGEND_BY_ID.get(this.legendFocus)!;
-      html = head(esc(d.name), this.soulsSub()) + `<div class="lcards one">${this.legendCard(d)}</div>
+      html = head(esc(d.name), this.soulsSub()) + `${this.legendBuyRow()}<div class="lcards one">${this.legendCard(d)}</div>
         <div class="legend-panel">${legendDetail(d, g.legendLv(d.id))}</div>`;
     } else if (!DEMO && name === 'trips') {
       const out = g.s.expeditions.length;
@@ -3162,7 +3169,7 @@ export class Ui {
     const owned = LEGENDS.filter((d) => g.legendLv(d.id) > 0);
     const cards = owned.map((d) => this.legendCard(d)).join('');
     return `${summon}
-      ${owned.length ? `<div class="lc-head"><h3>${t('ui.spirits.yours')}</h3><small>${owned.length}</small></div><div class="lcards">${cards}</div>` : ''}
+      ${owned.length ? `<div class="lc-head"><h3>${t('ui.spirits.yours')}</h3><small>${owned.length}</small></div>${this.legendBuyRow()}<div class="lcards">${cards}</div>` : ''}
       ${respec}`;
   }
 
@@ -3185,18 +3192,27 @@ export class Ui {
     }, 380);
   }
 
+  /** How many levels each Level up buys. */
+  private legendBuyRow() {
+    const on = this.game.s.settings.legendBuy;
+    const button = (n: number, label: string) => `<button class="btn mode${on === n ? ' on' : ''}" data-legend-buy="${n}">${label}</button>`;
+    return `<div class="modes lc-modes"><span>${t('ui.spirits.levels')}</span>${[1, 10, 100, 1000].map((n) => button(n, `×${fmt(n)}`)).join('')}${button(-1, t('ui.shop.max'))}</div>`;
+  }
+
   /** One of your Spirits as a card: its figure, level, what it gives now and next, and its Level up button. */
   private legendCard(d: LegendDef) {
     if (DEMO) return '';
     const g = this.game;
     const lv = g.legendLv(d.id);
-    const cost = g.legendLevelCost(d.id);
+    const { levels, price } = g.legendBuy(d.id, g.s.settings.legendBuy);
+    const priceHtml = `<span class="lc-price">${G.soul(1.5)} ${fmt(price)}</span>`;
+    const label = levels > 1 ? t('ui.lcard.levelUpCount', { count: fmt(levels), price: priceHtml }) : t('ui.lcard.levelUp', { price: priceHtml });
     const next = g.legendMaxed(d.id)
       ? `<span class="lc-max" data-tip="legend:${d.id}">${t('ui.lcard.max')}</span>`
-      : `<span>${t('ui.lcard.next', { value: esc(d.value(lv + 1)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= cost ? '' : 'disabled'}>${t('ui.lcard.levelUp', { price: `${G.soul(1.5)} ${fmt(cost)}` })}</button></span>`;
+      : `<span>${t('ui.lcard.next', { value: esc(d.value(lv + levels)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= price ? '' : 'disabled'}>${label}</button></span>`;
     return `<div class="lcard" data-card="${d.id}">
       <div class="lc-fig"><span class="spirit">${WISPS}</span><span class="ped-fig">${charFit(d.sprite, 88, 96)}</span><span class="ped-stone"></span></div>
-      <div class="lc-nm"><b>${esc(d.name)}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${lv}</span></span></div>
+      <div class="lc-nm"><b>${esc(d.name)}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${fmt(lv)}</span></span></div>
       <div class="lc-val">${esc(d.value(lv))}</div>
       <div class="lc-what">${legendWhat(d)}</div>
       <div class="lc-next">${next}</div>

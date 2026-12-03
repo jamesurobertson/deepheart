@@ -56,6 +56,7 @@ export class Dazzle {
   private place = new THREE.Object3D();
   private width: number;
   private height: number;
+  private auraY = 0;
 
   constructor(width: number, height: number, big: boolean, souls = false) {
     this.width = width;
@@ -67,6 +68,7 @@ export class Dazzle {
     this.aura.scale.set(width * 2.2, height * 1.5, 1);
     // Its bottom edge at the feet, where the glow has faded to nothing: lower, the floor (or a stair) cut it off in a line.
     this.aura.position.set(0, height * 0.75, -0.05);
+    this.auraY = height * 0.75;
     this.motes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), glowMat(tex.mote, 0xffd36a, 1.8), nMotes);
     this.stars = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), glowMat(tex.star, 0xfff0b0, 2.4), nStars);
     for (const mesh of [this.motes, this.stars]) {
@@ -84,6 +86,13 @@ export class Dazzle {
       this.wispSeeds = Float32Array.from({ length: nWisps * 4 }, (_, i) => [Math.random() * 2 - 1, 0.15 + Math.random() * 0.2, Math.random(), 0.09 + Math.random() * 0.07][i % 4]);
       this.group.add(this.wisps);
     }
+  }
+
+  /** The champion knocked back or hopping by (x, y): its glow and twinkles go with it, but not the motes and wisps
+   *  already rising off it. */
+  follow(x: number, y: number) {
+    this.aura.position.set(x, this.auraY + y, -0.05);
+    this.stars.position.set(x, y, 0.06);
   }
 
   update(time: number) {

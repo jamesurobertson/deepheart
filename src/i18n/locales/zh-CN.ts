@@ -386,9 +386,11 @@ export default {
     'ui.spirits.summon': '召唤 · {price}',
     'ui.spirits.allJoined': '所有英灵都已加入你。',
     'ui.spirits.yours': '你的英灵',
+    'ui.spirits.levels': '等级',
     'ui.lcard.max': '已满级',
     'ui.lcard.next': '下一级：{value}',
     'ui.lcard.levelUp': '升级 · {price}',
+    'ui.lcard.levelUpCount': '升级 +{count} · {price}',
     'ui.lcard.level': '等级',
 
     'ui.marks.away': '送走一枚 · {icon} {cost}',

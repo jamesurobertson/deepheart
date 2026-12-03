@@ -397,9 +397,11 @@ export default {
     'ui.spirits.summon': 'Beschwören · {price}',
     'ui.spirits.allJoined': 'Alle Geister sind bei dir.',
     'ui.spirits.yours': 'Deine Geister',
+    'ui.spirits.levels': 'Stufen',
     'ui.lcard.max': 'Max. Stufe',
     'ui.lcard.next': 'Nächste: {value}',
     'ui.lcard.levelUp': 'Stufe erhöhen · {price}',
+    'ui.lcard.levelUpCount': 'Stufe erhöhen +{count} · {price}',
     'ui.lcard.level': 'Stufe',
 
     'ui.marks.away': 'Eins wegschicken · {icon} {cost}',

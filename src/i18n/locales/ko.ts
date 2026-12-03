@@ -390,9 +390,11 @@ export default {
     'ui.spirits.summon': '소환 · {price}',
     'ui.spirits.allJoined': '모든 영령이 합류했어요.',
     'ui.spirits.yours': '내 영령',
+    'ui.spirits.levels': '레벨',
     'ui.lcard.max': '최대 레벨',
     'ui.lcard.next': '다음: {value}',
     'ui.lcard.levelUp': '레벨 업 · {price}',
+    'ui.lcard.levelUpCount': '레벨 업 +{count} · {price}',
     'ui.lcard.level': '레벨',
 
     'ui.marks.away': '하나 보내기 · {icon} {cost}',

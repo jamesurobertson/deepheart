@@ -398,9 +398,11 @@ export default {
     'ui.spirits.summon': 'Invocar · {price}',
     'ui.spirits.allJoined': 'Ya tienes todos los Espíritus.',
     'ui.spirits.yours': 'Tus Espíritus',
+    'ui.spirits.levels': 'Niveles',
     'ui.lcard.max': 'Nivel máx.',
     'ui.lcard.next': 'Siguiente: {value}',
     'ui.lcard.levelUp': 'Subir de nivel · {price}',
+    'ui.lcard.levelUpCount': 'Subir de nivel +{count} · {price}',
     'ui.lcard.level': 'Nivel',
 
     'ui.marks.away': 'Ceder una · {icon} {cost}',

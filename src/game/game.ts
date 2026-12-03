@@ -5,7 +5,7 @@ import Decimal from 'break_infinity.js';
 import {
   CARD_BY_ID, COST_GROWTH, AWAKEN_FLOOR, CLUTCH_SECONDS, COMPS, BOUND, BOUND_BY_ID, boundCost, TROPHIES, UPGRADES, UPG_BY_ID, bandFor, bossFor, featuredFor, modsFor, pickMonster,
   CARDS, CORRUPTION, ZONES, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade,
-  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, sleeperBoost, hourglassSeconds, witherShare, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
+  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, legendRunCost, sleeperBoost, hourglassSeconds, witherShare, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
   type AbilityId, type LegendId, type BoundId,
   type Attack, type Effect, type ModId, type MonsterDef, type RaidReward, type Req, type TrophyReq, type UpgDef,
 } from './data.ts';
@@ -277,6 +277,8 @@ export interface Settings {
   notation: 'short' | 'sci';
   /** Levels per hire: a fixed count, up to the next milestone, or as many as you can afford (-1). */
   buyMode: 1 | 10 | 25 | 100 | 'next' | -1;
+  /** Spirit levels a Level up buys (-1: as many as souls pay for). */
+  legendBuy: 1 | 10 | 100 | 1000 | -1;
   blood: boolean;
   /** Staircase interlude between zones. */
   cinematics: boolean;
@@ -564,7 +566,7 @@ export function newSave(): SaveState {
     floor: 1, maxFloor: 1, bestFloor: 1, bestCleared: 0, floorKills: 0, peakKills: 0, auto: true, revealed: 0,
     bestDps: new Decimal(0), playTime: 0, runTime: 0, activeTime: 0, runActive: 0, candleTime: 0, runCandleTime: 0, candlesBurned: 0, startedAt: Date.now(), lastSave: Date.now(), lastAttack: 0,
     roster: COMPS.map((c) => c.id), bestLevel: COMPS.map(() => 0), bound: {}, boundEarned: 0, awakens: 0, expeditions: [], tripsOpen: false, critSpirits: true, ladderSeen: false, tripReady: [], tripsSent: 0, tripCards: 0, tripKills: 0, candles: CANDLE_HOURS.map(() => 0), satchelOpen: false, satchelSlots: [], pets: 0, heartTeased: false, soulBossDone: false, markTipSeen: false, autoTipSeen: false, autoHireTipSeen: false, fallBackTipSeen: false, keepLine: [], keepHero: null, inKeep: false, keepSpot: null, trades: 0, stashes: [], ascents: [], version: GAME_VERSION, brosMet: false, gifts: [], talkedTo: [], clutches: 0, champions: 0, vaults: 0, rainbows: 0, rainbowSeen: false, hero: 0, heroTips: 0, bladeSeen: false, flurrySeen: false, skillsSeen: [], modsSeen: [], rampage: 0, cycleBest: 0, lastAscent: 0, cards: {}, slain: {}, slainLaps: {}, champSlain: {}, latePrices: true,
-    settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, blood: true, cinematics: true, hideUi: false, cursor: 'auto', autoUpg: true, autoHire: false },
+    settings: { sfxVol: 0.8, musicVol: 0.6, muted: false, music: true, particles: true, calm: false, shake: true, numbers: true, notation: 'sci', buyMode: 1, legendBuy: 1, blood: true, cinematics: true, hideUi: false, cursor: 'auto', autoUpg: true, autoHire: false },
   };
 }
 
@@ -2439,17 +2441,41 @@ export class Game {
     return this.lich(legendCost(LEGEND_BY_ID.get(id)!, this.legendLv(id)));
   }
 
-  levelLegend(id: LegendId) {
+  /** The levels a buy of a Spirit gets and their price: up to `want` levels (-1: no limit) and its last, as many as your
+   *  souls pay for (one, priced, when they can't pay for any). */
+  legendBuy(id: LegendId, want: number) {
+    const def = LEGEND_BY_ID.get(id)!;
+    const lv = this.legendLv(id);
+    const most = Math.max(1, Math.min(want > 0 ? want : Infinity, this.legendMax(id) - lv));
+    const priceOf = (count: number) => this.lich(legendRunCost(def, lv, count));
+    const free = this.soulsFree();
+    // Doubling until a count is past what you can pay, then halving the gap down to the most you can.
+    let paid = 1;
+    let tooMany = 2;
+    while (tooMany <= most && priceOf(tooMany) <= free) {
+      paid = tooMany;
+      tooMany *= 2;
+    }
+    tooMany = Math.min(tooMany, most + 1);
+    while (tooMany - paid > 1) {
+      const mid = Math.floor((paid + tooMany) / 2);
+      if (priceOf(mid) <= free) paid = mid;
+      else tooMany = mid;
+    }
+    return { levels: paid, price: priceOf(paid) };
+  }
+
+  levelLegend(id: LegendId, want = 1) {
     if (DEMO) return false;
     const lv = this.legendLv(id);
     if (!lv) return false;
     if (lv >= this.legendMax(id)) return false;
-    const price = this.legendLevelCost(id);
+    const { levels, price } = this.legendBuy(id, want);
     if (this.soulsFree() < price) return false;
     this.spendSouls(price, true);
-    this.s.legends[id] = lv + 1;
+    this.s.legends[id] = lv + levels;
     this.invalidate();
-    this.events.push({ t: 'legend', id, lv: lv + 1, summoned: false });
+    this.events.push({ t: 'legend', id, lv: lv + levels, summoned: false });
     return true;
   }
 

@@ -873,7 +873,8 @@ body.compact .m-top { top: -8px; margin: -8px -8px 0 -12px; padding: 8px 8px 0 1
 .lc-what { font-size: 13px; color: var(--dim); }
 .lc-next { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; padding-top: 8px; border-top: 2px solid #3b2b2e; font-size: 13px; color: var(--text); }
 .lc-next .lc-up { flex-basis: 100%; }
-.lc-up .btn { width: 100%; justify-content: center; white-space: nowrap; }
+.lc-up .btn { width: 100%; justify-content: center; flex-wrap: wrap; column-gap: 0.3em; white-space: normal; text-wrap: balance; }
+.lc-price { white-space: nowrap; }
 /* A greyed-out Level up still shows its tooltip: the hover goes to the wrapper. */
 .lc-up .btn:disabled { pointer-events: none; }
 .lc-max { color: var(--gold); }

@@ -1931,7 +1931,6 @@ export class Scene {
         }
         if (v.dazzle) {
           v.dazzle.group.visible = this.settings.particles && v.dead < 0;
-          v.dazzle.group.position.set(v.inner.position.x, v.inner.position.y, 0);
           if (v.dazzle.group.visible) v.dazzle.update(this.time + v.id);
         }
       }
@@ -1945,6 +1944,11 @@ export class Scene {
         v.inner.position.y -= v.height * v.rise * v.rise;
       }
       if (v.fly) v.inner.position.y += 0.7 + Math.sin(this.time * 5 + v.id) * 0.15;
+      // (A hit's knock and hop move the champion's glow and twinkles, not the motes already rising off it.)
+      if (v.dazzle) {
+        v.dazzle.group.position.set(0, v.inner.position.y - v.hopY, 0);
+        v.dazzle.follow(v.knock, v.hopY);
+      }
       v.sprite.update(dt);
       for (const extra of v.extras) {
         extra.mesh.material.emissive.copy(v.sprite.mesh.material.emissive);

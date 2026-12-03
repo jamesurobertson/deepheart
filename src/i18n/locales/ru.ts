@@ -444,9 +444,11 @@ export default {
     'ui.spirits.summon': 'Призвать · {price}',
     'ui.spirits.allJoined': 'Все Духи уже с вами.',
     'ui.spirits.yours': 'Ваши Духи',
+    'ui.spirits.levels': 'Уровни',
     'ui.lcard.max': 'Макс. уровень',
     'ui.lcard.next': 'Далее: {value}',
     'ui.lcard.levelUp': 'Повысить уровень · {price}',
+    'ui.lcard.levelUpCount': 'Повысить уровень +{count} · {price}',
     'ui.lcard.level': 'Уровень',
 
     'ui.marks.away': 'Отдать одну · {icon} {cost}',
