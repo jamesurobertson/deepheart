@@ -1,5 +1,5 @@
 import { morph } from './morph.ts';
-import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, RESPEC_REFUND, legendCost, legendShare, hourglassSeconds, witherShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
+import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, RESPEC_REFUND, legendRunCost, legendShare, hourglassSeconds, witherShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
 import Decimal from 'break_infinity.js';
 import { duration, fmt, fmtShort, setNotation } from '../game/format.ts';
 import { AWAKEN_ON, AWAKEN_TEASE, GOLD_SET_BONUS, SET_BONUS, DAN_GIVES, VICTOR_GIVES, DESCEND_FLOOR, EXPEDITION_LEVEL, MARK_MOVE, MARK_REROLL, TRIP_HOURS, TUNE, buffName, giftVia, isBossFloor, type BankedBy, type Buff, type Game, type GameEvent, type OfflineSummary, CANDLE_HOURS } from '../game/game.ts';
@@ -146,14 +146,16 @@ function legendWhat(d: LegendDef) {
 }
 
 /** A Spirit's bonus now (level 1, if not summoned), big, beside what it boosts. */
-const legendValue = (d: LegendDef, lv: number) => `<p class="od-val"><b>${esc(d.value(Math.max(1, lv)))}</b><span>${legendWhat(d)}</span></p>`;
+const legendValue = (d: LegendDef, lv: number, boost = 1) => `<p class="od-val"><b>${esc(boostedValue(d, Math.max(1, lv), boost))}</b><span>${legendWhat(d)}</span></p>`;
 
 /** A Spirit in full: its bonus, then the levels ahead, starting at the one a buy gets you, lit (level 1 for a summon,
  *  the next on a Spirit you have). */
-function legendDetail(d: LegendDef, lv: number) {
-  const levels = Array.from({ length: lv ? 4 : 5 }, (_, k) => lv + 1 + k).filter((n) => !d.maxLv || n <= d.maxLv);
-  const rows = levels.map((n, k) => `<tr${k ? '' : ' class="next"'}><td>${k ? '' : '▶'}</td><td>${t('ui.level', { level: n })}</td><td>${n > 1 ? soulPrice(legendCost(d, n - 1), 1.2) : ''}</td><td>${esc(d.value(n))}</td></tr>`).join('');
-  return `${legendValue(d, lv)}
+function legendDetail(d: LegendDef, lv: number, step = 1, boost = 1) {
+  // A Spirit you have steps by the Levels setting (each row one buy, priced for its levels); one on offer by single levels.
+  const by = lv ? step : 1;
+  const levels = Array.from({ length: lv ? 4 : 5 }, (_, k) => lv + by * (k + 1)).filter((n) => !d.maxLv || n <= d.maxLv);
+  const rows = levels.map((n, k) => `<tr${k ? '' : ' class="next"'}><td>${k ? '' : '▶'}</td><td>${t('ui.level', { level: fmt(n) })}</td><td>${n > 1 ? soulPrice(legendRunCost(d, n - by, by), 1.2) : ''}</td><td>${esc(boostedValue(d, n, boost))}</td></tr>`).join('');
+  return `${legendValue(d, lv, boost)}
     ${rows ? `<table class="od-lv od-ladder">${rows}</table>` : ''}
     ${!d.term && d.note ? `<p class="od-note">${esc(d.note)}</p>` : ''}`;
 }
@@ -251,6 +253,26 @@ function floorArt(floor: number, box: number) {
   const card = CARD_BY_ID.get(def.id);
   return card ? cardArt(card, box, 'mon', lapOf(floor)) : charFit(def.sprite, box, box, 'mon');
 }
+
+/** Each Spirit a Bound strengthens, and that Bound. */
+const BOUND_OF = new Map(BOUND.filter((b) => b.spirit).map((b) => [b.spirit!, b]));
+
+/** A Spirit's value at a level with its Bound's boost in (×1 when the Bound has no levels). */
+function boostedValue(d: LegendDef, lv: number, boost: number) {
+  const share = legendShare(lv);
+  if (d.id === 'hourglass') return `+${t('ui.seconds', { seconds: decimal(hourglassSeconds(lv, boost), 1) })}`;
+  if (d.id === 'wither') return `−${decimal(witherShare(lv, boost) * 100, 2)}%`;
+  if (d.id === 'soulcaller') return `${Math.round((0.25 + 0.75 * Math.min(1, share * boost)) * 100)}%`;
+  if (d.id === 'lure') return `+${Math.round(200 * share * boost)}%`;
+  return d.value(lv);
+}
+
+/** A Spirit's partner Bound behind its card (and the Spirit behind its Bound's), and their small icons: the Bound in
+ *  the Heart's red, the Spirit in soul purple (its contrast flattened, so its eyes don't stare out). */
+const partnerBound = (b: BoundDef, height: number, maxW: number) => `<span class="partner-red">${bossFig(b, height, maxW)}</span>`;
+const partnerSpirit = (d: LegendDef, height: number) => `<span class="partner-soul">${charFit(spiritForm(d.sprite), height, height * 1.6)}</span>`;
+/** How tall the partner stands behind a card. */
+const PARTNER_SIZE = 91;
 
 /** A bound soul: the soul glyph in the Heart's red. */
 const boundGlyph = (scale = 2) => G.soul(scale).replace('g-soul', 'g-soul g-bound');
@@ -2820,7 +2842,7 @@ export class Ui {
       if (kind === 'legend') {
         const d = LEGEND_BY_ID.get(id as LegendId)!;
         const lv = g.legendLv(d.id);
-        return `<div class="tt-h">${charFit(d.sprite, 30)}<b>${esc(d.name)}</b><span class="tt-own">${lv ? t('ui.tip.level', { level: lv }) : t(KIND_NAME[d.kind])}</span></div>${legendDetail(d, lv)}`;
+        return `<div class="tt-h">${charFit(d.sprite, 30)}<b>${esc(d.name)}</b><span class="tt-own">${lv ? t('ui.tip.level', { level: lv }) : t(KIND_NAME[d.kind])}</span></div>${legendDetail(d, lv, this.legendStep(d.id), this.spiritBoost(d.id))}`;
       }
       if (kind === 'mark') {
         const i = Number(id);
@@ -3095,7 +3117,7 @@ export class Ui {
     } else if (!DEMO && name === 'legend' && this.legendFocus) {
       const d = LEGEND_BY_ID.get(this.legendFocus)!;
       html = head(esc(d.name), this.soulsSub()) + `${this.legendBuyRow()}<div class="lcards one">${this.legendCard(d)}</div>
-        <div class="legend-panel">${legendDetail(d, g.legendLv(d.id))}</div>`;
+        <div class="legend-panel">${legendDetail(d, g.legendLv(d.id), this.legendStep(d.id), this.spiritBoost(d.id))}</div>`;
     } else if (!DEMO && name === 'trips') {
       const out = g.s.expeditions.length;
       html = head(t('ui.trips.title'), t('ui.trips.out', { count: out, cap: g.tripCap() }), this.tripsBar()) + this.tripsHtml();
@@ -3235,6 +3257,18 @@ export class Ui {
     }, 380);
   }
 
+  /** How much its Bound strengthens a Spirit (×1 for one no Bound strengthens). */
+  private spiritBoost(id: LegendId) {
+    const b = BOUND_OF.get(id);
+    return b ? this.game.boundBoost(b.id) : 1;
+  }
+
+  /** Levels a row of a Spirit's ladder steps by: the Levels setting (Max: as many as souls pay for now). */
+  private legendStep(id: LegendId) {
+    const set = this.game.s.settings.legendBuy;
+    return set > 0 ? set : this.game.legendBuy(id, -1).levels;
+  }
+
   /** How many levels each Level up buys. */
   private legendBuyRow() {
     const on = this.game.s.settings.legendBuy;
@@ -3247,17 +3281,22 @@ export class Ui {
     if (DEMO) return '';
     const g = this.game;
     const lv = g.legendLv(d.id);
+    // A Spirit one of the Bound strengthens: its Bound stands behind it, and its numbers have the boost in.
+    const partner = BOUND_OF.get(d.id);
+    const boost = partner ? g.boundBoost(partner.id) : 1;
     const { levels, price } = g.legendBuy(d.id, g.s.settings.legendBuy);
     const priceHtml = `<span class="lc-price">${G.soul(1.5)} ${fmt(price)}</span>`;
     const label = levels > 1 ? t('ui.lcard.levelUpCount', { count: fmtShort(levels), price: priceHtml }) : t('ui.lcard.levelUp', { price: priceHtml });
     const next = g.legendMaxed(d.id)
       ? `<span class="lc-max" data-tip="legend:${d.id}">${t('ui.lcard.max')}</span>`
-      : `<span>${t('ui.lcard.next', { value: esc(d.value(lv + levels)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= price ? '' : 'disabled'}>${label}</button></span>`;
-    return `<div class="lcard" data-card="${d.id}">
+      : `<span>${t('ui.lcard.next', { value: esc(boostedValue(d, lv + levels, boost)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= price ? '' : 'disabled'}>${label}</button></span>`;
+    const backdrop = partner ? `<span class="lc-backdrop">${partnerBound(partner, PARTNER_SIZE, 200)}</span>` : '';
+    const boostRow = partner ? `<div class="lc-boost">${partnerBound(partner, 22, 26)}<span>${esc(boundName(partner))} ${g.boundLv(partner.id)}</span><b>×${decimal(boost, 2)}</b>${boost > 1 ? `<s>${esc(d.value(lv))}</s>` : ''}</div>` : '';
+    return `<div class="lcard${partner ? ' paired' : ''}" data-card="${d.id}">${backdrop}
       <div class="lc-fig"><span class="spirit">${WISPS}</span><span class="ped-fig">${charFit(d.sprite, 88, 96)}</span><span class="ped-stone"></span></div>
       <div class="lc-nm"><b>${esc(d.name)}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${fmt(lv)}</span></span></div>
-      <div class="lc-val">${esc(d.value(lv))}</div>
-      <div class="lc-what">${legendWhat(d)}</div>
+      <div class="lc-val">${esc(boostedValue(d, lv, boost))}</div>
+      <div class="lc-what">${legendWhat(d)}</div>${boostRow}
       <div class="lc-next">${next}</div>
     </div>`;
   }
@@ -4073,11 +4112,16 @@ export class Ui {
     const next = g.boundMaxed(b.id)
       ? `<span class="lc-max" data-tip="bound:${b.id}">${t('ui.lcard.max')}</span>`
       : `${lv ? `<span>${t('ui.lcard.next', { value: esc(b.value(lv + 1)) })}</span>` : ''}<span class="lc-up" data-tip="bound:${b.id}" data-bound="${b.id}"><button class="btn bound" ${g.boundFree() >= cost ? '' : 'disabled'}>${t('ui.lcard.levelUp', { price: `${boundGlyph(1.5)} ${fmt(cost)}` })}</button></span>`;
-    return `<div class="lcard bcard${lv ? '' : ' unbought'}" data-card="${b.id}">
+    // One that strengthens a Spirit: the Spirit stands behind it, and what it does to it is spelled out.
+    const spirit = b.spirit ? LEGEND_BY_ID.get(b.spirit)! : undefined;
+    const backdrop = spirit ? `<span class="lc-backdrop">${partnerSpirit(spirit, PARTNER_SIZE)}</span>` : '';
+    const slv = spirit ? Math.max(1, g.legendLv(spirit.id)) : 0;
+    const boostRow = spirit ? `<div class="lc-boost soul">${partnerSpirit(spirit, 22)}<span>${esc(spirit.name)}</span><s>${esc(spirit.value(slv))}</s><b>→ ${esc(boostedValue(spirit, slv, g.boundBoost(b.id)))}</b></div>` : '';
+    return `<div class="lcard bcard${lv ? '' : ' unbought'}${spirit ? ' paired' : ''}" data-card="${b.id}">${backdrop}
       <div class="lc-fig"><span class="bsparks">${WISPS}</span><span class="ped-fig">${bossFig(b, 80, 96)}</span><span class="ped-stone"></span></div>
       <div class="lc-nm"><b>${esc(boundName(b))}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${lv}</span></span></div>
       <div class="lc-val">${esc(b.value(Math.max(1, lv)))}</div>
-      <div class="lc-what">${boundWhat(b)}</div>
+      <div class="lc-what">${boundWhat(b)}</div>${boostRow}
       <div class="lc-next">${next}</div>
     </div>`;
   }

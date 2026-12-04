@@ -1885,3 +1885,18 @@ body.soon-page #stage, body.soon-page #ui { display: none; }
 .burn-scene { position: absolute; left: 50%; top: 50%; translate: -50% -50%; image-rendering: pixelated; }
 .m-offline h2 .g-candle { margin-right: 8px; vertical-align: -4px; }
 .m-offline .m-head h2.burned { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; }
+
+/* A Spirit and the Bound that strengthens it each show the other: standing faint behind the card's figure, and a line
+   for what the Bound does to the Spirit. */
+.partner-red .px, .partner-red img { filter: grayscale(1) sepia(1) hue-rotate(308deg) saturate(2.6) brightness(1.1); }
+.partner-soul .px, .partner-soul img { filter: grayscale(1) contrast(0.5) brightness(1.1) sepia(1) hue-rotate(220deg) saturate(2.2); }
+.lcard.paired .lc-fig { grid-row: span 5; }
+.lc-boost { display: flex; align-items: center; gap: 6px; font: 400 17px/1 'Jersey 10'; color: var(--dim); position: relative; z-index: 1; }
+.lc-boost :is(.px, img) { display: block; }
+.lc-boost span { color: #ff8aa2; }
+.lc-boost.soul span { color: var(--soul); }
+.lc-boost b { font-weight: 400; color: var(--ess-hi, #ffb3c4); }
+.lc-boost.soul b { color: #d9c6ff; }
+.lc-boost s { color: var(--faint); }
+.lcard.paired .lc-backdrop { position: absolute; left: 0; bottom: 90px; z-index: 0; opacity: 0.46; pointer-events: none; -webkit-mask-image: linear-gradient(to right, #000 20%, transparent 100%); mask-image: linear-gradient(to right, #000 20%, transparent 100%); }
+.lcard.paired > :not(.lc-backdrop) { position: relative; z-index: 1; }
