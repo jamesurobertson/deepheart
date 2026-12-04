@@ -356,6 +356,7 @@ export const WIKI = {
   'wiki.bosses.timer.half': 'Bosses below floor {floor} have half health. Mid-bosses and zone bosses have the same health; they differ in their modifiers.',
   'wiki.bosses.losing': 'When the timer runs out your party is downed for {seconds} seconds: nobody can attack and abilities can\'t be used. Then you drop back a floor and auto turns off, so you can farm until you\'re stronger.',
   'wiki.bosses.mods': 'From floor 30, zone bosses bring modifiers: one from 30, two from 60, three from 120 and four from 200. Mid-bosses join from 55: one from 55, two from 120 and three from 200. A floor always has the same ones.',
+  'wiki.bosses.mods.deep': 'From floor 1,000, zone bosses bring five and mid-bosses four.',
   'wiki.bosses.mods.modifier': 'Modifier',
   'wiki.bosses.mods.effect': 'Effect',
   'wiki.bosses.mods.armor': 'Armor only stops companion damage: your clicks, the Phantom Blade and Cleave hit Armored bosses in full.',

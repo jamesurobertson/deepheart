@@ -1109,6 +1109,7 @@ export default {
     'wiki.bosses.timer.half': 'Bosse unter Ebene {floor} haben halbe Lebenspunkte. Zwischenbosse und Zonenbosse haben gleich viele Lebenspunkte; sie unterscheiden sich in ihren Modifikatoren.',
     'wiki.bosses.losing': 'Läuft der Timer ab, ist deine Gruppe {seconds} Sekunden lang außer Gefecht: Niemand kann angreifen, und Fähigkeiten lassen sich nicht einsetzen. Dann fällst du eine Ebene zurück und Auto schaltet sich aus, damit du farmen kannst, bis du stärker bist.',
     'wiki.bosses.mods': 'Ab Ebene 30 bringen Zonenbosse Modifikatoren mit: einen ab 30, zwei ab 60, drei ab 120 und vier ab 200. Zwischenbosse ziehen ab 55 nach: einen ab 55, zwei ab 120 und drei ab 200. Eine Ebene hat immer dieselben.',
+    'wiki.bosses.mods.deep': 'Ab Ebene 1.000 bringen Zonenbosse fünf mit und Zwischenbosse vier.',
     'wiki.bosses.mods.modifier': 'Modifikator',
     'wiki.bosses.mods.effect': 'Wirkung',
     'wiki.bosses.mods.armor': 'Panzerung hält nur Gefährtenschaden auf: Deine Klicks, die Phantomklinge und Spalten treffen gepanzerte Bosse voll.',

@@ -1132,6 +1132,7 @@ export default {
     'wiki.bosses.timer.half': 'Chefes antes do andar {floor} têm metade da vida. Subchefes e chefes de zona têm a mesma vida; a diferença está nos modificadores.',
     'wiki.bosses.losing': 'Quando o tempo acaba, seu grupo fica caído por {seconds} segundos: ninguém pode atacar e as habilidades não podem ser usadas. Depois você volta um andar e o auto desliga, para você farmar até ficar mais forte.',
     'wiki.bosses.mods': 'A partir do andar 30, os chefes de zona trazem modificadores: um a partir do 30, dois a partir do 60, três a partir do 120 e quatro a partir do 200. Os subchefes entram a partir do 55: um a partir do 55, dois a partir do 120 e três a partir do 200. Um andar sempre tem os mesmos.',
+    'wiki.bosses.mods.deep': 'A partir do andar 1.000, chefes de zona trazem cinco e chefes intermediários quatro.',
     'wiki.bosses.mods.modifier': 'Modificador',
     'wiki.bosses.mods.effect': 'Efeito',
     'wiki.bosses.mods.armor': 'A armadura só bloqueia o dano de companheiros: seus ataques, a Lâmina Fantasma e o Golpe Amplo acertam chefes Blindados com tudo.',

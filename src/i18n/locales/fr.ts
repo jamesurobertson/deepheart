@@ -1099,6 +1099,7 @@ export default {
     "wiki.bosses.timer.half": "Les boss avant l'étage {floor} ont la moitié de leur santé. Mini-boss et boss de zone ont la même santé ; ils diffèrent par leurs modificateurs.",
     "wiki.bosses.losing": "Quand le chrono expire, votre groupe est à terre pendant {seconds} secondes : personne ne peut attaquer et les compétences sont inutilisables. Puis vous revenez un étage en arrière et l'auto se désactive, pour que vous puissiez farmer jusqu'à devenir plus fort.",
     "wiki.bosses.mods": "Dès l'étage 30, les boss de zone apportent des modificateurs : un dès 30, deux dès 60, trois dès 120 et quatre dès 200. Les mini-boss s'y mettent dès 55 : un dès 55, deux dès 120 et trois dès 200. Un étage a toujours les mêmes.",
+    "wiki.bosses.mods.deep": "À partir de l'étage 1 000, les boss de zone en ont cinq et les boss intermédiaires quatre.",
     "wiki.bosses.mods.modifier": "Modificateur",
     "wiki.bosses.mods.effect": "Effet",
     "wiki.bosses.mods.armor": "Le blindage n'arrête que les dégâts des compagnons : vos attaques, la Lame fantôme et le Fauchage frappent les boss Blindés de plein fouet.",

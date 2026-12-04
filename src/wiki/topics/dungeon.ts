@@ -98,7 +98,7 @@ const bossesBody = () => `<p class="lede">${t('wiki.bosses.lede')}</p>
   ${h2(BOSSES.losing)}
   <p>${t('wiki.bosses.losing', { seconds: decimal(DOWNED_SECONDS, 2) })}</p>
   ${h2(BOSSES.mods)}
-  <p>${t('wiki.bosses.mods')}</p>
+  <p>${t('wiki.bosses.mods')} ${t('wiki.bosses.mods.deep')}</p>
   ${table([t('wiki.bosses.mods.modifier'), t('wiki.bosses.mods.effect')], MODS.map((m) => [`<b style="color:${m.color}">${m.name}</b>`, m.desc]))}
   <p>${t('wiki.bosses.mods.armor')}</p>
   ${h2(BOSSES.schedule)}

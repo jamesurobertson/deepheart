@@ -1090,6 +1090,7 @@ export default {
     'wiki.bosses.timer.half': '第{floor}层之前的首领只有一半生命。小首领和区域首领生命相同，区别在于词缀。',
     'wiki.bosses.losing': '计时结束时，你的队伍会倒地{seconds}秒：谁都无法攻击，技能也不能用。然后你退回上一层，自动关闭，好让你刷到变强为止。',
     'wiki.bosses.mods': '从第30层起，区域首领会带有词缀：30层起一个，60层起两个，120层起三个，200层起四个。小首领从第55层起加入：55层起一个，120层起两个，200层起三个。同一层的词缀永远相同。',
+    'wiki.bosses.mods.deep': '从第1,000层起，区域首领带五个，中途首领带四个。',
     'wiki.bosses.mods.modifier': '词缀',
     'wiki.bosses.mods.effect': '效果',
     'wiki.bosses.mods.armor': '铁甲只挡同伴伤害：你的点击、幻影之刃和顺劈斩对铁甲首领造成全额伤害。',

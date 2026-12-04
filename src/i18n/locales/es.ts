@@ -1118,6 +1118,7 @@ export default {
     'wiki.bosses.timer.half': 'Los jefes antes del piso {floor} tienen la mitad de salud. Los jefes intermedios y los de zona tienen la misma salud; se diferencian en sus modificadores.',
     'wiki.bosses.losing': 'Cuando se acaba el tiempo, tu grupo queda fuera de combate durante {seconds} segundos: nadie puede atacar y no se pueden usar habilidades. Luego retrocedes un piso y auto se desactiva, para que puedas farmear hasta ser más fuerte.',
     'wiki.bosses.mods': 'Desde el piso 30, los jefes de zona traen modificadores: uno desde el 30, dos desde el 60, tres desde el 120 y cuatro desde el 200. Los jefes intermedios se suman desde el 55: uno desde el 55, dos desde el 120 y tres desde el 200. Un piso siempre tiene los mismos.',
+    'wiki.bosses.mods.deep': 'Desde el piso 1.000, los jefes de zona traen cinco y los jefes intermedios cuatro.',
     'wiki.bosses.mods.modifier': 'Modificador',
     'wiki.bosses.mods.effect': 'Efecto',
     'wiki.bosses.mods.armor': 'La armadura solo frena el daño de los compañeros: tus clics, la Hoja fantasma y el Tajo golpean con todo a los jefes Acorazados.',

@@ -672,8 +672,8 @@ body.phone .ab { width: 44px; height: 44px; border-width: 5px; }
 .tt-h { display: flex; align-items: center; gap: 8px; }
 .tt-h b { font: 700 18px/1.1 var(--f-text); color: var(--gold-hi); text-shadow: var(--shadow); flex: 1; }
 .tt-own { font: 400 11px/1 'Silkscreen'; color: var(--faint); text-transform: uppercase; }
-.tt-own-best { display: grid; justify-items: end; gap: 4px; }
-.tt-own-best small { font: inherit; color: var(--dim); }
+.tt-own-best { display: grid; justify-items: end; gap: 4px; color: var(--dim); }
+.tt-own-best small { font: inherit; color: var(--faint); }
 .tt-cost { margin: 6px 0 4px; }
 .tt-d { margin: 6px 0 0; font-size: 15px; color: var(--text); }
 .tt-flavor { margin: 6px 0 0; font-size: 14px; color: var(--gold); }
