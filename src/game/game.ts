@@ -1125,11 +1125,6 @@ export class Game {
     return this.s.bound[id] ?? 0;
   }
 
-  /** How much of a boss modifier's bite is left after Warden's Bane (1 → 0.25). */
-  modBite() {
-    return 1;
-  }
-
   /** Whether you have every card of this zone in this color (or in gold). */
   setDone(zone: number, lap: number, gold: boolean) {
     const set = CARD_SETS.find((s) => s.zone === zone && s.lap === lap);
@@ -1609,7 +1604,6 @@ export class Game {
   private spawnBoss() {
     const def = bossFor(this.s.floor);
     const mods = [...this.bossMods()];
-    const bite = this.modBite();
     const giant = mods.includes('giant');
     const zone = this.s.floor % 10 === 0 && this.s.floor >= DESCEND_FLOOR ? TUNE.zoneBoss : 1;
     const first = this.s.floor <= 10 ? 0.5 : this.s.floor < DESCEND_FLOOR ? 0.5 : 1;
@@ -1620,11 +1614,11 @@ export class Game {
     // further down they're the walls you go back and grow stronger for.
     const toughness = TUNE.bossHpFrom + (TUNE.bossHp - TUNE.bossHpFrom) * Math.min(1, (this.s.floor - 1) / TUNE.bossRamp);
     const wither = this.witherMult();
-    const hp = floorHp(this.s.floor).times(toughness * zone * first * (giant ? 1 + 2 * bite : 1) * champHp * wither);
+    const hp = floorHp(this.s.floor).times(toughness * zone * first * (giant ? 3 : 1) * champHp * wither);
     const m: Monster = { id: this.seq++, def, hp, max: hp, boss: true, arrive: 1.5, mods, champ, ...(def.move === 'emerge' ? RISING_SPOT : this.spot(true)) };
     this.monsters.push(m);
     let time = BOSS_TIME + this.bossTimeBonus();
-    if (mods.includes('enraged')) time *= 1 - 0.5 * bite;
+    if (mods.includes('enraged')) time *= 0.5;
     if (giant || champHp > 1) time *= 1.5;
     this.bossTimeMax = time;
     this.bossTime = time;
@@ -1671,17 +1665,17 @@ export class Game {
 
   /** Share of companion damage an armored boss shrugs off. */
   armor() {
-    return 0.75 * this.modBite();
+    return 0.75;
   }
 
   /** Share of a splitting boss's health each of its halves comes back with. */
   halfShare() {
-    return 0.5 * this.modBite() + 0.25 * (1 - this.modBite());
+    return 0.5;
   }
 
   /** Share of its health a regenerating boss heals per second. */
   regen() {
-    return 0.03 * this.modBite();
+    return 0.03;
   }
 
   monster(id: number) {
@@ -1963,8 +1957,8 @@ export class Game {
         this.s.lastAttack = this.now();
       }
     }
-    // Crits are your own attacks': the Phantom Blade's never crit.
-    const crit = !auto && Math.random() < this.critChance();
+    // Crits are your own attacks': the Phantom Blade's never crit, and a warded boss takes none.
+    const crit = !auto && !target.mods.includes('warded') && Math.random() < this.critChance();
     const fever = this.s.buffs.some((b) => b.id === 'fever');
     const roll = damageRoll();
     const amount = this.clickDamage().times((crit ? this.critMult() : 1) * roll);

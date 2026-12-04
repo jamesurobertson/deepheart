@@ -2728,14 +2728,14 @@ export class Ui {
       const q = g.compQuote(i);
       const next = g.compNext(i).times(q.n);
       const share = g.homeDps().gt(0) ? g.compDpsHome(i).div(g.homeDps()).toNumber() : 0;
-      // Below its best level (where auto-hire takes it back to): that level, on a line of its own.
+      // Below its best level (where auto-hire takes it back to): that level, under this one.
       const best = g.autoHireOpen() ? g.s.bestLevel[i] ?? 0 : 0;
-      return `<div class="tt-h">${charFit(def.sprite, 30)}<b>${def.name}</b><span class="tt-own">${t('ui.tip.level', { level: g.s.owned[i] })}</span></div>
+      const bestLine = best > g.s.owned[i] ? `<small>${t('ui.tip.comp.best', { level: best })}</small>` : '';
+      return `<div class="tt-h">${charFit(def.sprite, 30)}<b>${def.name}</b><span class="tt-own${bestLine ? ' tt-own-best' : ''}">${t('ui.tip.level', { level: g.s.owned[i] })}${bestLine}</span></div>
         <div class="tt-cost">${gold(q.cost, g.s.gold.gte(q.cost) ? 'ok' : 'no')}${q.n > 1 ? ` ${t('ui.tip.comp.forLevels', { count: q.n })}` : ''}</div>
         <ul class="tt-l">
           ${g.s.owned[i] ? `<li>${t('ui.tip.comp.deals', { dps: fmt(g.compDpsHome(i)), share: fixed(share * 100, 1) })}</li>` : ''}
           <li>${t('ui.tip.comp.next', { count: q.n, gain: `<b class="up">+${fmt(next)}</b>` })}</li>
-          ${best > g.s.owned[i] ? `<li>${t('ui.tip.comp.best', { level: best })}</li>` : ''}
         </ul>
         <p class="tt-f">${t('ui.quote', { text: esc(def.flavor) })}</p>`;
     }
@@ -3834,7 +3834,6 @@ export class Ui {
         ...(wither > 0 ? [{ label: t('ui.stats.bossHealth'), value: `−${pc(wither)}`, detail: spiritName('wither') }] : []),
         { label: t('ui.stats.armored'), value: pc(g.armor()) },
         { label: t('ui.stats.regen'), value: t('ui.perSecond', { rate: pc(g.regen()) }) },
-        { label: t('ui.stats.modStrength'), value: pc(g.modBite()) },
       ] },
     ] };
 

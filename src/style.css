@@ -192,6 +192,9 @@ body.compact .rate .short { display: inline; }
 .streak i { font-style: normal; }
 .streak b { font: 400 20px/1 'Jersey 10'; color: var(--text); font-variant-numeric: tabular-nums; }
 .streak .streak-b { color: var(--soul); }
+/* Jersey 10 has no tabular digits, so the numbers get fixed boxes: the line holds still as they tick. */
+.streak .streak-v { min-width: 4.6ch; text-align: right; }
+.streak .streak-b { min-width: 10.5ch; text-align: left; }
 .streak .sep { color: var(--faint); }
 .rate.boosted b { color: var(--gold-hi); animation: glowtext 0.8s infinite alternate; }
 .spirit-on { pointer-events: auto; cursor: help; }
@@ -669,6 +672,8 @@ body.phone .ab { width: 44px; height: 44px; border-width: 5px; }
 .tt-h { display: flex; align-items: center; gap: 8px; }
 .tt-h b { font: 700 18px/1.1 var(--f-text); color: var(--gold-hi); text-shadow: var(--shadow); flex: 1; }
 .tt-own { font: 400 11px/1 'Silkscreen'; color: var(--faint); text-transform: uppercase; }
+.tt-own-best { display: grid; justify-items: end; gap: 4px; }
+.tt-own-best small { font: inherit; color: var(--dim); }
 .tt-cost { margin: 6px 0 4px; }
 .tt-d { margin: 6px 0 0; font-size: 15px; color: var(--text); }
 .tt-flavor { margin: 6px 0 0; font-size: 14px; color: var(--gold); }

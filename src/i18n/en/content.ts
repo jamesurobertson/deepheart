@@ -200,6 +200,8 @@ export const CONTENT = {
   "mod.regen.name": "Regenerating",
   "mod.split.desc": "Splits in two when it dies.",
   "mod.split.name": "Splitting",
+  "mod.warded.desc": "Critical hits don't work on it.",
+  "mod.warded.name": "Warded",
   "monster.bog-lurker.name": "Bog Lurker",
   "monster.bone-corsair.name": "Bone Corsair",
   "monster.bone-golem.name": "Bone Golem",

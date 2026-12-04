@@ -582,7 +582,7 @@ export const UPG_BY_ID = new Map(UPGRADES.map((u) => [u.id, u]));
 
 // ---------- boss modifiers ----------
 
-export type ModId = 'armored' | 'enraged' | 'regen' | 'split' | 'giant';
+export type ModId = 'armored' | 'enraged' | 'regen' | 'split' | 'giant' | 'warded';
 
 export interface ModDef {
   id: ModId;
@@ -597,11 +597,12 @@ export const MODS: ModDef[] = ([
   { id: 'regen', name: 'Regenerating', desc: 'Heals 3% of its health every second.', color: '#7ee07a' },
   { id: 'split', name: 'Splitting', desc: 'Splits in two when it dies.', color: '#d58aff' },
   { id: 'giant', name: 'Giant', desc: 'Three times the health, and 50% more time.', color: '#ffc24a' },
+  { id: 'warded', name: 'Warded', desc: 'Critical hits don\'t work on it.', color: '#8fe3ff' },
 ] satisfies ModDef[]).map((d) => ({ ...d, name: text(`mod.${d.id}.name`, d.name), desc: text(`mod.${d.id}.desc`, d.desc) }));
 export const MOD_BY_ID = new Map(MODS.map((d) => [d.id, d]));
 
 /** Modifiers come round in this order, so each zone boss brings a different one. */
-const MOD_ORDER: ModId[] = ['giant', 'armored', 'split', 'regen', 'enraged'];
+const MOD_ORDER: ModId[] = ['giant', 'armored', 'split', 'warded', 'regen', 'enraged'];
 
 /**
  * Zone bosses pick up modifiers from floor 30: two from 60, three from 120, four from 200. The
@@ -613,8 +614,7 @@ export function modsFor(floor: number): ModId[] {
   const zone = floor % 10 === 0;
   const n = zone ? (floor >= 200 ? 4 : floor >= 120 ? 3 : floor >= 60 ? 2 : floor >= 30 ? 1 : 0) : floor >= 200 ? 3 : floor >= 120 ? 2 : floor >= 55 ? 1 : 0;
   const k = zone ? floor / 10 - 3 : (floor - 55) / 10 + 3;
-  // Steps of 2 through a list of 5 visit every modifier before repeating one.
-  return Array.from({ length: n }, (_, j) => MOD_ORDER[(k + j * 2) % MOD_ORDER.length]);
+  return Array.from({ length: n }, (_, j) => MOD_ORDER[(k + j) % MOD_ORDER.length]);
 }
 
 // ---------- Legends (spending souls) ----------

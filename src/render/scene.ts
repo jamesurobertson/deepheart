@@ -1807,6 +1807,7 @@ export class Scene {
     if (m.mods.includes('armored')) tint.multiply(new THREE.Color(0xb4c4dc));
     if (m.mods.includes('enraged')) tint.multiply(new THREE.Color(0xff9a88));
     if (m.mods.includes('regen')) tint.multiply(new THREE.Color(0xb8ffb0));
+    if (m.mods.includes('warded')) tint.multiply(new THREE.Color(0xc0f0ff));
     // Later laps: everything that climbs the stairs wears the corruption's color.
     // (From the floor, not the room: the vault's treasure room has no lap.)
     const lap = Math.floor(zoneOf(this.lastFloor) / ZONES.length);
