@@ -137,7 +137,7 @@ export default {
     'wiki.trips.finds': { one: 'Un cazador lucha con el daño por segundo que tenía al salir. En un piso normal mata tan rápido como le permite su daño contra los monstruos del piso, hasta el límite de barrido de {count} baja cada 0.6 segundos. En un piso de jefe lucha contra el jefe, hasta uno cada 2 segundos.', many: 'Un cazador lucha con el daño por segundo que tenía al salir. En un piso normal mata tan rápido como le permite su daño contra los monstruos del piso, hasta el límite de barrido de {count} bajas cada 0.6 segundos. En un piso de jefe lucha contra el jefe, hasta uno cada 2 segundos.', other: 'Un cazador lucha con el daño por segundo que tenía al salir. En un piso normal mata tan rápido como le permite su daño contra los monstruos del piso, hasta el límite de barrido de {count} bajas cada 0.6 segundos. En un piso de jefe lucha contra el jefe, hasta uno cada 2 segundos.' },
     // ---------- content ----------
     'ability.cleave.desc': 'Tus ataques también golpean a todos los demás monstruos con un 10% del daño.',
-    'ability.crit.desc': 'Tus ataques y la Hoja fantasma tienen un 3% de probabilidad de hacer ×2 de daño.',
+    'ability.crit.desc': 'Tus ataques tienen un 3% de probabilidad de hacer ×2 de daño.',
     'ability.drums.desc': '+50% de probabilidad de crítico.',
     'comp.ogre.flavor': 'Responde al nombre de «Piedrita». Aplasta lo que le señales.',
     'comp.santa.flavor': '¿Santa Claus? ¿De verdad eres tú?',

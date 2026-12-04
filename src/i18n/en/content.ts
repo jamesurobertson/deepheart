@@ -4,7 +4,7 @@ export const CONTENT = {
   "ability.blade.name": "Phantom Blade",
   "ability.cleave.desc": "Your attacks also hit every other monster for 10% damage.",
   "ability.cleave.name": "Cleave",
-  "ability.crit.desc": "Your attacks and Phantom Blade have a 3% chance for ×2 damage.",
+  "ability.crit.desc": "Your attacks have a 3% chance for ×2 damage.",
   "ability.crit.name": "Critical Hits",
   "ability.drums.desc": "+50% crit chance.",
   "ability.drums.name": "War Drums",

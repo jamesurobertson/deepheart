@@ -1,5 +1,5 @@
 import { morph } from './morph.ts';
-import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, RESPEC_REFUND, legendRunCost, legendShare, hourglassSeconds, witherShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
+import { ABILITIES, ABILITY_BY_ID, ABILITY_BY_UPGRADE, LEVEL_BONUS, levelMult, milestoneAt, milestoneMult, LEGENDS, LEGEND_BY_ID, OFFER_SIZE, RESPEC_REFUND, legendRunCost, legendShare, boundBoostAt, championChance, hourglassSeconds, witherShare, type LegendDef, type LegendId, traitLevels, type AbilityId, CARDS, CARD_BY_ID, cardName, COMPS, CORRUPTION, ZONES, CURSORS, BOUND, boundCost, boundName, type BoundDef, type BoundId, MOD_BY_ID, NEWS, ROMAN, TROPHIES, UPG_BY_ID, nextMilestone, bandFor, bossFor, featuredFor, type CardPlace, corruptionOf, lapOf, zoneName, zoneOf, type Icon, type ModId, type UpgDef } from '../game/data.ts';
 import Decimal from 'break_infinity.js';
 import { duration, fmt, fmtShort, setNotation } from '../game/format.ts';
 import { AWAKEN_ON, AWAKEN_TEASE, GOLD_SET_BONUS, SET_BONUS, DAN_GIVES, VICTOR_GIVES, DESCEND_FLOOR, EXPEDITION_LEVEL, MARK_MOVE, MARK_REROLL, TRIP_HOURS, TUNE, buffName, giftVia, isBossFloor, type BankedBy, type Buff, type Game, type GameEvent, type OfflineSummary, CANDLE_HOURS } from '../game/game.ts';
@@ -262,7 +262,7 @@ function boostedValue(d: LegendDef, lv: number, boost: number) {
   const share = legendShare(lv);
   if (d.id === 'hourglass') return `+${t('ui.seconds', { seconds: decimal(hourglassSeconds(lv, boost), 1) })}`;
   if (d.id === 'wither') return `−${decimal(witherShare(lv, boost) * 100, 2)}%`;
-  if (d.id === 'soulcaller') return `${Math.round((0.25 + 0.75 * Math.min(1, share * boost)) * 100)}%`;
+  if (d.id === 'soulcaller') return `${Math.round(championChance(lv, boost) * 100)}%`;
   if (d.id === 'lure') return `+${Math.round(200 * share * boost)}%`;
   return d.value(lv);
 }
@@ -1438,7 +1438,7 @@ export class Ui {
         this.swing();
         break;
       case 'hit': {
-        if (!g.s.settings.numbers && ev.kind !== 'crit' && ev.kind !== 'autoCrit') break;
+        if (!g.s.settings.numbers && ev.kind !== 'crit') break;
         const s = this.scene.screenOf(ev.id);
         if (!s) break;
         const streak = ev.kind === 'dps' ? 0 : this.streak(ev.id);
@@ -1446,11 +1446,10 @@ export class Ui {
         const tier = ev.tier === 'low' ? ' p-low' : ev.tier === 'top' ? ' p-top' : '';
         if (streak >= ARC_FROM) {
           const hero = this.scene.heroScreen(g);
-          const kind = ev.kind === 'autoCrit' ? 'crit' : ev.kind === 'auto' ? 'cleave' : ev.kind;
+          const kind = ev.kind === 'auto' ? 'cleave' : ev.kind;
           this.arcPop(s.x, s.y + s.h * 0.25, fmt(ev.amount), `p-${kind}${kind === 'crit' ? tier : ''}`, hero && hero.x > s.x ? -1 : 1, streak - ARC_FROM);
         } else if (ev.kind === 'dps') this.pop(s.x + (Math.random() - 0.5) * 30, s.y + s.h * 0.2, fmt(ev.amount), 'p-dps');
         else if (ev.kind === 'cleave' || ev.kind === 'auto') this.pop(s.x + (Math.random() - 0.5) * 40, s.y + s.h * 0.3, fmt(ev.amount), 'p-cleave');
-        else if (ev.kind === 'autoCrit') this.pop(s.x + (Math.random() - 0.5) * 40, s.y + s.h * 0.25, fmt(ev.amount), `p-crit${tier}`);
         // Pop classes are prefixed so they can't collide with HUD classes (the Rampage meter is .fever).
         // Numbers always rise from the monster that was hit, wherever you tapped.
         else this.pop(s.x + (Math.random() - 0.5) * s.h * 0.5, s.y + s.h * 0.2, fmt(ev.amount), `p-${ev.kind}${ev.kind === 'crit' ? tier : ''}`);
@@ -2827,13 +2826,7 @@ export class Ui {
         // The Spirit's effect at its level (or level 1, not yet summoned) for its Bound's level now and the next three.
         const shown = Math.max(1, lv);
         const rows = Array.from({ length: 4 }, (_, k) => blv + k).map((L) => {
-          const boost = 1 + 0.25 * L;
-          const share = legendShare(shown);
-          const v = d.id === 'wither' ? `−${decimal(witherShare(shown, boost) * 100, 1)}%`
-            : d.id === 'soulcaller' ? `${Math.round((0.25 + 0.75 * Math.min(1, share * boost)) * 100)}%`
-            : d.id === 'hourglass' ? `+${t('ui.seconds', { seconds: decimal(hourglassSeconds(shown, boost), 1) })}`
-            : `+${Math.round(200 * share * boost)}%`;
-          return `<tr${L === blv ? ' class="on"' : ''}><td>${esc(boundName(b))} ${L}</td><td>${v}</td></tr>`;
+          return `<tr${L === blv ? ' class="on"' : ''}><td>${esc(boundName(b))} ${L}</td><td>${esc(boostedValue(d, shown, boundBoostAt(L)))}</td></tr>`;
         }).join('');
         return `<div class="tt-h">${charFit(d.sprite, 30)}<b>${esc(d.name)}</b><span class="tt-own">${lv ? t('ui.tip.spirit.level', { level: lv }) : t('ui.tip.spirit.notSummoned')}</span></div>
           <p class="od-what">${t('ui.tip.spirit.atLevel', { what: esc(d.what), level: shown })}</p>
@@ -3291,7 +3284,7 @@ export class Ui {
       ? `<span class="lc-max" data-tip="legend:${d.id}">${t('ui.lcard.max')}</span>`
       : `<span>${t('ui.lcard.next', { value: esc(boostedValue(d, lv + levels, boost)) })}</span><span class="lc-up" data-tip="legend:${d.id}" data-legend="${d.id}"><button class="btn soul" ${g.soulsFree() >= price ? '' : 'disabled'}>${label}</button></span>`;
     const backdrop = partner ? `<span class="lc-backdrop">${partnerBound(partner, PARTNER_SIZE, 200)}</span>` : '';
-    const boostRow = partner ? `<div class="lc-boost">${partnerBound(partner, 22, 26)}<span>${esc(boundName(partner))} ${g.boundLv(partner.id)}</span><b>×${decimal(boost, 2)}</b>${boost > 1 ? `<s>${esc(d.value(lv))}</s>` : ''}</div>` : '';
+    const boostRow = partner ? `<div class="lc-boost">${partnerBound(partner, 22, 26)}<span>${esc(boundName(partner))} ${g.boundLv(partner.id)}</span><b>×${decimal(boost, 2)}</b>${boost > 1 ? `<s>${esc(boostedValue(d, lv, 1))}</s>` : ''}</div>` : '';
     return `<div class="lcard${partner ? ' paired' : ''}" data-card="${d.id}">${backdrop}
       <div class="lc-fig"><span class="spirit">${WISPS}</span><span class="ped-fig">${charFit(d.sprite, 88, 96)}</span><span class="ped-stone"></span></div>
       <div class="lc-nm"><b>${esc(d.name)}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${fmt(lv)}</span></span></div>
@@ -4116,7 +4109,7 @@ export class Ui {
     const spirit = b.spirit ? LEGEND_BY_ID.get(b.spirit)! : undefined;
     const backdrop = spirit ? `<span class="lc-backdrop">${partnerSpirit(spirit, PARTNER_SIZE)}</span>` : '';
     const slv = spirit ? Math.max(1, g.legendLv(spirit.id)) : 0;
-    const boostRow = spirit ? `<div class="lc-boost soul">${partnerSpirit(spirit, 22)}<span>${esc(spirit.name)}</span><s>${esc(spirit.value(slv))}</s><b>→ ${esc(boostedValue(spirit, slv, g.boundBoost(b.id)))}</b></div>` : '';
+    const boostRow = spirit ? `<div class="lc-boost soul">${partnerSpirit(spirit, 22)}<span>${esc(spirit.name)}</span><s>${esc(boostedValue(spirit, slv, 1))}</s><b>→ ${esc(boostedValue(spirit, slv, boundBoostAt(Math.max(1, lv))))}</b></div>` : '';
     return `<div class="lcard bcard${lv ? '' : ' unbought'}${spirit ? ' paired' : ''}" data-card="${b.id}">${backdrop}
       <div class="lc-fig"><span class="bsparks">${WISPS}</span><span class="ped-fig">${bossFig(b, 80, 96)}</span><span class="ped-stone"></span></div>
       <div class="lc-nm"><b>${esc(boundName(b))}</b><span class="lc-lv">${t('ui.lcard.level')}<span>${lv}</span></span></div>

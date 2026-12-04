@@ -348,6 +348,7 @@
 :root:not(:has(#wiki)) .sat-cell .sat-n { font-family: 'DH CJK 6667', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .sat-bar > b { font-family: 'DH CJK 8000', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .sat-count b { font-family: 'DH CJK 5455', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .lc-boost { font-family: 'DH CJK 7059', 'Jersey 10', monospace; }
 :root:has(#wiki) body { font-family: 'DH CJK 7059', var(--f-text), monospace; }
 :root:has(#wiki) .w-menu { font-family: 'DH CJK 6667', var(--f-text), monospace; }
 :root:has(#wiki) .w-brand { font-family: 'DH CJK 8571', var(--f-text), monospace; }

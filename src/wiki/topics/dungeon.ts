@@ -110,6 +110,7 @@ const bossesBody = () => `<p class="lede">${t('wiki.bosses.lede')}</p>
   <p>${t('wiki.bosses.champions.before', { floor: CHAMP_FLOOR, odds: Math.round(1 / CHAMP_BOSS_CHANCE), hp: CHAMP_BOSS_HP, gold: CHAMP_BOSS_GOLD })}</p>
   ${h3(['floor-100-and-deeper', t('wiki.bosses.h.deeper')])}
   <p>${t('wiki.bosses.champions.deeper', { floor: TUNE.goldBossFrom, chance: pct(TUNE.goldBossChance, 0), soulcaller: link('spirit-soulcaller', t('wiki.bosses.champions.soulcaller')) })}</p>
+  <p>${t('wiki.bosses.champions.fall', { soulcaller: link('spirit-soulcaller', t('wiki.bosses.champions.soulcaller')) })}</p>
   ${h2(BOSSES.souls)}
   <p>${t('wiki.bosses.souls')}</p>
   ${splitTables([{ h: t('wiki.bosses.souls.floor'), cls: 'c' }, { h: t('wiki.bosses.souls.souls'), cls: 'num' }], [

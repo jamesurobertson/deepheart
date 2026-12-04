@@ -5,7 +5,7 @@ import Decimal from 'break_infinity.js';
 import {
   CARD_BY_ID, COST_GROWTH, AWAKEN_FLOOR, CLUTCH_SECONDS, COMPS, BOUND, BOUND_BY_ID, boundCost, TROPHIES, UPGRADES, UPG_BY_ID, bandFor, bossFor, featuredFor, modsFor, pickMonster,
   CARDS, CORRUPTION, ZONES, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade,
-  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, legendRunCost, sleeperBoost, hourglassSeconds, witherShare, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
+  LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, legendRunCost, sleeperBoost, boundBoostAt, championChance, hourglassSeconds, witherShare, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
   type AbilityId, type LegendId, type BoundId,
   type Attack, type Effect, type ModId, type MonsterDef, type RaidReward, type Req, type TrophyReq, type UpgDef,
 } from './data.ts';
@@ -609,7 +609,7 @@ export interface Monster {
   champ?: boolean;
 }
 
-export type HitKind = 'click' | 'crit' | 'dps' | 'cleave' | 'auto' | 'autoCrit' | 'fever';
+export type HitKind = 'click' | 'crit' | 'dps' | 'cleave' | 'auto' | 'fever';
 
 export type GameEvent =
   | { t: 'hit'; id: number; amount: Decimal; kind: HitKind; x?: number; y?: number; tier?: CritTier }
@@ -1639,7 +1639,7 @@ export class Game {
     // (true: gold and waiting to be beaten; false: beaten this run.)
     const known = this.s.goldBosses[floor];
     if (known !== undefined) return known;
-    if (!GOLD_BOSS_SURE(floor) && seeded(this.s.runSeed, floor) >= this.goldBossChance()) return false;
+    if (!GOLD_BOSS_SURE(floor) && seeded(this.s.runSeed, floor) >= this.goldBossChance(floor)) return false;
     this.s.goldBosses[floor] = true;
     return true;
   }
@@ -1652,8 +1652,8 @@ export class Game {
     return Math.floor(bossSouls(floor) * pitlord + pulled);
   }
 
-  goldBossChance() {
-    return TUNE.goldBossChance + (1 - TUNE.goldBossChance) * Math.min(1, legendShare(this.legendLv('soulcaller')) * this.boundBoost('golem'));
+  goldBossChance(floor: number) {
+    return championChance(this.legendLv('soulcaller'), this.boundBoost('golem'), floor);
   }
 
   /** The Hourglass's extra seconds on every boss. */
@@ -1960,16 +1960,17 @@ export class Game {
         this.s.lastAttack = this.now();
       }
     }
-    const crit = Math.random() < this.critChance();
+    // Crits are your own attacks': the Phantom Blade's never crit.
+    const crit = !auto && Math.random() < this.critChance();
     const fever = this.s.buffs.some((b) => b.id === 'fever');
     const roll = damageRoll();
     const amount = this.clickDamage().times((crit ? this.critMult() : 1) * roll);
     const tier = crit ? critTier(roll) : undefined;
     const others = this.cleave() > 0 ? this.monsters.filter((m) => m !== target && m.arrive <= 0) : [];
-    this.damage(target, amount, auto ? (crit ? 'autoCrit' : 'auto') : crit ? 'crit' : fever ? 'fever' : 'click', x, y, tier);
+    this.damage(target, amount, auto ? 'auto' : crit ? 'crit' : fever ? 'fever' : 'click', x, y, tier);
     for (const m of others) if (this.monsters.includes(m)) this.damage(m, amount.times(this.cleave()), 'cleave');
     // (Your own: the Phantom Blade's aren't attacks of yours, so they'd outnumber Attacks.)
-    if (crit && !auto) this.s.crits++;
+    if (crit) this.s.crits++;
     if (!auto) {
       this.s.clicks++;
       this.events.push({ t: 'click', crit, x, y });
@@ -2708,9 +2709,8 @@ export class Game {
     return this.champSouls(floor) / bossSouls(floor);
   }
 
-  /** A Spirit working harder for its Bound: +25% per level. */
   boundBoost(id: BoundId) {
-    return 1 + 0.25 * this.boundLv(id);
+    return boundBoostAt(this.boundLv(id));
   }
 
   // ---------- expeditions ----------
@@ -3033,27 +3033,20 @@ export class Game {
     return perSec;
   }
 
-  /** The Phantom Blade while idle (away, or a candle burning): swings a second, and what a plain hit and a crit deal. */
-  private idleBlade() {
-    const hit = this.clickDamage();
-    return { rate: this.autoRate(), hit, crit: hit.times(this.critMult()), chance: this.critChance() };
-  }
-
-  /** The Phantom Blade's damage a second while idle, its crits averaged in. */
+  /** The Phantom Blade's damage a second while idle (away, or a candle burning). */
   private idleBladeDps() {
-    const blade = this.idleBlade();
-    return blade.hit.times(1 - blade.chance).plus(blade.crit.times(blade.chance)).times(blade.rate);
+    return this.clickDamage().times(this.autoRate());
   }
 
   /** Monsters a second the party and the Phantom Blade kill on a floor while idle, up to as fast as they come: a Blade
-   *  hit strong enough fells one outright, and the rest of its blows wear them down with the party's. */
+   *  hit strong enough fells one outright; otherwise its blows wear them down with the party's. */
   private idleKillRate(floor: number, sleeper: number) {
     const hp = floorHp(floor).times(TRASH);
-    const blade = this.idleBlade();
-    const killing = blade.hit.gte(hp) ? 1 : blade.crit.gte(hp) ? blade.chance : 0;
-    const glancing = killing === 1 ? new Decimal(0) : killing > 0 ? blade.hit.times(1 - blade.chance) : blade.hit.times(1 - blade.chance).plus(blade.crit.times(blade.chance));
-    const worn = this.baseDps().times(sleeper).plus(glancing.times(blade.rate));
-    return Math.min(1 / SPAWN_GAP, blade.rate * killing + worn.div(hp).toNumber());
+    const bladeHit = this.clickDamage();
+    const bladeRate = this.autoRate();
+    if (bladeHit.gte(hp)) return Math.min(1 / SPAWN_GAP, bladeRate);
+    const worn = this.baseDps().times(sleeper).plus(bladeHit.times(bladeRate));
+    return Math.min(1 / SPAWN_GAP, worn.div(hp).toNumber());
   }
 
   /** The auto-buyers spend all they can at once (a candle's burn has no ticks to spread it over). */

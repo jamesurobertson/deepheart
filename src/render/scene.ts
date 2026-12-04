@@ -2231,11 +2231,10 @@ export class Scene {
           this.react(v, 0.15);
           break;
         }
-        if (ev.kind === 'auto' || ev.kind === 'autoCrit') {
-          // Phantom Blade: a ghostly blue cut; a crit cuts bigger (no slow motion: the blade crits often).
-          const blade = ev.kind === 'autoCrit';
-          this.fx.swipe(at, 0x9fd8ff, (v.boss ? 1.3 : 0.75) * (blade ? 1.4 : 1));
-          this.react(v, blade ? 0.3 : 0.15);
+        if (ev.kind === 'auto') {
+          // Phantom Blade: a ghostly blue cut.
+          this.fx.swipe(at, 0x9fd8ff, v.boss ? 1.3 : 0.75);
+          this.react(v, 0.15);
           break;
         }
         const crit = ev.kind === 'crit';

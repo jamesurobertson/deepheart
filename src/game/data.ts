@@ -561,7 +561,7 @@ export interface AbilityDef {
 export const ABILITIES: AbilityDef[] = ([
   { id: 'blade', name: 'Phantom Blade', desc: 'Attacks for you, once a second.', kind: 'passive', comp: compIndex('squire'), trait: 0 },
   { id: 'flurry', name: 'Flurry', desc: 'Attacks for you, 10 times a second.', kind: 'button', comp: compIndex('squire'), trait: 1, dur: 30, cooldown: 8 * 60 },
-  { id: 'crit', name: 'Critical Hits', desc: 'Your attacks and Phantom Blade have a 3% chance for ×2 damage.', kind: 'passive', comp: compIndex('ranger'), trait: 1 },
+  { id: 'crit', name: 'Critical Hits', desc: 'Your attacks have a 3% chance for ×2 damage.', kind: 'passive', comp: compIndex('ranger'), trait: 1 },
   { id: 'rampage', name: 'Rampage', desc: 'Builds as you attack. Your party deals ×2–×3 damage for 10s.', kind: 'charge', comp: compIndex('brawler'), trait: 2 },
   { id: 'cleave', name: 'Cleave', desc: 'Your attacks also hit every other monster for 10% damage.', kind: 'button', comp: compIndex('shieldmaiden'), trait: 2, dur: 60, cooldown: 12 * 60 },
   { id: 'treasure', name: 'Treasure Sense', desc: 'Monsters drop ×3 gold.', kind: 'button', comp: compIndex('corsair'), trait: 3, dur: 30, cooldown: 25 * 60 },
@@ -693,6 +693,14 @@ export const rerollCost = (owned: number) => Math.ceil(summonCost(owned) / 3);
 export const NEEDLE_CRIT = 0.1;
 /** The Hourglass's seconds on every boss timer: closing in on HOURGLASS_SECONDS at Clicker Heroes' Chronos pace. */
 export const HOURGLASS_SECONDS = 5;
+/** The share of its +75% the Soulcaller gives at a level: Clicker Heroes' Atman curve, 1 − e^(−0.013 × level). */
+export const soulcallerShare = (lv: number) => 1 - Math.exp(-0.013 * lv);
+/** The champion boss chance: 25% plus the Soulcaller's share (times its Bound's boost) of 75%, less 2% every 500
+ *  floors, kept between 5% and 100%. A boost past 100% isn't wasted: it holds the chance at 100% deeper down. */
+export const championChance = (lv: number, boost = 1, floor = 0) =>
+  Math.max(0.05, Math.min(1, 0.25 + 0.75 * soulcallerShare(lv) * boost - 0.02 * Math.floor(floor / 500)));
+/** A Spirit working harder for its Bound: +25% per Bound level. */
+export const boundBoostAt = (lv: number) => 1 + 0.25 * lv;
 export const hourglassSeconds = (lv: number, boost = 1) => HOURGLASS_SECONDS * (1 - Math.exp(-0.034 * lv)) * boost;
 /** The Wither's share off every boss's health: closing in on WITHER_SHARE at Clicker Heroes' Bubos pace. */
 export const WITHER_SHARE = 0.1;
@@ -729,7 +737,7 @@ export const LEGENDS: LegendDef[] = DEMO ? [] : [
   o({ id: 'thinning', name: 'The Thinning', kind: 'utility', sprite: 'sd_butcher', what: 'Kills to clear a floor', value: (lv) => `−${plain(lv)}`, maxLv: 10 }),
   o({ id: 'haggler', name: 'The Haggler', kind: 'utility', sprite: 'sm_merchant', what: 'Companion level costs', value: (lv) => `−${pct(1 - 0.95 ** lv)}` }),
   o({ id: 'restless', name: 'The Restless', kind: 'utility', sprite: 'sm_kabuki', what: 'Ability cooldowns', value: share(0.75, (n) => `−${pct(n)}`) }),
-  o({ id: 'soulcaller', name: 'The Soulcaller', kind: 'utility', sprite: 'sm_tengu', what: 'Champion boss chance', term: 'Champion', note: 'Bosses can be champions from floor 100.', value: share(0.75, (n) => pct(0.25 + n)) }),
+  o({ id: 'soulcaller', name: 'The Soulcaller', kind: 'utility', sprite: 'sm_tengu', what: 'Champion boss chance', term: 'Champion', note: 'Bosses can be champions from floor 100.', value: (lv) => pct(championChance(lv)) }),
   o({ id: 'lure', name: 'The Lure', kind: 'utility', sprite: 'chest_mimic_open', what: 'Treasure goblin rate', value: share(2, (n) => `+${pct(n)}`) }),
   o({ id: 'collector', name: 'The Collector', kind: 'utility', sprite: 'sd_princess', what: 'Card drop chance', value: share(1.5, (n) => `+${pct(n)}`) }),
   o({ id: 'ronin', name: 'The Ronin', kind: 'utility', sprite: 'sm_samurai', what: 'Card chance from overkill', term: 'overkill', value: (lv) => t('data.legend.ronin.value', { mult: plain(1 + lv / 4, 2) }), note: "A kill that deals N× a monster's health has N× the chance to drop its card." }),
