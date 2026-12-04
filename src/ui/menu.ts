@@ -1,7 +1,7 @@
 import { COMPS, zoneName } from '../game/data.ts';
 import { duration, fmt } from '../game/format.ts';
 import type { Game } from '../game/game.ts';
-import { DEMO, STEAM_URL, WIKI_URL } from '../demo.ts';
+import { DEMO, steamButton, WIKI_URL } from '../demo.ts';
 import { G, spriteFrames } from './px.ts';
 import { t, type UiKey } from '../i18n/index.ts';
 
@@ -172,7 +172,7 @@ export class TitleMenu {
     const logo = DEMO ? `<div class="mm-stamped">${LOGO}<span class="mm-stamp">${t('menu.demo')}</span></div>` : LOGO;
     const play = this.hasRun ? t('menu.continue') : DEMO ? t('menu.playDemo') : t('menu.newGame');
     return `<div class="mm-head">${HEART}${logo}<p class="mm-tag">${t('menu.tagline')}</p></div>
-      ${DEMO ? `<a class="mm-btn steam" href="${STEAM_URL}" target="_blank" rel="noopener">${G.steam(26)}${t('menu.wishlist')}</a>` : ''}
+      ${DEMO ? steamButton(G.steam(26), t('menu.wishlist'), t('menu.soon.line')) : ''}
       <nav class="mm-list">
         <button type="button" data-mm="${this.hasRun || DEMO ? 'play' : 'new'}"><span>▸</span>${play}</button>${run}
         ${this.hasRun ? `<button type="button" data-mm="new"><span>▸</span>${t('menu.newGame')}</button>` : ''}

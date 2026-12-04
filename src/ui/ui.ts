@@ -13,7 +13,7 @@ import { skillIcon } from './icons.ts';
 import { kokoSvg } from './koko.ts';
 import { playBurn } from './burn.ts';
 import { candleColors, candleRarity } from './candle-art.ts';
-import { DEMO, DEMO_COMPANIONS, STEAM_URL, WIKI_URL } from '../demo.ts';
+import { DEMO, DEMO_COMPANIONS, steamButton, WIKI_URL } from '../demo.ts';
 import { decimal, fixed, int, list, localeCode, percent, PSEUDO, t, type Params, type UiKey } from '../i18n/index.ts';
 import { automaticLanguage, chosenLanguage, SHIPPED } from '../i18n/boot.ts';
 import { nativeName } from '../i18n/detect.ts';
@@ -4512,7 +4512,7 @@ export class Ui {
       <div class="de-next">${silhouette(COMPS[DEMO_COMPANIONS].sprite, 96, '#2c2233')}<b>???</b></div>
       <p class="de-more">${t('ui.demo.more')}</p>
       <p class="de-run">${t('ui.demo.run', { companions: t('ui.demo.companions', { count: met }), cards: t('ui.demo.cards', { count: cards }) })}</p>
-      <a class="mm-btn steam" href="${STEAM_URL}" target="_blank" rel="noopener">${G.steam(26)}${t('ui.demo.wishlist')}</a>
+      ${steamButton(G.steam(26), t('ui.demo.wishlist'), t('menu.soon.line'))}
       <button type="button" class="mm-btn de-menu">${t('ui.mainMenu')}</button>
     </div>`;
     el.querySelector('.de-menu')!.addEventListener('click', () => this.hooks.mainMenu());

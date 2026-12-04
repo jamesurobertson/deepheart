@@ -17,7 +17,7 @@ export function showComingSoon() {
   page.className = 'soon';
   page.innerHTML = `${HEART}${LOGO}
     <p class="soon-line">${t('menu.soon.line')}</p>
-    <a class="btn primary soon-steam" href="${STEAM_URL}" target="_blank" rel="noopener">Steam</a>
+    ${STEAM_URL ? `<a class="btn primary soon-steam" href="${STEAM_URL}" target="_blank" rel="noopener">Steam</a>` : ''}
     <p class="soon-note">${t('menu.soon.note')}</p>`;
   document.body.appendChild(page);
 }
