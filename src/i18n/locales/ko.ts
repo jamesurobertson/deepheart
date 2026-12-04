@@ -242,6 +242,7 @@ export default {
     'ui.off': '끔',
     'ui.quote': '“{text}”',
     'ui.tip.level': '레벨 {level}',
+    'ui.tip.comp.best': '최고 레벨 <b>{level}</b>',
     'ui.tip.locked': '잠김',
     'ui.tip.unlocked': '해금됨',
     'ui.tip.comp.demo': '정식 버전에서는 더 많은 동료가 합류해요.',

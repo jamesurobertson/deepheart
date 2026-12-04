@@ -267,6 +267,7 @@ export default {
     'ui.off': 'Выкл.',
     'ui.quote': '«{text}»',
     'ui.tip.level': 'уровень {level}',
+    'ui.tip.comp.best': 'Лучший уровень <b>{level}</b>',
     'ui.tip.locked': 'закрыто',
     'ui.tip.unlocked': 'открыто',
     'ui.tip.comp.demo': 'В полной версии к вам присоединятся новые соратники.',

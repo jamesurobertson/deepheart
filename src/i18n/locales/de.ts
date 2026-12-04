@@ -250,6 +250,7 @@ export default {
     'ui.off': 'Aus',
     'ui.quote': '„{text}“',
     'ui.tip.level': 'Stufe {level}',
+    'ui.tip.comp.best': 'Beste Stufe <b>{level}</b>',
     'ui.tip.locked': 'gesperrt',
     'ui.tip.unlocked': 'freigeschaltet',
     'ui.tip.comp.demo': 'In der Vollversion kommen weitere Gefährten dazu.',

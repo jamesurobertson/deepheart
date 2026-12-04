@@ -239,6 +239,7 @@ export default {
     'ui.off': 'オフ',
     'ui.quote': '「{text}」',
     'ui.tip.level': 'レベル{level}',
+    'ui.tip.comp.best': '最高レベル <b>{level}</b>',
     'ui.tip.locked': '未解放',
     'ui.tip.unlocked': '解放済み',
     'ui.tip.comp.demo': '製品版ではさらに仲間が加わります。',

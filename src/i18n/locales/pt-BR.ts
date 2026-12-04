@@ -265,6 +265,7 @@ export default {
     'ui.off': 'Desligado',
     'ui.quote': '“{text}”',
     'ui.tip.level': 'nível {level}',
+    'ui.tip.comp.best': 'Melhor nível <b>{level}</b>',
     'ui.tip.locked': 'bloqueado',
     'ui.tip.unlocked': 'desbloqueado',
     'ui.tip.comp.demo': 'Mais companheiros se juntam a você no jogo completo.',

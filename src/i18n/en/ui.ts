@@ -220,6 +220,7 @@ export const UI = {
   'ui.off': 'Off',
   'ui.quote': '“{text}”',
   'ui.tip.level': 'level {level}',
+  'ui.tip.comp.best': 'Best level <b>{level}</b>',
   'ui.tip.locked': 'locked',
   'ui.tip.unlocked': 'unlocked',
   'ui.tip.comp.demo': 'More companions join you in the full game.',

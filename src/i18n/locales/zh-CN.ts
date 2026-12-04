@@ -239,6 +239,7 @@ export default {
     'ui.off': '关',
     'ui.quote': '“{text}”',
     'ui.tip.level': '等级{level}',
+    'ui.tip.comp.best': '最高等级 <b>{level}</b>',
     'ui.tip.locked': '未解锁',
     'ui.tip.unlocked': '已解锁',
     'ui.tip.comp.demo': '完整版中会有更多同伴加入。',

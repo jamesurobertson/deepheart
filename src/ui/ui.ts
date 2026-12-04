@@ -2728,11 +2728,14 @@ export class Ui {
       const q = g.compQuote(i);
       const next = g.compNext(i).times(q.n);
       const share = g.homeDps().gt(0) ? g.compDpsHome(i).div(g.homeDps()).toNumber() : 0;
+      // Below its best level (where auto-hire takes it back to): that level, on a line of its own.
+      const best = g.autoHireOpen() ? g.s.bestLevel[i] ?? 0 : 0;
       return `<div class="tt-h">${charFit(def.sprite, 30)}<b>${def.name}</b><span class="tt-own">${t('ui.tip.level', { level: g.s.owned[i] })}</span></div>
         <div class="tt-cost">${gold(q.cost, g.s.gold.gte(q.cost) ? 'ok' : 'no')}${q.n > 1 ? ` ${t('ui.tip.comp.forLevels', { count: q.n })}` : ''}</div>
         <ul class="tt-l">
           ${g.s.owned[i] ? `<li>${t('ui.tip.comp.deals', { dps: fmt(g.compDpsHome(i)), share: fixed(share * 100, 1) })}</li>` : ''}
           <li>${t('ui.tip.comp.next', { count: q.n, gain: `<b class="up">+${fmt(next)}</b>` })}</li>
+          ${best > g.s.owned[i] ? `<li>${t('ui.tip.comp.best', { level: best })}</li>` : ''}
         </ul>
         <p class="tt-f">${t('ui.quote', { text: esc(def.flavor) })}</p>`;
     }
