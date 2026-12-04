@@ -481,6 +481,7 @@ export default {
     "ui.stats.tab.ascents": "Ascensions",
     "ui.awakening": "Éveil {n}",
     "ui.ascents.now": "Actuelle",
+    "ui.ascents.total": "Total",
     "ui.ascents.ascent": "Ascension",
     "ui.ascents.time": "Durée",
     "ui.ascents.deepest": "Étage max",

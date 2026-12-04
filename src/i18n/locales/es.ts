@@ -468,6 +468,7 @@ export default {
     'ui.stats.tab.ascents': 'Ascensiones',
     'ui.awakening': 'Despertar {n}',
     'ui.ascents.now': 'Ahora',
+    'ui.ascents.total': 'Total',
     'ui.ascents.ascent': 'Ascensión',
     'ui.ascents.time': 'Tiempo',
     'ui.ascents.deepest': 'Piso más profundo',

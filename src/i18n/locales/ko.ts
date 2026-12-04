@@ -460,6 +460,7 @@ export default {
     'ui.stats.tab.ascents': '승천',
     'ui.awakening': '각성 {n}',
     'ui.ascents.now': '현재',
+    'ui.ascents.total': '합계',
     'ui.ascents.ascent': '승천',
     'ui.ascents.time': '시간',
     'ui.ascents.deepest': '최고 층',

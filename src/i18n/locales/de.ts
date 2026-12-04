@@ -467,6 +467,7 @@ export default {
     'ui.stats.tab.ascents': 'Aufstiege',
     'ui.awakening': 'Erweckung {n}',
     'ui.ascents.now': 'Jetzt',
+    'ui.ascents.total': 'Gesamt',
     'ui.ascents.ascent': 'Aufstieg',
     'ui.ascents.time': 'Zeit',
     'ui.ascents.deepest': 'Tiefste Ebene',

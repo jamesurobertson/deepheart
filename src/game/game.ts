@@ -915,8 +915,9 @@ export class Game {
     if (s.fallBackTipSeen === undefined) s.fallBackTipSeen = (s.descents ?? 0) > 0;
     if (s.soulBossDone === undefined) s.soulBossDone = (s.descents ?? 0) > 0 || (s.bossSouls ?? 0) > 0;
     // The Frost Troll used to take the Thinning past level 10: the levels past it are refunded.
-    const thinning = LEGEND_BY_ID.get('thinning')!;
-    for (let lv = (s.legends?.thinning ?? 0) - 1; lv >= thinning.maxLv!; lv--) {
+    // (Not in the demo, which has no Spirits.)
+    const thinning = LEGEND_BY_ID.get('thinning');
+    if (thinning) for (let lv = (s.legends?.thinning ?? 0) - 1; lv >= thinning.maxLv!; lv--) {
       const refund = legendCost(thinning, lv);
       s.spentSouls = Math.max(0, s.spentSouls - refund);
       s.legendSpent = Math.max(0, s.legendSpent - refund);
@@ -2378,7 +2379,8 @@ export class Game {
   }
 
   legendMax(id: LegendId) {
-    return LEGEND_BY_ID.get(id)!.maxLv ?? Infinity;
+    // (The demo has no Spirits: none caps.)
+    return LEGEND_BY_ID.get(id)?.maxLv ?? Infinity;
   }
 
   rerollPrice() {

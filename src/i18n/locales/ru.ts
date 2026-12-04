@@ -514,6 +514,7 @@ export default {
     'ui.stats.tab.ascents': 'Вознесения',
     'ui.awakening': 'Пробуждение {n}',
     'ui.ascents.now': 'Сейчас',
+    'ui.ascents.total': 'Всего',
     'ui.ascents.ascent': 'Вознесение',
     'ui.ascents.time': 'Время',
     'ui.ascents.deepest': 'Глубочайший этаж',

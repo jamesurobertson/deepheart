@@ -438,6 +438,7 @@ export const UI = {
   'ui.stats.tab.ascents': 'Ascents',
   'ui.awakening': 'Awakening {n}',
   'ui.ascents.now': 'Now',
+  'ui.ascents.total': 'Total',
   'ui.ascents.ascent': 'Ascent',
   'ui.ascents.time': 'Time',
   'ui.ascents.deepest': 'Deepest floor',

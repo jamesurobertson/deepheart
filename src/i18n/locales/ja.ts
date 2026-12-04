@@ -456,6 +456,7 @@ export default {
     'ui.stats.tab.ascents': '転生',
     'ui.awakening': '{n}回目の覚醒',
     'ui.ascents.now': '現在',
+    'ui.ascents.total': '合計',
     'ui.ascents.ascent': '転生',
     'ui.ascents.time': '時間',
     'ui.ascents.deepest': '最深階',

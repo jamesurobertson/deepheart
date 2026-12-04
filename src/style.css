@@ -1259,6 +1259,7 @@ body.phone .badge.new { animation: none; }
 .bd tr.off th, .bd tr.off td { opacity: 0.45; }
 .bd tr.off td { color: var(--dim); }
 .bd tr.tot { border-top: 2px solid #5a3f2c; }
+.bd tr.asc-total { border-bottom: 2px solid var(--faint); }
 .bd tr.asc-now th, .bd tr.asc-now td { color: var(--gold-hi); }
 .bd tr.asc-now small { display: inline; margin-left: 6px; }
 .bd tr.asc-awaken { border-top: 2px solid var(--ess); }

@@ -456,6 +456,7 @@ export default {
     'ui.stats.tab.ascents': '飞升',
     'ui.awakening': '第{n}次觉醒',
     'ui.ascents.now': '当前',
+    'ui.ascents.total': '总计',
     'ui.ascents.ascent': '飞升',
     'ui.ascents.time': '用时',
     'ui.ascents.deepest': '最深楼层',

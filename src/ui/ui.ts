@@ -944,6 +944,7 @@ export class Ui {
       const setTab = t.closest<HTMLElement>('[data-settab]');
       if (setTab) {
         this.setTab = setTab.dataset.settab as typeof this.setTab;
+        this.hooks.sound('toggle', { vol: 0.5 });
         this.renderModal();
         return;
       }
@@ -954,7 +955,9 @@ export class Ui {
       }
       const open = t.closest<HTMLElement>('[data-open]');
       if (open) {
-        this.hooks.sound('open', { vol: 0.5 });
+        // A tab turns a page; anything else opens a window.
+        if (open.classList.contains('tab')) this.hooks.sound('toggle', { vol: 0.5 });
+        else this.hooks.sound('open', { vol: 0.5 });
         this.openModal(open.dataset.open!);
         return;
       }
@@ -3732,7 +3735,8 @@ export class Ui {
       ? `<tr class="asc-awaken"><th>${t('ui.awakening', { n: a.awakening })}</th><td>${clock(a.time)}</td><td>${fmt(a.floor)}</td><td>${boundGlyph(1.2)} ${fmt(a.bound ?? 0)}</td></tr>`
       : `<tr><th>${++ascent}</th><td>${clock(a.time)}</td><td>${fmt(a.floor)}</td><td>${G.soul(1.2)} ${fmt(a.souls)}</td></tr>`).reverse().join('');
     const now = `<tr class="asc-now"><th>${ascent + 1} <small>${t('ui.ascents.now')}</small></th><td>${clock(g.s.runTime)}</td><td>${fmt(g.s.maxFloor)}</td><td>${G.soul(1.2)} ${fmt(g.pendingSouls())}</td></tr>`;
-    return `<section class="bd wide bd-ascents"><table><thead><tr><th>${t('ui.ascents.ascent')}</th><td>${t('ui.ascents.time')}</td><td>${t('ui.ascents.deepest')}</td><td>${t('ui.ascents.souls')}</td></tr></thead>${now}${rows}</table></section>`;
+    const total = `<tr class="asc-total"><th>${t('ui.ascents.total')}</th><td>${clock(g.s.playTime)}</td><td></td><td></td></tr>`;
+    return `<section class="bd wide bd-ascents"><table><thead><tr><th>${t('ui.ascents.ascent')}</th><td>${t('ui.ascents.time')}</td><td>${t('ui.ascents.deepest')}</td><td>${t('ui.ascents.souls')}</td></tr></thead>${total}${now}${rows}</table></section>`;
   }
 
   /** Every headline number, each as what it starts from and what changes it, multipliers biggest first. */
@@ -3840,7 +3844,7 @@ export class Ui {
     const souls: Stat = { label: t('ui.stats.souls'), value: fmt(g.s.souls), blocks: [{ rows: [
       { label: t('ui.stats.unspent'), value: fmt(g.soulsFree()) },
       { label: t('ui.stats.ascentPays'), value: `+${fmt(g.pendingSouls())}` },
-      ...(g.s.awakens ? [
+      ...(!DEMO && g.s.awakens ? [
         { label: t('ui.stats.champSouls'), value: x(g.champSoulMult(g.s.maxFloor)) },
         { label: t('ui.stats.boundSouls'), value: fmt(g.s.boundEarned) },
       ] : []),
