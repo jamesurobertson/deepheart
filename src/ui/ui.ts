@@ -153,7 +153,7 @@ const legendValue = (d: LegendDef, lv: number, boost = 1) => `<p class="od-val">
 function legendDetail(d: LegendDef, lv: number, step = 1, boost = 1) {
   // A Spirit you have steps by the Levels setting (each row one buy, priced for its levels); one on offer by single levels.
   const by = lv ? step : 1;
-  const levels = Array.from({ length: lv ? 4 : 5 }, (_, k) => lv + by * (k + 1)).filter((n) => !d.maxLv || n <= d.maxLv);
+  const levels = Array.from({ length: lv ? 4 : 5 }, (_, k) => lv + by * (k + 1)).filter((n) => (!d.maxLv || n <= d.maxLv) && Number.isFinite(legendRunCost(d, n - by, by)));
   const rows = levels.map((n, k) => `<tr${k ? '' : ' class="next"'}><td>${k ? '' : '▶'}</td><td>${t('ui.level', { level: fmt(n) })}</td><td>${n > 1 ? soulPrice(legendRunCost(d, n - by, by), 1.2) : ''}</td><td>${esc(boostedValue(d, n, boost))}</td></tr>`).join('');
   return `${legendValue(d, lv, boost)}
     ${rows ? `<table class="od-lv od-ladder">${rows}</table>` : ''}
@@ -3258,8 +3258,9 @@ export class Ui {
 
   /** Levels a row of a Spirit's ladder steps by: the Levels setting (Max: as many as souls pay for now). */
   private legendStep(id: LegendId) {
+    // What its Level up button buys: the setting, or fewer when you can't pay for that many.
     const set = this.game.s.settings.legendBuy;
-    return set > 0 ? set : this.game.legendBuy(id, -1).levels;
+    return this.game.legendBuy(id, set > 0 ? set : -1).levels;
   }
 
   /** How many levels each Level up buys. */
