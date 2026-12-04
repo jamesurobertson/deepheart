@@ -4,7 +4,7 @@ import { t } from '../i18n/index.ts';
 import Decimal from 'break_infinity.js';
 import {
   CARD_BY_ID, COST_GROWTH, AWAKEN_FLOOR, CLUTCH_SECONDS, COMPS, BOUND, BOUND_BY_ID, boundCost, TROPHIES, UPGRADES, UPG_BY_ID, bandFor, bossFor, featuredFor, modsFor, pickMonster,
-  CARDS, CORRUPTION, ZONES, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade,
+  CARDS, CORRUPTION, ZONES, zoneOf, GOBLIN_CARD, RAINBOW_CARD, lapOf, LEVEL_BONUS, levelBonuses, nextMilestone, ABILITY_BY_ID, ABILITY_BY_UPGRADE, abilityUpgrade,
   LEGENDS, LEGEND_BY_ID, NEEDLE_CRIT, OFFER_SIZE, legendRunCost, sleeperBoost, boundBoostAt, championChance, hourglassSeconds, witherShare, RESPEC_REFUND, legendCost, legendShare, summonCost, rerollCost, plain,
   type AbilityId, type LegendId, type BoundId,
   type Attack, type Effect, type ModId, type MonsterDef, type RaidReward, type Req, type TrophyReq, type UpgDef,
@@ -1374,8 +1374,11 @@ export class Game {
   /** Move to a floor. `cleared`: because the last one was just cleared (the UI and scene make a moment of it).
    *  `spawnDelay`: seconds before its first monster (or its boss) comes. */
   private enterFloor(f: number, quiet = false, cleared = false, spawnDelay = 0) {
-    this.bankAllDrops();
     const s = this.s;
+    // Gold stays on the ground from floor to floor (it banks itself after GOLD_WAIT as ever), except down the stairs
+    // into a new zone, or on a jump.
+    const stairs = f === s.floor + 1 && f >= s.maxFloor && zoneOf(f) > zoneOf(s.floor);
+    if (stairs || Math.abs(f - s.floor) > 1) this.bankAllDrops();
     // Stepping off the deepest floor keeps its kills, and coming back to it picks them up again (its monsters respawn).
     if (s.floor === s.maxFloor && !isBossFloor(s.floor)) s.peakKills = s.floorKills;
     s.floor = f;

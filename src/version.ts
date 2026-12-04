@@ -1,5 +1,5 @@
 /** The game's version, the same as the desktop release's tag (bump both together). */
-export const GAME_VERSION = '0.14.0';
+export const GAME_VERSION = '0.14.1';
 
 /** The earliest version a save can have been started on and still carry on: the game has changed too much since older ones. */
 const OLDEST_SAVE = '0.10.0';

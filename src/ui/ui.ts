@@ -1476,8 +1476,8 @@ export class Ui {
       }
       case 'sweep': {
         const at = this.scene.fieldScreen();
+        // (Its gold is still on the ground, to be picked up.)
         this.pop(at.x, at.y, t('ui.pop.swept', { gold: fmt(ev.gold) }), 'p-gold p-sweep');
-        this.coinFly(at.x, at.y + 20, 4, ev.gold);
         break;
       }
       case 'floor':
