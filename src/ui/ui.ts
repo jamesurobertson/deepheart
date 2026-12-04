@@ -3749,7 +3749,9 @@ export class Ui {
       .filter((m) => !new Decimal(m.mult).eq(1))
       .sort((m1, m2) => new Decimal(m2.mult).cmp(m1.mult))
       .map((m) => ({ label: m.label, value: x(m.mult), detail: m.detail }));
-    const spiritName = (id: LegendId) => LEGEND_BY_ID.get(id)!.name;
+    // Spirits in soul purple and the Bound in the Heart's red, underlined, each with its own tooltip.
+    const spiritName = (id: LegendId) => `<span class="spirit-u" data-tip="legend:${id}">${esc(LEGEND_BY_ID.get(id)!.name)}</span>`;
+    const boundLabel = (id: BoundId) => `<span class="bound-u" data-tip="bound:${id}">${esc(boundName(BOUND.find((bound) => bound.id === id)!))}</span>`;
     const spirit = (id: LegendId, mult: number): Mult => ({ label: spiritName(id), mult, detail: t('ui.tip.level', { level: g.legendLv(id) }) });
     const buffNames = (k: 'dps' | 'click' | 'gold', skip = '') => g.s.buffs.filter((u) => u[k] > 1 && u.id !== skip).map((u) => buffName(u)).join(', ');
 
@@ -3757,7 +3759,7 @@ export class Ui {
       ...(DEMO ? [] : [{ label: t('ui.stats.souls'), mult: p.souls, detail: t('ui.stats.keptCount', { souls: fmt(g.soulsFree()) }) }]),
       { label: t('ui.stats.sets'), mult: p.cards, detail: [fmt(g.setsDone(false)), ...(g.setsDone(true) ? [t('ui.stats.goldCount', { gold: g.setsDone(true) })] : [])].join(' · ') },
       { label: t('ui.stats.trophies'), mult: p.trophies, detail: fmt(g.s.trophies.length) },
-      ...(DEMO || !g.s.awakens ? [] : [{ label: boundName(BOUND.find((bound) => bound.id === 'ogre')!), mult: p.ogre, detail: t('ui.tip.level', { level: g.boundLv('ogre') }) }]),
+      ...(DEMO || !g.s.awakens ? [] : [{ label: boundLabel('ogre'), mult: p.ogre, detail: t('ui.tip.level', { level: g.boundLv('ogre') }) }]),
     ];
     const rampageMult = g.s.buffs.find((u) => u.id === 'fever')?.dps ?? 1;
     const companions = b.baseComp.reduce((sum, v) => sum.plus(v), new Decimal(0));
