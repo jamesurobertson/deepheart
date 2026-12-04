@@ -1,7 +1,7 @@
 {
   "name": "deepheart-desktop",
   "productName": "Deepheart",
-  "version": "0.13.15",
+  "version": "0.13.16",
   "private": true,
   "description": "Deepheart as a desktop app (Electron), for Steam and for playing offline.",
   "main": "main.cjs",
@@ -87,10 +87,15 @@
     }
   },
   "devDependencies": {
-    "electron": "^44.5.1",
+    "electron": "^44.12.1",
     "electron-builder": "^26.15.3"
   },
   "dependencies": {
     "steamworks.js": "^0.4.0"
+  },
+  "overrides": {
+    "tar": "^8.0.2",
+    "minimatch@9": "^11.0.8",
+    "minimatch@10": "^11.0.8"
   }
 }
