@@ -638,10 +638,8 @@ export default {
     'ui.update.dismiss': 'Dispensar',
     'ui.update.downloading': '<b>Baixando v{version}</b> Abra o arquivo e substitua o Deepheart. Seu save continua.',
     'ui.demo.thanks': 'Obrigado por jogar a demo!',
-    'ui.demo.more': 'Mais companheiros esperam lá embaixo.',
-    'ui.demo.run': 'Você conheceu {companions} e encontrou {cards}.',
-    'ui.demo.companions': { one: '{count} companheiro', many: '{count} companheiros', other: '{count} companheiros' },
-    'ui.demo.cards': { one: '{count} carta', many: '{count} cartas', other: '{count} cartas' },
+    'ui.demo.met': 'Companheiros conhecidos',
+    'ui.demo.deeper': 'Mais te espera lá embaixo.',
     'ui.demo.wishlist': 'Adicionar à lista de desejos da Steam',
 
     'ui.offline.title': 'Bem-vindo de volta',

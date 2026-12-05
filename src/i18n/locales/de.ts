@@ -623,10 +623,8 @@ export default {
     'ui.update.dismiss': 'Ausblenden',
     'ui.update.downloading': '<b>Lade v{version} herunter</b> Öffne es und ersetze Deepheart. Dein Spielstand bleibt.',
     'ui.demo.thanks': 'Danke fürs Spielen der Demo!',
-    'ui.demo.more': 'Tiefer unten warten weitere Gefährten.',
-    'ui.demo.run': 'Du hast {companions} getroffen und {cards} gefunden.',
-    'ui.demo.companions': { one: '{count} Gefährten', other: '{count} Gefährten' },
-    'ui.demo.cards': { one: '{count} Karte', other: '{count} Karten' },
+    'ui.demo.met': 'Getroffene Gefährten',
+    'ui.demo.deeper': 'Tiefer unten wartet noch mehr.',
     'ui.demo.wishlist': 'Auf die Steam-Wunschliste',
 
     'ui.offline.title': 'Willkommen zurück',

@@ -637,10 +637,8 @@ export default {
     "ui.update.dismiss": "Ignorer",
     "ui.update.downloading": "<b>Téléchargement de la v{version}</b> Ouvrez-la et remplacez Deepheart. Votre sauvegarde est conservée.",
     "ui.demo.thanks": "Merci d'avoir joué à la démo !",
-    "ui.demo.more": "D'autres compagnons attendent plus bas.",
-    "ui.demo.run": "Vous avez rencontré {companions} et trouvé {cards}.",
-    "ui.demo.companions": { one: "{count} compagnon", many: "{count} compagnons", other: "{count} compagnons" },
-    "ui.demo.cards": { one: "{count} carte", many: "{count} cartes", other: "{count} cartes" },
+    "ui.demo.met": "Compagnons rencontrés",
+    "ui.demo.deeper": "Bien plus vous attend en profondeur.",
     "ui.demo.wishlist": "Ajouter à la liste de souhaits Steam",
 
     "ui.offline.title": "Bon retour",

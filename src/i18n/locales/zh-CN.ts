@@ -612,10 +612,8 @@ export default {
     'ui.update.dismiss': '忽略',
     'ui.update.downloading': '<b>正在下载v{version}</b> 打开它并替换Deepheart。存档会保留。',
     'ui.demo.thanks': '感谢试玩！',
-    'ui.demo.more': '更多同伴在更深处等着你。',
-    'ui.demo.run': '你结识了{companions}，找到了{cards}。',
-    'ui.demo.companions': { other: '{count}名同伴' },
-    'ui.demo.cards': { other: '{count}张卡牌' },
+    'ui.demo.met': '结识的同伴',
+    'ui.demo.deeper': '更深处还有更多在等着你。',
     'ui.demo.wishlist': '添加至 Steam 愿望单',
 
     'ui.offline.title': '欢迎回来',

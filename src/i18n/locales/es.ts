@@ -624,10 +624,8 @@ export default {
     'ui.update.dismiss': 'Descartar',
     'ui.update.downloading': '<b>Descargando v{version}</b> Ábrela y sustituye Deepheart. Tu partida se conserva.',
     'ui.demo.thanks': '¡Gracias por jugar a la demo!',
-    'ui.demo.more': 'Más compañeros esperan más abajo.',
-    'ui.demo.run': 'Conociste a {companions} y encontraste {cards}.',
-    'ui.demo.companions': { one: '{count} compañero', many: '{count} compañeros', other: '{count} compañeros' },
-    'ui.demo.cards': { one: '{count} carta', many: '{count} cartas', other: '{count} cartas' },
+    'ui.demo.met': 'Compañeros conocidos',
+    'ui.demo.deeper': 'Más te espera en lo profundo.',
     'ui.demo.wishlist': 'Añadir a la lista de deseados de Steam',
 
     'ui.offline.title': 'Hola de nuevo',

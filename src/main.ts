@@ -445,7 +445,7 @@ async function boot() {
   // The demo ends on the stairs down from its last boss.
   if (DEMO) {
     scene.endBefore = zoneOf(DEMO_LAST_FLOOR + 1);
-    scene.onEnd = () => ui.showDemoEnd();
+    scene.onEnd = () => ui.showDemoEnd(true);
   }
   /** Into the game: the time away settled, and the demo's end straight away if it's already over. */
   const play = () => {

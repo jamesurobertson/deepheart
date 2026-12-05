@@ -612,10 +612,8 @@ export default {
     'ui.update.dismiss': 'あとで',
     'ui.update.downloading': '<b>v{version}をダウンロード中</b> 開いてDeepheartを置き換えてください。セーブはそのまま残ります。',
     'ui.demo.thanks': '体験版をプレイしていただき、ありがとうございます！',
-    'ui.demo.more': 'さらに深くで、もっと多くの仲間が待っています。',
-    'ui.demo.run': '{companions}に出会い、{cards}を見つけました。',
-    'ui.demo.companions': { other: '仲間{count}人' },
-    'ui.demo.cards': { other: 'カード{count}枚' },
+    'ui.demo.met': '出会った仲間',
+    'ui.demo.deeper': 'さらに深くで、もっと多くが待っています。',
     'ui.demo.wishlist': 'Steamのウィッシュリストに追加',
 
     'ui.offline.title': 'おかえりなさい',

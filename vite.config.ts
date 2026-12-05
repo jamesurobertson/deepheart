@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { demoTrim } from './scripts/demo-trim.ts';
 import { i18nDemo } from './scripts/i18n-demo.ts';
@@ -27,6 +27,21 @@ const playLog = (): Plugin => ({
   },
 });
 
+/** The full game's build leaves out what only the demo's ending plays (public/assets/demo). */
+const dropDemoAssets = (): Plugin => {
+  let outDir = 'dist';
+  return {
+    name: 'drop-demo-assets',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      rmSync(`${outDir}/assets/demo`, { recursive: true, force: true });
+    },
+  };
+};
+
 // The demo (VITE_DEMO=1) is built without the full game: no wiki, and demo-trim takes out its music and art.
 const demo = process.env.VITE_DEMO === '1';
 
@@ -34,7 +49,9 @@ const demo = process.env.VITE_DEMO === '1';
 export default defineConfig({
   base: './',
   define: { __DEMO__: JSON.stringify(demo) },
-  plugins: [playLog(), ...(demo ? [i18nDemo(), demoTrim()] : [])],
+  // Its own dependency cache: with the game's dev server running too, a shared one goes stale under the other.
+  cacheDir: demo ? 'node_modules/.vite-demo' : 'node_modules/.vite',
+  plugins: [playLog(), ...(demo ? [i18nDemo(), demoTrim()] : [dropDemoAssets()])],
   build: {
     rollupOptions: { input: demo ? { main: 'index.html' } : { main: 'index.html', wiki: 'wiki/index.html' } },
   },

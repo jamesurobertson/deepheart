@@ -595,10 +595,8 @@ export const UI = {
   'ui.update.dismiss': 'Dismiss',
   'ui.update.downloading': '<b>Downloading v{version}</b> Open it and replace Deepheart. Your save stays.',
   'ui.demo.thanks': 'Thanks for playing the demo!',
-  'ui.demo.more': 'More companions wait deeper down.',
-  'ui.demo.run': 'You met {companions} and found {cards}.',
-  'ui.demo.companions': { one: '{count} companion', other: '{count} companions' },
-  'ui.demo.cards': { one: '{count} card', other: '{count} cards' },
+  'ui.demo.met': 'Companions met',
+  'ui.demo.deeper': 'More awaits deeper down.',
   'ui.demo.wishlist': 'Wishlist on Steam',
 
   'ui.offline.title': 'Welcome back',

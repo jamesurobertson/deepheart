@@ -1454,22 +1454,44 @@ body.compact .cr-logo { font-size: 15px; }
 /* The end of the demo, over the black the stairs fade to. */
 .demo-end { pointer-events: auto; cursor: default; position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px calc(16px + var(--safe-r)) 24px calc(16px + var(--safe-l));
   background: radial-gradient(ellipse at 50% 45%, #1e0f14, #000 70%); }
-.de-in { animation: de-in 1.2s ease-out both; display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 560px; text-align: center; }
+.de-in { position: relative; z-index: 1; animation: de-in 1.2s ease-out both; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 560px; text-align: center; }
 .de-heart { color: #e8455f; filter: drop-shadow(0 0 18px rgba(232, 69, 95, 0.6)); animation: de-beat 1.4s ease-in-out infinite; }
 .demo-end h1 { margin: 0; font: 400 clamp(56px, 12vw, 104px)/0.9 'Jersey 10'; letter-spacing: 3px; color: var(--gold-hi);
   text-shadow: 0 5px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink), 0 0 36px rgba(255, 170, 80, 0.45); }
 .de-lead { margin: 0; font: 400 32px/1.1 'Jersey 10'; color: var(--text); }
-/* The next hero, still a mystery. */
-.de-next { position: relative; display: grid; place-items: center; margin-top: 8px; animation: de-in 0.8s 0.5s ease-out both; }
-.de-next .px { filter: drop-shadow(2px 0 0 #5a4670) drop-shadow(-2px 0 0 #5a4670) drop-shadow(0 2px 0 #5a4670) drop-shadow(0 -2px 0 #5a4670) drop-shadow(0 0 18px rgba(180, 140, 255, 0.35)); }
-.de-next b { position: absolute; font: 400 34px/1 'Jersey 10'; letter-spacing: 3px; color: #b49ad0; text-shadow: 0 3px 0 var(--ink); }
-.de-more { margin: 0; font: 400 26px/1.2 'Jersey 10'; color: var(--text); }
-.de-run { margin: 0 0 10px; font: 400 21px/1.2 'Jersey 10'; color: var(--dim); }
 .demo-end .btn { text-decoration: none; display: inline-flex; align-items: center; }
 .demo-end .mm-btn + .mm-btn { margin-top: 4px; }
 body.demo-over .hint, body.demo-over .tip { display: none !important; }
 @keyframes de-in { from { opacity: 0; } }
 @keyframes de-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } }
+.demo-end { overflow: hidden; }
+/* The Heart beating in the dark below: a red glow rising from the bottom, brighter each beat (--pulse). */
+.de-pulse { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 70% 55% at 50% 100%, rgba(232, 69, 95, 0.75), rgba(120, 20, 40, 0.25) 55%, transparent 80%); }
+.de-pulse.beat { animation: de-pulse 0.9s ease-out both; }
+@keyframes de-pulse { 0% { opacity: 0; transform: scale(0.92); } 14% { opacity: var(--pulse, 1); transform: scale(1.04); } 100% { opacity: 0; transform: scale(1); } }
+/* The whole cast walking in (a video), filling the screen; it dims once the words come up over it. */
+.de-crowd { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; pointer-events: none; transition: opacity 1.2s ease, filter 1.2s ease; }
+.de-crowd.dim { opacity: 0.38; filter: blur(1px) saturate(0.85); }
+.de-in.slam > .de-deeper { animation-delay: 1.6s; }
+.de-flash { position: absolute; inset: 0; pointer-events: none; background: #fff6e8; animation: de-flash 1.1s ease-out both; z-index: 2; }
+@keyframes de-flash { from { opacity: 1; } to { opacity: 0; } }
+/* After the flash: the title slams down with a jolt, then the rest settles in one after another. */
+.de-in.slam { animation: de-shake 0.45s 0.05s linear both; }
+.de-in.slam h1 { animation: de-slam 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.de-in.slam > :not(h1) { animation: de-rise 0.6s ease-out both; }
+.de-in.slam > .de-heart { animation: de-rise 0.6s 0.1s ease-out both, de-beat 1.4s 0.7s ease-in-out infinite; }
+.de-in.slam > .de-lead { animation-delay: 0.4s; }
+.de-in.slam > .de-card { animation-delay: 0.6s; }
+.de-in.slam > .mm-btn { animation-delay: 2.4s; }
+@keyframes de-slam { from { opacity: 0; transform: scale(2.2); } 60% { opacity: 1; } to { transform: scale(1); } }
+@keyframes de-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes de-shake { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-3px, 2px); } 80% { transform: translate(2px, -1px); } }
+/* The run, as a card. */
+.de-card { list-style: none; margin: 4px 0 6px; padding: 12px 18px; display: grid; gap: 6px; width: min(380px, 100%); box-sizing: border-box; background: rgba(20, 12, 15, 0.85); box-shadow: inset 0 0 0 2px #4a3a3e, 0 0 0 3px var(--ink); }
+.de-card li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font: 600 15px/1.2 var(--f-text); color: var(--dim); }
+.de-card b { font: 400 24px/1 'Jersey 10'; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.de-in.slam .de-card li { animation: de-rise 0.4s ease-out both; animation-delay: calc(0.75s + var(--i) * 0.14s); }
+.de-deeper { margin: 0 0 8px; font: 400 24px/1.2 'Jersey 10'; color: var(--text); }
 
 /* ---------- main menu ---------- */
 .title-menu { position: fixed; inset: 0; z-index: 19; display: flex; align-items: center; color: var(--text); font-family: 'Jersey 10', monospace; overflow: hidden; }

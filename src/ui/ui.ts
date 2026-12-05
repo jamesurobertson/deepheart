@@ -274,6 +274,18 @@ const partnerSpirit = (d: LegendDef, height: number) => `<span class="partner-so
 /** How tall the partner stands behind a card. */
 const PARTNER_SIZE = 91;
 
+/** The demo's end: three heartbeats in the dark, louder and brighter, then the reveal (ms). */
+const DEMO_HEARTBEATS = [{ at: 400, vol: 0.55, glow: 0.35 }, { at: 1500, vol: 0.75, glow: 0.6 }, { at: 2400, vol: 1, glow: 1 }];
+const DEMO_REVEAL_AFTER = 700;
+/** The walk-in video (assets/demo, made by tools/trailer/poster.mjs walkin-wide): the title lands as Koko, the last to
+ *  arrive, takes her place; the eight Bound land one after another before that. */
+const DEMO_CROWD_TITLE_MS = 7000;
+const DEMO_BOUND_LANDINGS = 8;
+/** The run card's numbers: when the first starts counting, the gap between lines, and how long each takes (ms). */
+const DEMO_COUNT_FROM = 900;
+const DEMO_COUNT_STEP = 140;
+const DEMO_COUNT_FOR = 700;
+
 /** A bound soul: the soul glyph in the Heart's red. */
 const boundGlyph = (scale = 2) => G.soul(scale).replace('g-soul', 'g-soul g-bound');
 const boundPrice = (n: number, size = 1.5) => t('ui.price.bound', { count: n, icon: boundGlyph(size), amount: fmt(n) });
@@ -4493,30 +4505,117 @@ export class Ui {
     };
   }
 
-  /** The end of the demo, over the black the stairs faded to: the next hero still a silhouette (no more than that: how
-   *  many are left stays a surprise, as it is in the game), what you found, and the way to Steam. */
-  showDemoEnd() {
+  /** The demo's end. Down the stairs (`intro`): the music falls away, the Heart beats three times in the dark, a flash,
+   *  the whole cast walks in and the title slams down; coming back to a finished demo, it's simply there. */
+  showDemoEnd(intro = false) {
     if (this.root.querySelector('.demo-end')) return;
-    const g = this.game;
     this.hideTip();
     if (this.modal) this.closeModal();
     document.body.classList.add('demo-over');
-    const met = g.s.owned.filter((n) => n > 0).length;
-    const cards = g.cardVersions();
     const el = document.createElement('div');
     el.className = 'demo-end';
-    el.innerHTML = `<div class="de-in">
+    el.innerHTML = '<div class="de-pulse"></div>';
+    this.root.appendChild(el);
+    if (!intro || !this.game.s.settings.cinematics) {
+      this.revealDemoEnd(el, false);
+      return;
+    }
+    this.cutscene = true;
+    const pulse = el.querySelector<HTMLElement>('.de-pulse')!;
+    DEMO_HEARTBEATS.forEach((beat, k) => setTimeout(() => {
+      this.hooks.sound('heartbeat', { vol: beat.vol });
+      pulse.style.setProperty('--pulse', String(beat.glow));
+      pulse.classList.remove('beat');
+      void pulse.offsetWidth;
+      pulse.classList.add('beat');
+      if (k === DEMO_HEARTBEATS.length - 1) setTimeout(() => this.revealDemoEnd(el, true), DEMO_REVEAL_AFTER);
+    }, beat.at));
+  }
+
+  /** After the flash (`burst`), the whole cast walks in to the Keep's floor (a video: the demo carries none of the full
+   *  game's art), the title lands as the last of them arrives, and the run card comes up over the crowd, which keeps
+   *  bobbing behind it. Without the flash (back to a finished demo), the crowd is already there. A click skips ahead. */
+  private revealDemoEnd(el: HTMLElement, burst: boolean) {
+    const crowd = document.createElement('video');
+    crowd.className = 'de-crowd';
+    crowd.muted = true;
+    crowd.playsInline = true;
+    crowd.autoplay = true;
+    const loop = () => {
+      crowd.src = `${import.meta.env.BASE_URL}assets/demo/crowd-loop.mp4`;
+      crowd.loop = true;
+      void crowd.play().catch(() => {});
+    };
+    el.prepend(crowd);
+    if (!burst) {
+      loop();
+      crowd.classList.add('dim');
+      this.demoEndContent(el, false);
+      return;
+    }
+    this.hooks.sound('mega', { vol: 0.55 });
+    this.hooks.sound('burst');
+    el.insertAdjacentHTML('beforeend', '<div class="de-flash"></div>');
+    crowd.src = `${import.meta.env.BASE_URL}assets/demo/crowd-walkin.mp4`;
+    crowd.addEventListener('ended', loop, { once: true });
+    void crowd.play().catch(() => {});
+    // Footsteps while they walk in (quicker as the companions run), and a thud as each Bound lands.
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    for (let ms = 200; ms < DEMO_CROWD_TITLE_MS - 600; ms += ms < 4600 ? 210 : 140) at(ms, () => this.hooks.sound(`step${Math.floor(Math.random() * 5)}` as 'step0', { vol: 0.25, rate: 0.9 + Math.random() * 0.2 }));
+    for (let k = 0; k < DEMO_BOUND_LANDINGS; k++) at(3850 + (k * 1400) / (DEMO_BOUND_LANDINGS - 1), () => this.hooks.sound('hurt0', { vol: 0.45, rate: 0.6 }));
+    const finish = () => {
+      if (el.querySelector('.de-in')) return;
+      timers.forEach((id) => clearTimeout(id));
+      this.cutscene = false;
+      crowd.classList.add('dim');
+      this.hooks.sound('crit1', { vol: 0.7 });
+      this.demoEndContent(el, true);
+    };
+    at(DEMO_CROWD_TITLE_MS, finish);
+    el.addEventListener('pointerdown', () => {
+      if (el.querySelector('.de-in')) return;
+      loop();
+      finish();
+    }, { once: true });
+  }
+
+  /** The end screen's words over the crowd: the title (slamming down after the walk-in), your run, what's deeper, and
+   *  the buttons. */
+  private demoEndContent(el: HTMLElement, slam: boolean) {
+    const g = this.game;
+    const stats: [string, number | string][] = [
+      [t('ui.records.bestCleared'), g.s.bestCleared],
+      [t('ui.records.kills'), g.s.kills],
+      [t('ui.records.bosses'), g.s.bosses],
+      [t('ui.records.crits'), g.s.crits],
+      [t('ui.demo.met'), g.s.owned.filter((n) => n > 0).length],
+      [t('ui.records.cards'), g.cardVersions()],
+      [t('ui.records.playTime'), duration(g.s.playTime)],
+    ];
+    const card = stats.map(([label, value], k) => `<li style="--i:${k}"><span>${label}</span><b${typeof value === 'number' ? ` data-count="${value}"` : ''}>${typeof value === 'number' ? fmt(slam ? 0 : value) : value}</b></li>`).join('');
+    el.insertAdjacentHTML('beforeend', `<div class="de-in${slam ? ' slam' : ''}">
       <div class="de-heart">${G.heart(8)}</div>
       <h1>DEEPHEART</h1>
       <p class="de-lead">${t('ui.demo.thanks')}</p>
-      <div class="de-next">${silhouette(COMPS[DEMO_COMPANIONS].sprite, 96, '#2c2233')}<b>???</b></div>
-      <p class="de-more">${t('ui.demo.more')}</p>
-      <p class="de-run">${t('ui.demo.run', { companions: t('ui.demo.companions', { count: met }), cards: t('ui.demo.cards', { count: cards }) })}</p>
+      <ul class="de-card">${card}</ul>
+      <p class="de-deeper">${t('ui.demo.deeper')}</p>
       ${steamButton(G.steam(26), t('ui.demo.wishlist'), t('menu.soon.line'))}
       <button type="button" class="mm-btn de-menu">${t('ui.mainMenu')}</button>
-    </div>`;
+    </div>`);
     el.querySelector('.de-menu')!.addEventListener('click', () => this.hooks.mainMenu());
-    this.root.appendChild(el);
+    if (!slam) return;
+    // The run's numbers count up, one line after another.
+    el.querySelectorAll<HTMLElement>('[data-count]').forEach((b, k) => {
+      const target = Number(b.dataset.count);
+      const startAt = performance.now() + DEMO_COUNT_FROM + k * DEMO_COUNT_STEP;
+      const tick = (now: number) => {
+        const f = Math.min(1, Math.max(0, (now - startAt) / DEMO_COUNT_FOR));
+        b.textContent = fmt(Math.round(target * (1 - (1 - f) ** 3)));
+        if (f < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
   }
 
   /** The Keep's labels over each thing you can use, clickable (walking up to it works too). */

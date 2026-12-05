@@ -293,9 +293,9 @@
 :root:not(:has(#wiki)) .update-pill { font-family: 'DH CJK 8571', var(--f-text), monospace; }
 :root:not(:has(#wiki)) .demo-end h1 { font-family: 'DH CJK 6429', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .de-lead { font-family: 'DH CJK 7500', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .de-next b { font-family: 'DH CJK 7059', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .de-more { font-family: 'DH CJK 4615', 'Jersey 10', monospace; }
-:root:not(:has(#wiki)) .de-run { font-family: 'DH CJK 5714', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .de-card li { font-family: 'DH CJK 8000', var(--f-text), monospace; }
+:root:not(:has(#wiki)) .de-card b { font-family: 'DH CJK 5000', 'Jersey 10', monospace; }
+:root:not(:has(#wiki)) .de-deeper { font-family: 'DH CJK 5000', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .mm-logo { font-family: 'DH CJK 5625', 'Jersey 10', monospace; }
 :root:not(:has(#wiki)) .mm-tag { font-family: 'DH CJK 7500', 'Silkscreen', monospace; }
 :root:not(:has(#wiki)) .mm-stamp { font-family: 'DH CJK 6000', 'Silkscreen', monospace; }

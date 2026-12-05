@@ -617,10 +617,8 @@ export default {
     'ui.update.dismiss': '나중에',
     'ui.update.downloading': '<b>v{version} 다운로드 중</b> 파일을 열어 Deepheart를 교체하세요. 저장 데이터는 그대로예요.',
     'ui.demo.thanks': '체험판을 플레이해 주셔서 감사합니다!',
-    'ui.demo.more': '더 깊은 곳에서 더 많은 동료가 기다려요.',
-    'ui.demo.run': '만난 동료 {companions}, 찾은 카드 {cards}.',
-    'ui.demo.companions': { other: '{count}명' },
-    'ui.demo.cards': { other: '{count}장' },
+    'ui.demo.met': '만난 동료',
+    'ui.demo.deeper': '더 깊은 곳에 더 많은 것이 기다려요.',
     'ui.demo.wishlist': 'Steam 찜 목록에 추가',
 
     'ui.offline.title': '어서 오세요',

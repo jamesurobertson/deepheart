@@ -680,10 +680,8 @@ export default {
     'ui.update.dismiss': 'Позже',
     'ui.update.downloading': '<b>Загрузка v{version}</b> Откройте файл и замените Deepheart. Сохранение останется.',
     'ui.demo.thanks': 'Спасибо, что сыграли в демо!',
-    'ui.demo.more': 'Глубже ждут новые соратники.',
-    'ui.demo.run': 'Вы встретили {companions} и нашли {cards}.',
-    'ui.demo.companions': { one: '{count} соратника', few: '{count} соратников', many: '{count} соратников', other: '{count} соратника' },
-    'ui.demo.cards': { one: '{count} карту', few: '{count} карты', many: '{count} карт', other: '{count} карты' },
+    'ui.demo.met': 'Встречено соратников',
+    'ui.demo.deeper': 'Глубже ждёт ещё больше.',
     'ui.demo.wishlist': 'Добавить в желаемое в Steam',
 
     'ui.offline.title': 'С возвращением',
