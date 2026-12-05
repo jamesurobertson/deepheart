@@ -1,15 +1,74 @@
-/** Koko, the Keep's cat, as she sits on jamesurobertson.github.io: '#' fur, 'o' eyes. Her tail is drawn on its own. */
-export const KOKO_ROWS = ['#...#....', '##.##....', '#####....', '#o#o#....', '#####....', '.###.....', '#####....', '######...', '#######..', '#######..'];
-export const KOKO_FUR = '#4e4762';
-export const KOKO_EYE = '#f2c14e';
-/** Her tail at rest: along the floor from her back, then straight up. */
-export const KOKO_TAIL: [number, number][] = [[7, 9], [8, 9], [9, 9], ...Array.from({ length: 8 }, (_, k): [number, number] => [10, 8 - k])];
+/** Koko, the Keep's cat: a black cat side-on like the wolf (four little legs, tail curled up behind), her small round
+ *  head turned to you with solid green eyes like the companions'. Her four idle frames bob as the Squire's do: her
+ *  legs stay joined to her as they shorten and splay out to either side, then come back. Keys are colors in
+ *  KOKO_COLORS; '.' is empty. */
+export const KOKO_FRAMES: string[][] = [
+  [
+    '..........a.....a..',
+    '.........abaaaaaba.',
+    '..aa....abcbbbbbcba',
+    '.abba...abbbbbbbbba',
+    'abaa.aaaabbdbbbdbba',
+    'aba.abbbbbbdbebdbba',
+    'abaabbbbbbfffffffa.',
+    '.abbfffffffffffaa..',
+    '..aaafffffffffa....',
+    '....afafaaaafafa...',
+    '....afafa..afafa...',
+    '.....a.a....a.a....',
+  ],
+  [
+    '...................',
+    '..........a.....a..',
+    '.........abaaaaaba.',
+    '..aa....abcbbbbbcba',
+    '.abba...abbbbbbbbba',
+    'abaa.aaaabbdbbbdbba',
+    'aba.abbbbbbdbebdbba',
+    'abaabbbbbbfffffffa.',
+    '.abbfffffffffffaa..',
+    '..aaafffffffffaa...',
+    '..afffaaaaaaafffa..',
+    '...aaa.......aaa...',
+  ],
+  [
+    '...................',
+    '...................',
+    '..........a.....a..',
+    '.........abaaaaaba.',
+    '..aa....abcbbbbbcba',
+    '.abba...abbbbbbbbba',
+    'abaa.aaaabbdbbbdbba',
+    'aba.abbbbbbdbebdbba',
+    'abaabbbbbbfffffffa.',
+    '.abbfffffffffffaa..',
+    '..afffffffffffffa..',
+    '...aaaaaaaaaaaaa...',
+  ],
+  [
+    '...................',
+    '..........a.....a..',
+    '.........abaaaaaba.',
+    '..aa....abcbbbbbcba',
+    '.abba...abbbbbbbbba',
+    'abaa.aaaabbdbbbdbba',
+    'aba.abbbbbbdbebdbba',
+    'abaabbbbbbfffffffa.',
+    '.abbfffffffffffaa..',
+    '..aaafffffffffaa...',
+    '..afffaaaaaaafffa..',
+    '...aaa.......aaa...',
+  ],
+];
+export const KOKO_COLORS: Record<string, string> = {
+  a: '#1c1117', b: '#3a3446', c: '#e08aa4', d: '#7ed957', e: '#ef8fa8', f: '#2a2533',
+};
 
-/** Koko as an icon `box` pixels across at most, in whole pixels. */
+/** Koko as an icon `box` pixels across at most, in whole pixels (her first frame). */
 export function kokoSvg(box: number): string {
-  const scale = Math.max(1, Math.floor(box / 11));
-  const fur: [number, number][] = [...KOKO_TAIL], eyes: [number, number][] = [];
-  KOKO_ROWS.forEach((row, y) => [...row].forEach((ch, x) => ch === '#' ? fur.push([x, y]) : ch === 'o' && eyes.push([x, y])));
-  const path = (px: [number, number][]) => px.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
-  return `<svg class="glyph" viewBox="0 0 11 10" width="${11 * scale}" height="${10 * scale}" shape-rendering="crispEdges" aria-hidden="true"><path fill="${KOKO_FUR}" d="${path(fur)}"/><path fill="${KOKO_EYE}" d="${path(eyes)}"/></svg>`;
+  const rows = KOKO_FRAMES[0];
+  const w = rows[0].length, h = rows.length;
+  const scale = Math.max(1, Math.floor(box / w));
+  const rects = rows.flatMap((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : `<rect x="${x}" y="${y}" width="1" height="1" fill="${KOKO_COLORS[ch]}"/>`))).join('');
+  return `<svg class="glyph" viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
 }

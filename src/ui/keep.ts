@@ -3,7 +3,7 @@ import type { Atlas, Rect } from '../render/atlas.ts';
 import { BOUND, COMPS, LEGENDS, LEGEND_BY_ID, ZONES, boundName, type BoundId, type LegendId } from '../game/data.ts';
 import type { Game } from '../game/game.ts';
 import { fmt } from '../game/format.ts';
-import { KOKO_EYE, KOKO_FUR, KOKO_ROWS, KOKO_TAIL } from './koko.ts';
+import { KOKO_COLORS, KOKO_FRAMES } from './koko.ts';
 import { spiritForm, spriteFrames, uiAtlas } from './px.ts';
 import { t, type UiKey } from '../i18n/index.ts';
 
@@ -1211,29 +1211,19 @@ export class KeepView {
       } });
     });
     standing.push({ y: KOKO[1] + 1, draw: () => {
+      // She bobs in step with everyone else, a little quicker just after a pet.
       const swishing = this.time < this.pettedUntil;
-      const blink = this.time % 4.3 < 0.15;
-      const px = KOKO[0] * 16 + 3, py = (KOKO[1] + 1) * 16 - KOKO_ROWS.length;
-      shadow(KOKO[0] + 0.5, KOKO[1] + 1, 6);
-      // Her tip sways (faster just after a pet).
-      const tail = KOKO_TAIL.map(([x, y], k): [number, number] => [x + (k > 5 ? Math.round(Math.sin(this.time * (swishing ? 9 : 2) + (k - 3) * 0.6)) : 0), y]);
-      const body = (color: string | null, ox: number, oy: number) => {
-        KOKO_ROWS.forEach((row, y) => [...row].forEach((ch, x) => {
-          if (ch === '.') return;
-          g.fillStyle = color ?? (ch === 'o' && !blink ? KOKO_EYE : KOKO_FUR);
-          g.fillRect(px + x + ox, py + y + oy, 1, 1);
-        }));
-        g.fillStyle = color ?? KOKO_FUR;
-        for (const [x, y] of tail) g.fillRect(px + x + ox, py + y + oy, 1, 1);
-      };
-      // (Mirrored from her art: she faces right, the way Dan and Victor do.)
-      const wide = Math.max(...KOKO_ROWS.map((row) => row.length), ...KOKO_TAIL.map(([x]) => x + 1));
-      g.save();
-      g.translate(px * 2 + wide, 0);
-      g.scale(-1, 1);
+      const rows = KOKO_FRAMES[(swishing ? Math.floor(this.time * 12) : tick) % KOKO_FRAMES.length];
+      const wide = rows[0].length;
+      const px = KOKO[0] * 16 + 8 - Math.floor(wide / 2), py = (KOKO[1] + 1) * 16 - rows.length;
+      shadow(KOKO[0] + 0.5, KOKO[1] + 1, 8);
+      const body = (color: string | null, ox: number, oy: number) => rows.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch === '.') return;
+        g.fillStyle = color ?? KOKO_COLORS[ch];
+        g.fillRect(px + x + ox, py + y + oy, 1, 1);
+      }));
       if (this.hover === 'koko' && !this.held) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) body('#fff4d6', dx, dy);
       body(null, 0, 0);
-      g.restore();
       g.fillStyle = '#ff5a7e';
       for (const heart of this.hearts) {
         const age = this.time - heart.at;
